@@ -849,7 +849,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.54 (55)";
+            return "1.55 (56)";
         }
     }
 

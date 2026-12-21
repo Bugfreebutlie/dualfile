@@ -3188,18 +3188,23 @@ final class ShowView extends View {
         float qy = top + ((bot - top) - qrSize) / 2f - 8 * d;
         float lx = pad + 30 * d;
         float tw = Math.max(120 * d, qx - lx - 28 * d);
+        // v1.55：左列纵向自适应。上屏窗口若被系统底栏 / 手势条占掉一截（或屏幕比例更矮），可用高度不足，
+        // 原来的固定偏移会把最下面「已传 / 速度 / 剩余」一行压在卡框和屏幕下缘上；按可用高度等比压紧。
+        float avail = bot - top;
+        float vNeed = 380 * d;
+        float vk = avail >= vNeed ? 1f : Math.max(0.62f, avail / vNeed);
 
         // 标题 + 副标题
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Ui.FB);
         p.setTextSize(24 * d);
         p.setColor(Ui.TXT);
-        c.drawText(Ui.fit(p, L.t("手机当文件服务器"), tw), lx, top + 62 * d, p);
+        c.drawText(Ui.fit(p, L.t("手机当文件服务器"), tw), lx, top + 62 * d * vk, p);
         p.setTypeface(Ui.F);
         p.setTextSize(12.5f * d);
         p.setColor(Ui.TXT_SUB);
         c.drawText(Ui.fit(p, L.t("双匣内嵌 HTTP 文件服务 · 移植自群友开源项目（MIT）"), tw),
-                lx, top + 90 * d, p);
+                lx, top + 90 * d * vk, p);
 
         // 状态胶囊
         String st;
@@ -3221,7 +3226,7 @@ final class ShowView extends View {
         p.setTextSize(12.5f * d);
         String str = Ui.fit(p, st, tw - 30 * d);
         float sw = p.measureText(str) + 30 * d, sh = 31 * d;
-        RectF chip = new RectF(lx, top + 112 * d, lx + sw, top + 112 * d + sh);
+        RectF chip = new RectF(lx, top + 112 * d * vk, lx + sw, top + 112 * d * vk + sh);
         p.setStyle(Paint.Style.FILL);
         p.setColor(bg);
         c.drawRect(lx + 4 * d, chip.top + 4 * d, chip.right + 4 * d, chip.bottom + 4 * d, p);
@@ -3238,7 +3243,7 @@ final class ShowView extends View {
         p.setTextAlign(Paint.Align.LEFT);
 
         // 主信息行
-        float base = top + 178 * d;
+        float base = top + 178 * d * vk;
         if (on && url != null) {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.ACCENT);
@@ -3248,11 +3253,11 @@ final class ShowView extends View {
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
             String pn = WebShare.pin();
-            c.drawText(Ui.fit(p, L.t("同一 WiFi：打开地址 → 输入 PIN ") + (pn.isEmpty() ? "" : pn + " ") + L.t("（下屏可见）"), tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("同一 WiFi：打开地址 → 输入 PIN ") + (pn.isEmpty() ? "" : pn + " ") + L.t("（下屏可见）"), tw), lx, base + 46 * d * vk, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
             c.drawText(Ui.fit(p, L.t("可浏览 / 上传 / 下载 / 打包 ZIP / 搜索；退出应用即停"), tw),
-                    lx, base + 74 * d, p);
+                    lx, base + 74 * d * vk, p);
         } else if (on) {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.BTN_DANGER);
@@ -3260,10 +3265,10 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, L.t("请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务"), tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务"), tw), lx, base + 46 * d * vk, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, L.t("服务已在端口 ") + WebShare.PORT + L.t(" 等待，连上 WiFi 后即可被局域网访问"), tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("服务已在端口 ") + WebShare.PORT + L.t(" 等待，连上 WiFi 后即可被局域网访问"), tw), lx, base + 74 * d * vk, p);
         } else if (err != null && !err.isEmpty()) {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.BTN_DANGER);
@@ -3271,10 +3276,10 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, L.t("回到下屏「局域网网页共享」面板重试；常见原因是 8080 端口被占用"), tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("回到下屏「局域网网页共享」面板重试；常见原因是 8080 端口被占用"), tw), lx, base + 46 * d * vk, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, L.t("在面板按 A 或点击「重试启动」即可再次尝试"), tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("在面板按 A 或点击「重试启动」即可再次尝试"), tw), lx, base + 74 * d * vk, p);
         } else {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.TXT_SUB);
@@ -3282,10 +3287,10 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, L.t("在下屏「局域网网页共享」面板按 A 或点击「启动服务」"), tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("在下屏「局域网网页共享」面板按 A 或点击「启动服务」"), tw), lx, base + 46 * d * vk, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, L.t("启动后这里会显示访问地址与二维码，同一 WiFi 下的设备可直接访问"), tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("启动后这里会显示访问地址与二维码，同一 WiFi 下的设备可直接访问"), tw), lx, base + 74 * d * vk, p);
         }
 
         // 最近日志一行
@@ -3294,7 +3299,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(12 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, L.t("最近：") + lg.get(0), tw), lx, base + 112 * d, p);
+            c.drawText(Ui.fit(p, L.t("最近：") + lg.get(0), tw), lx, base + 112 * d * vk, p);
         }
 
         // v1.25：浏览器上传时在上屏也显示进度条（下屏面板可暂停 / 继续 / 取消）
@@ -3306,7 +3311,7 @@ final class ShowView extends View {
             long have = active ? hud.have : hud.doneSize;
             long size = active ? hud.size : hud.doneSize;
             float pct = active ? hud.pct : 100f;
-            float py = base + 146 * d;
+            float py = base + 146 * d * vk;
             // 标题行：状态 + 文件名 + 百分比
             p.setTypeface(Ui.F);
             p.setTextSize(12.5f * d);
@@ -3316,7 +3321,7 @@ final class ShowView extends View {
             c.drawText(Ui.fit(p, head, tw), lx, py, p);
             // 进度条
             float bx0 = lx, bx1 = lx + tw;
-            float bTop = py + 10 * d, bH = Math.max(6 * d, 11 * d);
+            float bTop = py + 10 * d * vk, bH = Math.max(5 * d, 11 * d * vk);
             p.setStyle(Paint.Style.FILL);
             p.setColor(SOFT);
             c.drawRect(bx0, bTop, bx1, bTop + bH, p);
@@ -3342,7 +3347,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(11.5f * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, mb.toString(), tw), lx, bTop + bH + 19 * d, p);
+            c.drawText(Ui.fit(p, mb.toString(), tw), lx, bTop + bH + 19 * d * vk, p);
         }
 
         // 右侧二维码
