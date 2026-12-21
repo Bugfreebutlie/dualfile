@@ -57,7 +57,7 @@ final class ZipOps {
         if (s.toLowerCase(Locale.ROOT).endsWith(".zip")) s = s.substring(0, s.length() - 4);
         s = s.trim();
         while (s.endsWith(".")) s = s.substring(0, s.length() - 1).trim();
-        if (s.isEmpty()) s = "解压";
+        if (s.isEmpty()) s = L.t("解压");
         return s;
     }
 
@@ -175,9 +175,9 @@ final class ZipOps {
             zf = new ZipFile(zip, charsetOf(charsetName));
             boolean freshDest = false;   // v1.40：目标目录是本次新建的 → 内部无旧文件，免逐条 exists 查询
             if (destDir.exists()) {
-                if (!destDir.isDirectory()) { r.error = "目标位置已有同名文件"; r.fail = 1; return r; }
+                if (!destDir.isDirectory()) { r.error = L.t("目标位置已有同名文件"); r.fail = 1; return r; }
             } else if (!mkdirsTracked(destDir, madeDirs)) {
-                r.error = "无法创建目标目录"; r.fail = 1; return r;
+                r.error = L.t("无法创建目标目录"); r.fail = 1; return r;
             } else {
                 freshDest = true;
             }
@@ -374,7 +374,7 @@ final class ZipOps {
                         failC.incrementAndGet();
                         doneC.incrementAndGet();
                         synchronized (lastErr) {
-                            if (lastErr[0] == null) lastErr[0] = "读取失败：" + rel + "（" + msgOf(t) + "）";
+                            if (lastErr[0] == null) lastErr[0] = L.t("读取失败：") + rel + "（" + msgOf(t) + "）";
                         }
                         continue;
                     } finally {
@@ -385,7 +385,7 @@ final class ZipOps {
                         failC.incrementAndGet();
                         doneC.incrementAndGet();
                         synchronized (lastErr) {
-                            if (lastErr[0] == null) lastErr[0] = "读取失败：" + rel + "（数据不完整）";
+                            if (lastErr[0] == null) lastErr[0] = L.t("读取失败：") + rel + L.t("（数据不完整）");
                         }
                         continue;
                     }
@@ -427,7 +427,7 @@ final class ZipOps {
                             } else if (err != null) {
                                 failC.incrementAndGet();
                                 synchronized (lastErr) {
-                                    if (lastErr[0] == null) lastErr[0] = "写入失败：" + frel + "（" + err + "）";
+                                    if (lastErr[0] == null) lastErr[0] = L.t("写入失败：") + frel + "（" + err + "）";
                                 }
                             }
                             doneC.incrementAndGet();
@@ -464,7 +464,7 @@ final class ZipOps {
                     } catch (Throwable t) {
                         failC.incrementAndGet();
                         synchronized (lastErr) {
-                            if (lastErr[0] == null) lastErr[0] = "写入失败：" + rel + "（" + msgOf(t) + "）";
+                            if (lastErr[0] == null) lastErr[0] = L.t("写入失败：") + rel + "（" + msgOf(t) + "）";
                         }
                     } finally {
                         if (in != null) try { in.close(); } catch (Throwable ignored) {}
@@ -535,10 +535,10 @@ final class ZipOps {
     /** 把 src 列表（文件 / 文件夹）压缩成 outZip（UTF-8 文件名）。 */
     static Result compress(List<File> src, File outZip, Progress pg, Cancel cancel) {
         Result r = new Result();
-        if (src == null || src.isEmpty() || outZip == null) { r.error = "没有选中项"; r.fail = 1; return r; }
+        if (src == null || src.isEmpty() || outZip == null) { r.error = L.t("没有选中项"); r.fail = 1; return r; }
         File parent = outZip.getParentFile();
-        if (parent == null) { r.error = "输出位置无效"; r.fail = 1; return r; }
-        if (!parent.exists() && !parent.mkdirs()) { r.error = "无法写入目标目录"; r.fail = 1; return r; }
+        if (parent == null) { r.error = L.t("输出位置无效"); r.fail = 1; return r; }
+        if (!parent.exists() && !parent.mkdirs()) { r.error = L.t("无法写入目标目录"); r.fail = 1; return r; }
         File part = new File(parent, outZip.getName() + ".part");
         final int[] cnt = {0};
         final long[] bytes = {0};
@@ -579,7 +579,7 @@ final class ZipOps {
                     ok = true;
                     r.bytes = outZip.length();
                 } else {
-                    r.error = "无法生成压缩包";
+                    r.error = L.t("无法生成压缩包");
                     r.fail = Math.max(1, r.fail);
                 }
             }
@@ -611,7 +611,7 @@ final class ZipOps {
             if (!ctx.cancelled) ctx.zos.closeEntry();
         } catch (Throwable t) {
             ctx.failed = true;
-            ctx.r.error = "读取失败：" + f.getName() + "（" + msgOf(t) + "）";
+            ctx.r.error = L.t("读取失败：") + f.getName() + "（" + msgOf(t) + "）";
             ctx.r.fail = Math.max(1, ctx.r.fail);
         } finally {
             if (in != null) try { in.close(); } catch (Throwable ignored) {}
@@ -633,7 +633,7 @@ final class ZipOps {
                 ctx.zos.closeEntry();
             } catch (Throwable t) {
                 ctx.failed = true;
-                ctx.r.error = "写入失败：" + rel + "（" + msgOf(t) + "）";
+                ctx.r.error = L.t("写入失败：") + rel + "（" + msgOf(t) + "）";
                 ctx.r.fail = Math.max(1, ctx.r.fail);
             }
             return;
@@ -672,10 +672,10 @@ final class ZipOps {
             base = n;
         } else {
             base = dir == null ? "" : dir.getName();
-            if (base.isEmpty() || "0".equals(base)) base = "压缩包";
+            if (base.isEmpty() || "0".equals(base)) base = L.t("压缩包");
         }
         base = base == null ? "" : base.trim();
-        if (base.isEmpty()) base = "压缩包";
+        if (base.isEmpty()) base = L.t("压缩包");
         return base + ".zip";
     }
 
@@ -733,7 +733,7 @@ final class ZipOps {
     }
 
     private static String msgOf(Throwable t) {
-        if (t == null) return "未知错误";
+        if (t == null) return L.t("未知错误");
         String m = t.getMessage();
         return (m == null || m.isEmpty()) ? t.getClass().getSimpleName() : m;
     }

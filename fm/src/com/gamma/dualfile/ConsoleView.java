@@ -439,7 +439,7 @@ final class ConsoleView extends View {
     void jumpFavorite(int delta) {
         List<Object[]> qs = quickJumps();
         if (qs.isEmpty()) {
-            setStatus("还没有收藏目录：点底栏「＋ 收藏」或 R2 设置 → 收藏当前目录");
+            setStatus(L.t("还没有收藏目录：点底栏「＋ 收藏」或 R2 设置 → 收藏当前目录"));
             return;
         }
         int cur = -1;
@@ -454,7 +454,7 @@ final class ConsoleView extends View {
         File target = (File) qs.get(ni)[1];
         String nm = (String) qs.get(ni)[0];
         setDir(target);
-        setStatus("▸ 快捷跳转：" + nm);
+        setStatus(L.t("▸ 快捷跳转：") + nm);
         invalidate();
     }
 
@@ -476,7 +476,7 @@ final class ConsoleView extends View {
     void back() {
         if (mode == MODE_SEARCH) { exitSearch(); return; }
         if (dir == null) return;
-        if (isRoot(dir)) { setStatus("已在根目录"); return; }
+        if (isRoot(dir)) { setStatus(L.t("已在根目录")); return; }
         File par = dir.getParentFile();
         if (par != null) setDir(par);
     }
@@ -546,11 +546,11 @@ final class ConsoleView extends View {
     }
 
     String sortName() {
-        return (sortIdx == 0 ? "名称" : (sortIdx == 1 ? "大小" : "时间")) + (sortDesc ? " ↓" : " ↑");
+        return (sortIdx == 0 ? L.t("名称") : (sortIdx == 1 ? L.t("大小") : L.t("时间"))) + (sortDesc ? " ↓" : " ↑");
     }
 
     String sortDirName() {
-        return sortDesc ? "降序 ↓" : "升序 ↑";
+        return sortDesc ? L.t("降序 ↓") : L.t("升序 ↑");
     }
 
     void toggleHidden() {
@@ -569,7 +569,7 @@ final class ConsoleView extends View {
 
     /** TARGET 模式确认按钮的文案：按 targetLabel 的「移动 / 复制」前缀动态给出。 */
     private String confirmWord() {
-        return targetLabel.startsWith("移动") ? "确认移动" : "确认复制";
+        return targetLabel.startsWith(L.t("移动")) ? L.t("确认移动") : L.t("确认复制");
     }
 
     void setStatus(String s) {
@@ -748,13 +748,13 @@ final class ConsoleView extends View {
 
     /** 右栏「网页共享」按钮文字：关 / 开 / 上传百分比 / 已暂停百分比。 */
     private String webShareLabel() {
-        if (!WebShare.running()) return "网页共享:关";
+        if (!WebShare.running()) return L.t("网页共享:关");
         WebServer.Hud h = WebShare.hud();
         if (h != null && ("run".equals(h.state) || "paused".equals(h.state))) {
             String pct = (h.pct >= 100f) ? "100%" : (Math.round(h.pct) + "%");
-            return ("paused".equals(h.state) ? "已暂停 " : "上传 ") + pct;
+            return ("paused".equals(h.state) ? L.t("已暂停 ") : L.t("上传 ")) + pct;
         }
-        return "网页共享:开";
+        return L.t("网页共享:开");
     }
 
     /** 进入「确认删除」时，把焦点落到右侧的确认删除按钮上（这样直接按 A 就是确认）。 */
@@ -773,7 +773,7 @@ final class ConsoleView extends View {
         if (mode != MODE_SEARCH) preSearchDir = dir;
         mode = MODE_SEARCH;
         searchQuery = q;
-        searchTitle = "搜索: " + q;
+        searchTitle = L.t("搜索: ") + q;
         searchScope = (preSearchDir != null ? preSearchDir : dir).getAbsolutePath();
         searchNote = "";
         searching = true;
@@ -792,7 +792,7 @@ final class ConsoleView extends View {
             public void run() {
                 final int[] flags = new int[1];
                 final List<File> res = FileOps.search(root, q, hid, 300, flags);
-                final String note = flags[0] == 1 ? "结果可能不全：已达 300 项上限或遍历上限" : "";
+                final String note = flags[0] == 1 ? L.t("结果可能不全：已达 300 项上限或遍历上限") : "";
                 ui.post(new Runnable() {
                     public void run() {
                         if (mode != MODE_SEARCH || !q.equals(searchQuery)) return;
@@ -802,8 +802,8 @@ final class ConsoleView extends View {
                         selected = 0;
                         resetScroll();
                         searchNote = note;
-                        status = res.isEmpty() ? "没有找到匹配项"
-                                : ("找到 " + res.size() + " 项" + (note.isEmpty() ? "" : " · 结果可能不全"));
+                        status = res.isEmpty() ? L.t("没有找到匹配项")
+                                : (L.t("找到 ") + res.size() + L.t(" 项") + (note.isEmpty() ? "" : L.t(" · 结果可能不全")));
                         notifySel();
                         if (listener != null) listener.onSearchUpdate(searchTitle, res.size(), true, note);
                         invalidate();
@@ -820,7 +820,7 @@ final class ConsoleView extends View {
     int largeScope() { return largeScope; }
 
     String largeScopeName() {
-        return largeScope == 1 ? "TF卡" : (largeScope == 2 ? "全部存储" : "内部存储");
+        return largeScope == 1 ? L.t("TF卡") : (largeScope == 2 ? L.t("全部存储") : L.t("内部存储"));
     }
 
     void startLargeFiles() {
@@ -828,7 +828,7 @@ final class ConsoleView extends View {
         mode = MODE_SEARCH;
         searchQuery = "__large__";
         final String scopeName = largeScopeName();
-        searchTitle = "大文件 (>50MB) · " + scopeName;
+        searchTitle = L.t("大文件 (>50MB) · ") + scopeName;
         final List<File> scanRoots = new ArrayList<>();
         List<File> allRoots = FileOps.roots();
         if (largeScope == 1) {
@@ -853,7 +853,7 @@ final class ConsoleView extends View {
         entries.clear();
         selected = 0;
         resetScroll();
-        if (listener != null) listener.onSearchUpdate(searchTitle, 0, false, "扫描 " + scopeName + "：内部存储 + TF卡 全部目录，最多列 100 个、限时 8 秒");
+        if (listener != null) listener.onSearchUpdate(searchTitle, 0, false, L.t("扫描 ") + scopeName + L.t("：内部存储 + TF卡 全部目录，最多列 100 个、限时 8 秒"));
         notifyDir();
         invalidate();
         new Thread(new Runnable() {
@@ -861,8 +861,8 @@ final class ConsoleView extends View {
                 final int[] flags = new int[2];
                 final List<File> res = FileOps.findLarge(scanRoots, 50L * 1024 * 1024, 100, 8000, flags);
                 final String note;
-                if (flags[0] == 1) note = "仅列出最大的 100 个，结果可能不全";
-                else if (flags[1] == 1) note = "扫描超时（8 秒）提前结束，结果可能不全";
+                if (flags[0] == 1) note = L.t("仅列出最大的 100 个，结果可能不全");
+                else if (flags[1] == 1) note = L.t("扫描超时（8 秒）提前结束，结果可能不全");
                 else note = "";
                 ui.post(new Runnable() {
                     public void run() {
@@ -873,12 +873,12 @@ final class ConsoleView extends View {
                         selected = 0;
                         resetScroll();
                         searchNote = note;
-                        String detail = "扫描范围：" + scopeName + " · 最多 100 个 · 限时 8 秒";
-                        status = res.isEmpty() ? "没有找到大于 50MB 的文件（" + scopeName + "）"
-                                : ("找到 " + res.size() + " 个 >50MB 文件" + (note.isEmpty() ? "" : " · " + note));
+                        String detail = L.t("扫描范围：") + scopeName + L.t(" · 最多 100 个 · 限时 8 秒");
+                        status = res.isEmpty() ? L.t("没有找到大于 50MB 的文件（") + scopeName + "）"
+                                : (L.t("找到 ") + res.size() + L.t(" 个 >50MB 文件") + (note.isEmpty() ? "" : " · " + note));
                         notifySel();
                         if (listener != null) listener.onSearchUpdate(searchTitle, res.size(), true,
-                                note.isEmpty() ? detail : (detail + "；" + note));
+                                note.isEmpty() ? detail : (detail + L.t("；") + note));
                         invalidate();
                     }
                 });
@@ -923,13 +923,13 @@ final class ConsoleView extends View {
         String badge = null;
         int badgeColor = 0;
         if (mode == MODE_TARGET) {
-            badge = targetLabel.isEmpty() ? "选择目标" : targetLabel;
+            badge = targetLabel.isEmpty() ? L.t("选择目标") : targetLabel;
             badgeColor = Ui.MARK;
         } else if (mode == MODE_SEARCH) {
-            badge = searching ? "搜索中…" : "搜索";
+            badge = searching ? L.t("搜索中…") : L.t("搜索");
             badgeColor = Ui.ACCENT;
         } else if (!marked.isEmpty()) {
-            badge = "已标记 " + marked.size();
+            badge = L.t("已标记 ") + marked.size();
             badgeColor = Ui.MARK;
         }
         float badgeLeft = w - 16 * d;
@@ -967,9 +967,9 @@ final class ConsoleView extends View {
         p.setTextAlign(Paint.Align.LEFT);
         String locLine;
         if (mode == MODE_SEARCH) {
-            locLine = (searchTitle == null ? "搜索" : searchTitle)
-                    + " · 范围 " + (searchScope == null ? "-" : searchScope)
-                    + " · 结果 " + entries.size() + " 项";
+            locLine = (searchTitle == null ? L.t("搜索") : searchTitle)
+                    + L.t(" · 范围 ") + (searchScope == null ? "-" : searchScope)
+                    + L.t(" · 结果 ") + entries.size() + L.t(" 项");
         } else {
             locLine = FileOps.crumb(dir, entries.size());
         }
@@ -1036,7 +1036,7 @@ final class ConsoleView extends View {
             p.setTypeface(Ui.FB);
             p.setTextSize(9.5f * d);
             p.setTextAlign(Paint.Align.CENTER);
-            String tagTxt = isDir ? "目录" : (ext.isEmpty() ? "文件" : ext.toUpperCase(Locale.ROOT));
+            String tagTxt = isDir ? L.t("目录") : (ext.isEmpty() ? L.t("文件") : ext.toUpperCase(Locale.ROOT));
             if (tagTxt.length() > 4) tagTxt = tagTxt.substring(0, 4);
             c.drawText(tagTxt, tagX + tagW / 2f, tagY + tagH * 0.72f, p);
             p.setTextAlign(Paint.Align.LEFT);
@@ -1070,7 +1070,7 @@ final class ConsoleView extends View {
             p.setColor(Ui.TXT_SUB);
             p.setTextSize(14 * d);
             p.setTextAlign(Paint.Align.CENTER);
-            c.drawText(searching ? "正在搜索…" : "（空目录）", listW / 2f, topH + 70 * d, p);
+            c.drawText(searching ? L.t("正在搜索…") : L.t("（空目录）"), listW / 2f, topH + 70 * d, p);
             p.setTextAlign(Paint.Align.LEFT);
         }
         c.restore();
@@ -1110,21 +1110,21 @@ final class ConsoleView extends View {
         p.setColor(Ui.TXT);
         String l1, l2;
         if (mode == MODE_TARGET) {
-            l1 = "选择目标目录";
-            l2 = (targetLabel.isEmpty() ? "搬运" : targetLabel) + " · A进 X确认 B取消";
+            l1 = L.t("选择目标目录");
+            l2 = (targetLabel.isEmpty() ? L.t("搬运") : targetLabel) + L.t(" · A进 X确认 B取消");
         } else if (mode == MODE_SEARCH) {
-            l1 = searchTitle == null ? "搜索" : searchTitle;
-            l2 = searching ? "搜索中…" : ("结果 " + entries.size() + " 项");
+            l1 = searchTitle == null ? L.t("搜索") : searchTitle;
+            l2 = searching ? L.t("搜索中…") : (L.t("结果 ") + entries.size() + L.t(" 项"));
         } else if (!marked.isEmpty()) {
-            l1 = "已标记 " + marked.size() + " 项";
+            l1 = L.t("已标记 ") + marked.size() + L.t(" 项");
             long ms = 0;
             for (File f : entries) if (marked.contains(f.getAbsolutePath()) && !f.isDirectory()) ms += f.length();
-            l2 = "约 " + FileOps.sizeText(ms) + " · 可复制/移动/删除";
+            l2 = L.t("约 ") + FileOps.sizeText(ms) + L.t(" · 可复制/移动/删除");
         } else if (sel != null) {
             l1 = sel.getName();
-            l2 = (sel.isDirectory() ? "文件夹" : FileOps.sizeText(sel)) + " · " + FileOps.timeText(sel.lastModified());
+            l2 = (sel.isDirectory() ? L.t("文件夹") : FileOps.sizeText(sel)) + " · " + FileOps.timeText(sel.lastModified());
         } else {
-            l1 = "（空）";
+            l1 = L.t("（空）");
             l2 = "";
         }
         c.drawText(Ui.fit(p, l1, pw - 20 * d), px + 10 * d, y + 23 * d, p);
@@ -1138,9 +1138,9 @@ final class ConsoleView extends View {
         if (mode == MODE_TARGET) {
             drawButton(c, px, y, pw, 46 * d, confirmWord(), Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, "confirm_target", "X", 0);
             y += 46 * d + gap;
-            drawButton(c, px, y, pw, 38 * d, "取消", Ui.BTN, Ui.TXT, false, "cancel_target", "B", 1);
+            drawButton(c, px, y, pw, 38 * d, L.t("取消"), Ui.BTN, Ui.TXT, false, "cancel_target", "B", 1);
         } else if (mode == MODE_SEARCH) {
-            drawButton(c, px, y, pw, 42 * d, "退出搜索", Ui.BTN, Ui.TXT, false, "exit_search", "B", 0);
+            drawButton(c, px, y, pw, 42 * d, L.t("退出搜索"), Ui.BTN, Ui.TXT, false, "exit_search", "B", 0);
         } else {
             float bw = (pw - gap) / 2f;
             float bh = 42 * d, ch = 30 * d, cgap = 6 * d, lg = 10 * d;
@@ -1162,37 +1162,37 @@ final class ConsoleView extends View {
                 off++;
             }
             if (hasEdit) {
-                drawButton(c, px, y, pw, bh, "▸  编辑文本", Ui.MARK, Ui.ON_ACCENT, true, "edit", "", off);
+                drawButton(c, px, y, pw, bh, L.t("▸  编辑文本"), Ui.MARK, Ui.ON_ACCENT, true, "edit", "", off);
                 y += bh + gap;
                 off++;
             }
-            drawButton(c, px, y, bw, bh, "复制", Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, "copy", "L3", off);
-            drawButton(c, px + bw + gap, y, bw, bh, "移动", 0xFF0E4DA4, Ui.ON_ACCENT, true, "move", "R3", off + 1);
+            drawButton(c, px, y, bw, bh, L.t("复制"), Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, "copy", "L3", off);
+            drawButton(c, px + bw + gap, y, bw, bh, L.t("移动"), 0xFF0E4DA4, Ui.ON_ACCENT, true, "move", "R3", off + 1);
             y += bh + gap;
             if (deleteArmed) {
-                drawButton(c, px, y, bw, bh, "确认删除", Ui.BTN_DANGER, Ui.ON_ACCENT, true, "delete_confirm", "A", off + 2);
+                drawButton(c, px, y, bw, bh, L.t("确认删除"), Ui.BTN_DANGER, Ui.ON_ACCENT, true, "delete_confirm", "A", off + 2);
             } else {
-                drawButton(c, px, y, bw, bh, "删除", Ui.SOFT_RED, Ui.BTN_DANGER, true, "delete", "", off + 2);
+                drawButton(c, px, y, bw, bh, L.t("删除"), Ui.SOFT_RED, Ui.BTN_DANGER, true, "delete", "", off + 2);
             }
-            drawButton(c, px + bw + gap, y, bw, bh, "重命名", Ui.BTN, Ui.TXT, true, "rename", "", off + 3);
+            drawButton(c, px + bw + gap, y, bw, bh, L.t("重命名"), Ui.BTN, Ui.TXT, true, "rename", "", off + 3);
             y += bh + lg;
 
-            drawButton(c, px, y, bw, ch, "新建", Ui.BTN_SOFT, Ui.TXT, false, "mkdir", "", off + 4);
-            drawButton(c, px + bw + gap, y, bw, ch, "搜索", Ui.BTN_SOFT, Ui.TXT, false, "search", "", off + 5);
+            drawButton(c, px, y, bw, ch, L.t("新建"), Ui.BTN_SOFT, Ui.TXT, false, "mkdir", "", off + 4);
+            drawButton(c, px + bw + gap, y, bw, ch, L.t("搜索"), Ui.BTN_SOFT, Ui.TXT, false, "search", "", off + 5);
             y += ch + cgap;
-            drawButton(c, px, y, bw, ch, "排序:" + sortName(), Ui.BTN_SOFT, Ui.TXT, false, "sort", "", off + 6);
-            drawButton(c, px + bw + gap, y, bw, ch, showHidden ? "隐藏:开" : "隐藏:关",
+            drawButton(c, px, y, bw, ch, L.t("排序:") + sortName(), Ui.BTN_SOFT, Ui.TXT, false, "sort", "", off + 6);
+            drawButton(c, px + bw + gap, y, bw, ch, showHidden ? L.t("隐藏:开") : L.t("隐藏:关"),
                     showHidden ? Ui.CARD_SEL : Ui.BTN_SOFT, showHidden ? Ui.ACCENT : Ui.TXT, false, "hidden", "", off + 7);
 
             // v1.29：刷新列表 + 网页共享开关；v1.39：下面加「压缩为 ZIP」+ 退出
             y += ch + cgap;
             boolean webOn = WebShare.running();
-            drawButton(c, px, y, bw, ch, "刷新目录", Ui.BTN_SOFT, Ui.TXT, false, "refresh", "", off + 8);
+            drawButton(c, px, y, bw, ch, L.t("刷新目录"), Ui.BTN_SOFT, Ui.TXT, false, "refresh", "", off + 8);
             drawButton(c, px + bw + gap, y, bw, ch, webShareLabel(),
                     webOn ? Ui.CARD_SEL : Ui.BTN_SOFT, webOn ? Ui.ACCENT : Ui.TXT, false, "webshare_toggle", "", off + 9);
             y += ch + cgap;
-            drawButton(c, px, y, bw, ch, "压缩为 ZIP", Ui.BTN_SOFT, Ui.TXT, false, "zip", "", off + 10);
-            drawButton(c, px + bw + gap, y, bw, ch, panelQuitArmed ? "确认退出" : "退出",
+            drawButton(c, px, y, bw, ch, L.t("压缩为 ZIP"), Ui.BTN_SOFT, Ui.TXT, false, "zip", "", off + 10);
+            drawButton(c, px + bw + gap, y, bw, ch, panelQuitArmed ? L.t("确认退出") : L.t("退出"),
                     panelQuitArmed ? Ui.BTN_DANGER : Ui.BTN_SOFT,
                     panelQuitArmed ? Ui.ON_ACCENT : Ui.TXT_SUB, false, "quit", "", off + 11);
         }
@@ -1302,7 +1302,7 @@ final class ConsoleView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(11.5f * d);
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText(Ui.fit(p, "＋ 收藏", addW - 12 * d), addX + addW / 2f, cy + ch * 0.68f, p);
+        c.drawText(Ui.fit(p, L.t("＋ 收藏"), addW - 12 * d), addX + addW / 2f, cy + ch * 0.68f, p);
         p.setTextAlign(Paint.Align.LEFT);
         hits.add(new Hit(addX, cy, addX + addW, cy + ch, "fav_menu"));
         // 设置按钮：白底蓝框，和左边蓝底的快捷跳转一眼区分
@@ -1317,7 +1317,7 @@ final class ConsoleView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(12f * d);
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText("设置", setX + setW / 2f, cy + ch * 0.68f, p);
+        c.drawText(L.t("设置"), setX + setW / 2f, cy + ch * 0.68f, p);
         p.setTextAlign(Paint.Align.LEFT);
         hits.add(new Hit(setX, cy, setX + setW, cy + ch, "settings"));
 
@@ -1333,49 +1333,49 @@ final class ConsoleView extends View {
             int nMark = marked.size();
             File curSel = (selected >= 0 && selected < entries.size()) ? entries.get(selected) : null;
             boolean openIsZip = curSel != null && "zip".equals(Ui.ext(curSel.getName()));
-            String left = "共 " + entries.size() + " 项 · 当前 "
+            String left = L.t("共 ") + entries.size() + L.t(" 项 · 当前 ")
                     + (entries.isEmpty() ? 0 : (selected + 1)) + "/" + entries.size()
-                    + (nMark > 0 ? " · 已标记 " + nMark : "");
+                    + (nMark > 0 ? L.t(" · 已标记 ") + nMark : "");
             String right;
             if (panelFocus) {
                 String cur = panelIdAt(panelIdx);
                 String nm;
-                if ("edit".equals(cur)) nm = "编辑文本";
-                else if ("open".equals(cur)) nm = openIsZip ? "解压 ZIP" : "播放 / 外部打开";
-                else if ("copy".equals(cur)) nm = "复制";
-                else if ("move".equals(cur)) nm = "移动";
-                else if ("delete".equals(cur)) nm = "删除";
-                else if ("delete_confirm".equals(cur)) nm = "确认删除";
-                else if ("rename".equals(cur)) nm = "重命名";
-                else if ("mkdir".equals(cur)) nm = "新建文件夹";
-                else if ("search".equals(cur)) nm = "搜索";
-                else if ("sort".equals(cur)) nm = "排序";
-                else if ("hidden".equals(cur)) nm = "显示隐藏";
-                else if ("refresh".equals(cur)) nm = "刷新目录";
-                else if ("webshare_toggle".equals(cur)) nm = "网页共享";
-                else if ("zip".equals(cur)) nm = "压缩为 ZIP";
-                else if ("quit".equals(cur)) nm = "退出软件";
+                if ("edit".equals(cur)) nm = L.t("编辑文本");
+                else if ("open".equals(cur)) nm = openIsZip ? L.t("解压 ZIP") : L.t("播放 / 外部打开");
+                else if ("copy".equals(cur)) nm = L.t("复制");
+                else if ("move".equals(cur)) nm = L.t("移动");
+                else if ("delete".equals(cur)) nm = L.t("删除");
+                else if ("delete_confirm".equals(cur)) nm = L.t("确认删除");
+                else if ("rename".equals(cur)) nm = L.t("重命名");
+                else if ("mkdir".equals(cur)) nm = L.t("新建文件夹");
+                else if ("search".equals(cur)) nm = L.t("搜索");
+                else if ("sort".equals(cur)) nm = L.t("排序");
+                else if ("hidden".equals(cur)) nm = L.t("显示隐藏");
+                else if ("refresh".equals(cur)) nm = L.t("刷新目录");
+                else if ("webshare_toggle".equals(cur)) nm = L.t("网页共享");
+                else if ("zip".equals(cur)) nm = L.t("压缩为 ZIP");
+                else if ("quit".equals(cur)) nm = L.t("退出软件");
                 else if ("confirm_target".equals(cur)) nm = confirmWord();
-                else if ("cancel_target".equals(cur)) nm = "取消搬运";
-                else if ("exit_search".equals(cur)) nm = "退出搜索";
+                else if ("cancel_target".equals(cur)) nm = L.t("取消搬运");
+                else if ("exit_search".equals(cur)) nm = L.t("退出搜索");
                 else nm = "";
-                if ("delete_confirm".equals(cur)) right = "▶ 确认删除 · A 执行 · B 取消删除（8 秒后自动取消）";
-                else if ("edit".equals(cur)) right = "▶ 编辑文本 · A 进入编辑（上屏画布 + 下屏键盘）· ↓ 选其它操作 · B 回列表";
+                if ("delete_confirm".equals(cur)) right = L.t("▶ 确认删除 · A 执行 · B 取消删除（8 秒后自动取消）");
+                else if ("edit".equals(cur)) right = L.t("▶ 编辑文本 · A 进入编辑（上屏画布 + 下屏键盘）· ↓ 选其它操作 · B 回列表");
                 else if ("open".equals(cur)) right = openIsZip
-                        ? "▶ 解压 ZIP · A 弹出菜单（当前文件夹 / 同名文件夹 / 解压到… / 其它应用）· ↓ 选其它操作 · B 回列表"
-                        : "▶ 播放 / 打开 · A 跳转外部应用打开选中文件 · ↓ 选其它操作 · B 回列表";
-                else if ("confirm_target".equals(cur)) right = "▶ " + confirmWord() + " · A 执行 · ↓ 选取消 · X 直达 · B 取消搬运";
-                else if ("cancel_target".equals(cur)) right = "▶ 取消 · A 执行 · B 取消搬运";
-                else if ("exit_search".equals(cur)) right = "▶ 退出搜索 · A 执行 · B 退出搜索";
-                else if ("refresh".equals(cur)) right = "▶ 刷新目录 · A 立即重读当前目录 · ↑↓←→ 换按钮 · B 回列表";
-                else if ("webshare_toggle".equals(cur)) right = "▶ 网页共享 · A 开/关；上传中按 A 打开暂停/继续/取消并删除控制面 · ↑↓←→ 换按钮 · B 回列表";
-                else if ("zip".equals(cur)) right = "▶ 压缩为 ZIP · 把选中项（未标记则当前项）打成压缩包存到当前目录 · ↑↓←→ 换按钮 · B 回列表";
-                else if ("quit".equals(cur)) right = "▶ 退出软件 · A 需按两次确认 · ↑↓←→ 换按钮 · B 回列表";
-                else right = "▶ " + nm + " · ↑↓←→ 换按钮 · A 执行 · B 回列表";
-            } else if (mode == MODE_TARGET) right = "↑↓ 选择 · A 进目录 · → 右侧操作 · X " + confirmWord() + " · B 取消";
-            else if (mode == MODE_SEARCH) right = "↑↓ 选择 · A 进入 · → 右侧操作 · B 退出搜索 · L2 菜单";
-            else if (openIsZip) right = "↑↓选择·A解压ZIP·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置";
-            else right = "↑↓选择·A进入·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置";
+                        ? L.t("▶ 解压 ZIP · A 弹出菜单（当前文件夹 / 同名文件夹 / 解压到… / 其它应用）· ↓ 选其它操作 · B 回列表")
+                        : L.t("▶ 播放 / 打开 · A 跳转外部应用打开选中文件 · ↓ 选其它操作 · B 回列表");
+                else if ("confirm_target".equals(cur)) right = "▶ " + confirmWord() + L.t(" · A 执行 · ↓ 选取消 · X 直达 · B 取消搬运");
+                else if ("cancel_target".equals(cur)) right = L.t("▶ 取消 · A 执行 · B 取消搬运");
+                else if ("exit_search".equals(cur)) right = L.t("▶ 退出搜索 · A 执行 · B 退出搜索");
+                else if ("refresh".equals(cur)) right = L.t("▶ 刷新目录 · A 立即重读当前目录 · ↑↓←→ 换按钮 · B 回列表");
+                else if ("webshare_toggle".equals(cur)) right = L.t("▶ 网页共享 · A 开/关；上传中按 A 打开暂停/继续/取消并删除控制面 · ↑↓←→ 换按钮 · B 回列表");
+                else if ("zip".equals(cur)) right = L.t("▶ 压缩为 ZIP · 把选中项（未标记则当前项）打成压缩包存到当前目录 · ↑↓←→ 换按钮 · B 回列表");
+                else if ("quit".equals(cur)) right = L.t("▶ 退出软件 · A 需按两次确认 · ↑↓←→ 换按钮 · B 回列表");
+                else right = "▶ " + nm + L.t(" · ↑↓←→ 换按钮 · A 执行 · B 回列表");
+            } else if (mode == MODE_TARGET) right = L.t("↑↓ 选择 · A 进目录 · → 右侧操作 · X ") + confirmWord() + L.t(" · B 取消");
+            else if (mode == MODE_SEARCH) right = L.t("↑↓ 选择 · A 进入 · → 右侧操作 · B 退出搜索 · L2 菜单");
+            else if (openIsZip) right = L.t("↑↓选择·A解压ZIP·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置");
+            else right = L.t("↑↓选择·A进入·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置");
             p.setTypeface(Ui.F);
             p.setTextSize(11.5f * d);
             p.setColor(Ui.TXT_SUB);
@@ -1482,9 +1482,9 @@ final class ConsoleView extends View {
                             File target = new File(ht.id.substring(4));
                             if (target.isDirectory()) {
                                 setDir(target);
-                                setStatus("▸ 已切换存储：" + FileOps.volLabel(FileOps.roots(), target));
+                                setStatus(L.t("▸ 已切换存储：") + FileOps.volLabel(FileOps.roots(), target));
                             } else {
-                                setStatus("这个存储现在读不到");
+                                setStatus(L.t("这个存储现在读不到"));
                             }
                         } else if (ht.id.startsWith("quick:")) {
                             if (listener != null) listener.onQuick(new File(ht.id.substring(6)));

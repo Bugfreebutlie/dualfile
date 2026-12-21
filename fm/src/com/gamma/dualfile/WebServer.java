@@ -563,14 +563,16 @@ final class WebServer {
             head(out, 302, null, 0, ex);
             return;
         }
-        loginPage(out, got == null || got.isEmpty() ? "" : "PIN 不正确，请重新输入", got != null && !got.isEmpty());
+        boolean en = "en".equals(WebPage.lang());
+        loginPage(out, got == null || got.isEmpty() ? "" : (en ? "Wrong PIN, please try again" : "PIN 不正确，请重新输入"), got != null && !got.isEmpty());
     }
 
     /** 未通过 PIN 时显示的极简登录页（不依赖冻结的页面模板）。 */
     private void loginPage(OutputStream out, String err, boolean hasErr) throws IOException {
-        String html = "<!doctype html><html lang=\"zh\"><head><meta charset=\"utf-8\">"
+        boolean en = "en".equals(WebPage.lang());
+        String html = "<!doctype html><html lang=\"" + (en ? "en" : "zh") + "\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-                + "<title>双匣共享 · 输入 PIN</title><style>"
+                + "<title>" + (en ? "DualFile share · Enter PIN" : "双匣共享 · 输入 PIN") + "</title><style>"
                 + "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;"
                 + "background:#f5edd8;color:#2b2b2b;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}"
                 + ".box{width:min(360px,88vw);background:#fff;border:3px solid #1c1c1c;border-radius:14px;"
@@ -581,11 +583,11 @@ final class WebServer {
                 + "button{margin-top:16px;display:block;width:100%;padding:12px;font-size:16px;font-weight:700;"
                 + "color:#fff;background:#2f6fd0;border:3px solid #1c1c1c;border-radius:10px;box-shadow:4px 4px 0 #1c1c1c;cursor:pointer}"
                 + ".err{color:#c62828;font-size:13px;margin:10px 0 0;font-weight:600}</style></head><body><form class=\"box\" method=\"post\" action=\"/auth\">"
-                + "<h1>局域网文件共享</h1>"
-                + "<p>请输入双匣下屏显示的 4 位 PIN</p>"
+                + "<h1>" + (en ? "LAN file sharing" : "局域网文件共享") + "</h1>"
+                + "<p>" + (en ? "Enter the 4-digit PIN shown on the bottom screen of DualFile" : "请输入双匣下屏显示的 4 位 PIN") + "</p>"
                 + "<input name=\"pin\" type=\"password\" inputmode=\"numeric\" pattern=\"[0-9]*\" maxlength=\"4\" autocomplete=\"off\" autofocus required>"
                 + (err.isEmpty() ? "" : "<p class=\"err\">" + err + "</p>")
-                + "<button type=\"submit\">进入文件列表</button></form></body></html>";
+                + "<button type=\"submit\">" + (en ? "Open file list" : "进入文件列表") + "</button></form></body></html>";
         byte[] data = html.getBytes(UTF8);
         head(out, hasErr ? 401 : 200, "text/html; charset=utf-8", data.length, null);
         out.write(data);
@@ -1088,7 +1090,7 @@ final class WebServer {
         }
         if (move) {
             if (!deleteRec(src)) {
-                throw new IOException("复制好了，但源文件删不掉");
+                throw new IOException(WebPage.m("复制好了，但源文件删不掉", "copied, but the source file can't be deleted"));
             }
         }
         return dest.getName();
@@ -1134,7 +1136,7 @@ final class WebServer {
 
     private static void copyTree(File src, File dst) throws IOException {
         if (!dst.mkdirs() && !dst.isDirectory()) {
-            throw new IOException("建不了目录 " + dst.getName());
+            throw new IOException(WebPage.m("建不了目录 ", "can't create folder ") + dst.getName());
         }
         File[] kids = src.listFiles();
         if (kids == null) {
@@ -1482,7 +1484,7 @@ final class WebServer {
         b.name = name;
         if (resume && have <= size) {
             if (!part.exists() && !part.createNewFile()) {
-                throw new IOException("建不了断点文件");
+                throw new IOException(WebPage.m("建不了断点文件", "can't create the resume file"));
             }
             b.have = have;
             return b;

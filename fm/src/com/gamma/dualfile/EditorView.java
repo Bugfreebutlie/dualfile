@@ -44,7 +44,7 @@ final class EditorView extends View {
     };
     private static final String[] QUICK = {"=", "\"", "'", "[", "]", "{", "}", "#"};
     /** 光标条：标签 + kind（0 左 1 右 2 上 3 下 4 行首 5 行尾）。 */
-    private static final String[] CARET_LABELS = {"← 字", "字 →", "↑ 行", "↓ 行", "行首", "行尾"};
+    private static final String[] CARET_LABELS = {L.t("← 字"), L.t("字 →"), L.t("↑ 行"), L.t("↓ 行"), L.t("行首"), L.t("行尾")};
     private static final int[] CARET_KINDS = {0, 1, 2, 3, 4, 5};
 
     private static final class Key {
@@ -235,15 +235,15 @@ final class EditorView extends View {
         String chip;
         int cbg, cfg;
         if (ed.isReadOnly()) {
-            chip = "只读";
+            chip = L.t("只读");
             cbg = Ui.BTN;
             cfg = Ui.TXT_SUB;
         } else if (ed.isDirty()) {
-            chip = "● 未保存";
+            chip = L.t("● 未保存");
             cbg = 0xFFFFE8C4;
             cfg = 0xFFB45309;
         } else {
-            chip = "● 已保存";
+            chip = L.t("● 已保存");
             cbg = Ui.OK_BG;
             cfg = Ui.OK;
         }
@@ -257,7 +257,7 @@ final class EditorView extends View {
 
         // 行 / 列号：贴在状态标签左侧
         int lineNo = ed.lineOf(ed.caret);
-        String pos = "行 " + (lineNo + 1) + " · 列 " + (ed.caret - ed.lineStart(lineNo) + 1);
+        String pos = L.t("行 ") + (lineNo + 1) + L.t(" · 列 ") + (ed.caret - ed.lineStart(lineNo) + 1);
         float posFs = h * 0.0205f;
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(posFs);
@@ -269,14 +269,14 @@ final class EditorView extends View {
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(fs);
         float maxW = Math.max(40 * d, Math.min(w * 0.42f, posRight - posW - 14 * d - x));
-        px.text(c, Ui.fit(px.p, "编辑 · " + ed.file.getName(), maxW), x, chipCy, fs, Ui.TXT,
+        px.text(c, Ui.fit(px.p, L.t("编辑 · ") + ed.file.getName(), maxW), x, chipCy, fs, Ui.TXT,
                 Paint.Align.LEFT, true);
     }
 
     private void drawToolbar(Canvas c, int w, int h) {
         boolean ro = ed.isReadOnly();
         boolean pasteOk = !ro && TextEditor.clipboard != null && !TextEditor.clipboard.isEmpty();
-        String[] labels = {"保存 Y", "撤销 L1", "重做 R1", "粘贴 L3", "退出 B"};
+        String[] labels = {L.t("保存 Y"), L.t("撤销 L1"), L.t("重做 R1"), L.t("粘贴 L3"), L.t("退出 B")};
         String[] cmds = {"save", "undo", "redo", "paste", "exit"};
         boolean[] en = {
                 !ro && ed.isDirty(),
@@ -361,8 +361,8 @@ final class EditorView extends View {
         String[] cmds = {"layer", "shift", "space", "tab", "backspace", "newline"};
         String[] labs = {
                 layer == 1 ? "ABC" : "?123",
-                shift == 2 ? "⇪ 锁定" : "⇧",
-                "空格", "Tab", "← 删", "↵ 换行"
+                shift == 2 ? L.t("⇪ 锁定") : "⇧",
+                L.t("空格"), "Tab", L.t("← 删"), L.t("↵ 换行")
         };
         float ffs = h * 0.024f;
         float x = pad;
@@ -396,20 +396,20 @@ final class EditorView extends View {
             return;
         }
         String hint = ed.isReadOnly()
-                ? "只读：点按定位 / 拖选后复制 · 光标条 / 方向键移光标 · B 退出"
-                : "点键输入 · 光标条 / 方向键移光标(可按住) · A 换行 · X 退格 · L1/R1 撤销重做 · Y 保存 · B 退出";
+                ? L.t("只读：点按定位 / 拖选后复制 · 光标条 / 方向键移光标 · B 退出")
+                : L.t("点键输入 · 光标条 / 方向键移光标(可按住) · A 换行 · X 退格 · L1/R1 撤销重做 · Y 保存 · B 退出");
         p.setColor(Ui.TXT_SUB);
         c.drawText(Ui.fit(p, hint, w - 2 * pad), pad + 2 * d, base, p);
     }
 
     private void drawConfirm(Canvas c, int w, int h) {
         float cx = w / 2f;
-        px.text(c, "有未保存的修改", cx, headerH + h * 0.145f, h * 0.048f, Ui.TXT, Paint.Align.CENTER, true);
-        px.autoText(c, "保存并退出 = 写回原文件　·　放弃修改 = 丢失本次编辑", cx, headerH + h * 0.215f,
+        px.text(c, L.t("有未保存的修改"), cx, headerH + h * 0.145f, h * 0.048f, Ui.TXT, Paint.Align.CENTER, true);
+        px.autoText(c, L.t("保存并退出 = 写回原文件　·　放弃修改 = 丢失本次编辑"), cx, headerH + h * 0.215f,
                 w * 0.86f, h * 0.0235f, h * 0.016f, Ui.TXT_SUB, Paint.Align.CENTER);
 
-        String[] labels = {"保存并退出", "放弃修改（不保存）", "继续编辑"};
-        String[] subs = {"写回原文件", "丢失本次修改", "回到文本继续写"};
+        String[] labels = {L.t("保存并退出"), L.t("放弃修改（不保存）"), L.t("继续编辑")};
+        String[] subs = {L.t("写回原文件"), L.t("丢失本次修改"), L.t("回到文本继续写")};
         String[] badges = {"Y", "", "B"};
         String[] icons = {"Y", "×", "▸"};
         int[] tileCol = {0xFF2FBF71, 0xFFE5484D, 0xFF3B6FE0};
@@ -433,7 +433,7 @@ final class EditorView extends View {
         c.drawRect(0, fy, w, h, p);
         p.setColor(Ui.INK);
         c.drawRect(0, fy, w, fy + 3.5f, p);
-        px.autoText(c, "↑↓ / ←→ 选择　·　A 确认　·　B 继续编辑（上屏文本仍在）", cx,
+        px.autoText(c, L.t("↑↓ / ←→ 选择　·　A 确认　·　B 继续编辑（上屏文本仍在）"), cx,
                 fy + footH * 0.5f, w - 2 * pad, h * 0.0205f, h * 0.015f, Ui.TXT_SUB, Paint.Align.CENTER);
     }
 

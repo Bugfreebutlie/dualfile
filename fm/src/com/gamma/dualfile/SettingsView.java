@@ -22,26 +22,26 @@ final class SettingsView extends View {
     static final String[] IDS = {
             "fav_add", "fav_path", "fav_manage", "fav_recent", "hidden", "sort", "help", "quit", "about"
     };
-    private static final String[] GROUPS = {"快捷跳转", "浏览显示", "帮助与退出"};
+    private static final String[] GROUPS = {L.t("快捷跳转"), L.t("浏览显示"), L.t("帮助与退出")};
     private static final int[] GROUP_START = {0, 4, 6};
     private static final int[] TILE_COLORS = {
             0xFFF08C00, 0xFF3B6FE0, 0xFF7B3FB8, 0xFF00897B, 0xFF00897B,
             0xFF0E4DA4, 0xFF4A5568, 0xFFE5484D, 0xFF00897B
     };
-    private static final String[] ICONS = {"★", "▸", "☰", "近", "◐", "↕", "▤", "×", "i"};
+    private static final String[] ICONS = {"★", "▸", "☰", L.t("近"), "◐", "↕", "▤", "×", "i"};
 
     private Listener listener;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private String[] labels = {
-            "收藏当前目录", "选择文件夹收藏", "管理快捷跳转", "最近访问",
-            "显示隐藏文件", "排序方式", "按键与操作说明", "退出软件", "版本信息"
+            L.t("收藏当前目录"), L.t("选择文件夹收藏"), L.t("管理快捷跳转"), L.t("最近访问"),
+            L.t("显示隐藏文件"), L.t("排序方式"), L.t("按键与操作说明"), L.t("退出软件"), L.t("版本信息")
     };
     private String[] values = new String[IDS.length];
     private int sel = 0;
     private boolean quitArmed;
     private String notice = "";
     private float d;
-    private String title = "设置";
+    private String title = L.t("设置");
 
     // 布局缓存（measure 时算，touch 时用）
     private float gTopH, gFootH, gSecH, gPadX, gBW, gBH, gX0, gY0;
@@ -57,7 +57,7 @@ final class SettingsView extends View {
     }
 
     void setListener(Listener l) { listener = l; }
-    void setTitle(String t) { title = t == null ? "设置" : t; }
+    void setTitle(String t) { title = t == null ? L.t("设置") : t; }
 
     void setData(String[] labels, String[] values) {
         if (labels != null && labels.length == IDS.length) {
@@ -205,7 +205,7 @@ final class SettingsView extends View {
         float kx = on ? l + tw - ks - 2 * d : l + 2 * d;
         float ky = t + 2 * d;
         fillBox(c, kx, ky, kx + ks, ky + ks, 0xFFFFFFFF, Ui.INK, 2f);
-        text(c, on ? "开" : "关", l - 8 * d, cy, 11.5f * d, on ? Ui.OK : Ui.TXT_FAINT, Paint.Align.RIGHT);
+        text(c, on ? L.t("开") : L.t("关"), l - 8 * d, cy, 11.5f * d, on ? Ui.OK : Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
     @Override
@@ -280,9 +280,9 @@ final class SettingsView extends View {
         fillBox(c, x0, fy, x0 + bw, y0 + bh, Ui.BAR, 0, 0);
         p.setColor(Ui.INK);
         c.drawRect(x0 + 4, fy, x0 + bw - 4, fy + 3.5f, p);
-        text(c, "↑↓ 选择    A / 点击：执行    B：返回", x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("↑↓ 选择    A / 点击：执行    B：返回"), x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
-        text(c, "共 " + IDS.length + " 项", x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("共 ") + IDS.length + L.t(" 项"), x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
@@ -311,7 +311,7 @@ final class SettingsView extends View {
         if (armed) titleColor = Ui.ON_ACCENT;
         else if (quitRow) titleColor = Ui.BTN_DANGER;
         else titleColor = Ui.TXT;
-        String lab = armed ? "再按一次：确认退出软件" : labels[i];
+        String lab = armed ? L.t("再按一次：确认退出软件") : labels[i];
         float titleSize = 14.5f * d;
         p.setTypeface(Ui.F);
         p.setTextSize(titleSize);
@@ -319,7 +319,7 @@ final class SettingsView extends View {
         if (armed) {
             // 两行分行：标题偏上、副标偏下，中心距拉开到 ~16*d，配合加高的卡片不再重叠
             text(c, Ui.fit(p, lab, r - tx - reserve), tx, cy - 8 * d, titleSize, titleColor, Paint.Align.LEFT);
-            text(c, "未保存的进度将丢失", tx, cy + 9 * d, 10.5f * d, 0xFFFFFFFF, Paint.Align.LEFT);
+            text(c, L.t("未保存的进度将丢失"), tx, cy + 9 * d, 10.5f * d, 0xFFFFFFFF, Paint.Align.LEFT);
         } else {
             text(c, Ui.fit(p, lab, r - tx - reserve), tx, cy, titleSize, titleColor, Paint.Align.LEFT);
         }
@@ -328,11 +328,11 @@ final class SettingsView extends View {
         float rx = r - 12 * d;
         if (quitRow) {
             if (!armed) {
-                text(c, "按两次", rx, cy, 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
+                text(c, L.t("按两次"), rx, cy, 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
             }
         } else if ("hidden".equals(IDS[i])) {
             String v = values[i] == null ? "" : values[i];
-            toggle(c, "开".equals(v), rx, cy);
+            toggle(c, L.t("开").equals(v), rx, cy);
         } else {
             String v = values[i];
             if (v != null && !v.isEmpty()) {

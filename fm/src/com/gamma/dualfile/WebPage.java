@@ -281,7 +281,7 @@ final class WebPage {
                         List<String> addrs) {
         String tpl = template();
         if (tpl == null) {
-            throw new IllegalStateException("页面模板还没加载");
+            throw new IllegalStateException("页面模板还没加载 / page template not loaded");
         }
         Txt tx = t();
 

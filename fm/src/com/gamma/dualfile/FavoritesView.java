@@ -54,7 +54,7 @@ final class FavoritesView extends View {
     private final Runnable noticeTick = new Runnable() {
         public void run() { notice = ""; invalidate(); }
     };
-    private String title = "快捷跳转收藏";
+    private String title = L.t("快捷跳转收藏");
 
     // 布局缓存（draw 时算，touch 用）
     private float gTopH, gTabH, gFootH, gPadX, gPadV, gGap, gCardH, gBW, gBH, gX0, gY0;
@@ -66,7 +66,7 @@ final class FavoritesView extends View {
     }
 
     void setListener(Listener l) { listener = l; }
-    void setTitle(String t) { title = t == null ? "快捷跳转收藏" : t; }
+    void setTitle(String t) { title = t == null ? L.t("快捷跳转收藏") : t; }
 
     void setData(String[] names, String[] paths, boolean[] exists,
                  String[] recNames, String[] recPaths, boolean[] recExists, boolean[] recFav) {
@@ -171,7 +171,7 @@ final class FavoritesView extends View {
             return;
         }
         if (recNames.length == 0) {
-            setNotice("最近访问本来就是空的");
+            setNotice(L.t("最近访问本来就是空的"));
             return;
         }
         if (clearArmed) {
@@ -254,25 +254,25 @@ final class FavoritesView extends View {
             tag = notice;
             tagMax = 250 * d;
         } else if (tab == 0 && resetArmed) {
-            tag = "再按一次确认恢复";
+            tag = L.t("再按一次确认恢复");
             tbg = Ui.BTN_DANGER;
             tfg = 0xFFFFFFFF;
             tagMax = 150 * d;
         } else if (tab == 1 && clearArmed) {
-            tag = "再按一次确认清空";
+            tag = L.t("再按一次确认清空");
             tbg = Ui.BTN_DANGER;
             tfg = 0xFFFFFFFF;
             tagMax = 150 * d;
         } else {
-            tag = tab == 0 ? ("已收藏 " + names.length + "/" + Favorites.MAX) : ("最近 " + recNames.length + " 条");
+            tag = tab == 0 ? (L.t("已收藏 ") + names.length + "/" + Favorites.MAX) : (L.t("最近 ") + recNames.length + L.t(" 条"));
         }
         px.tagRight(c, tag, x0 + bw - 14 * d, y0 + gTopH * 0.5f, tagMax, tbg, tfg);
 
         // 标签页：★ 收藏 | 近 最近访问
         float gap = 6 * d;
         float tw = (gTabX1 - gTabX0 - gap) / 2f;
-        drawTab(c, 0, gTabX0, gTabX0 + tw, "★ 收藏 " + names.length + "/" + Favorites.MAX);
-        drawTab(c, 1, gTabX0 + tw + gap, gTabX1, "近 最近访问 " + recNames.length);
+        drawTab(c, 0, gTabX0, gTabX0 + tw, L.t("★ 收藏 ") + names.length + "/" + Favorites.MAX);
+        drawTab(c, 1, gTabX0 + tw + gap, gTabX1, L.t("近 最近访问 ") + recNames.length);
 
         // 卡片
         float cx0 = x0 + gPadX, cx1 = x0 + bw - gPadX;
@@ -283,19 +283,19 @@ final class FavoritesView extends View {
             float midX = (cx0 + cx1) / 2f;
             if (tab == 0) {
                 if (gCardH >= 30 * d) {
-                    px.text(c, "还没有收藏的目录", midX, ty + gCardH * 0.34f, 13.5f * d, Ui.TXT_SUB, Paint.Align.CENTER);
-                    px.text(c, "按 Y 或点这张卡：把当前目录加到快捷跳转", midX, ty + gCardH * 0.68f,
+                    px.text(c, L.t("还没有收藏的目录"), midX, ty + gCardH * 0.34f, 13.5f * d, Ui.TXT_SUB, Paint.Align.CENTER);
+                    px.text(c, L.t("按 Y 或点这张卡：把当前目录加到快捷跳转"), midX, ty + gCardH * 0.68f,
                             11 * d, Ui.TXT_FAINT, Paint.Align.CENTER);
                 } else {
-                    px.text(c, "还没有收藏 —— 按 Y 收藏当前目录", midX, ty + gCardH * 0.5f, 13 * d, Ui.TXT_SUB, Paint.Align.CENTER);
+                    px.text(c, L.t("还没有收藏 —— 按 Y 收藏当前目录"), midX, ty + gCardH * 0.5f, 13 * d, Ui.TXT_SUB, Paint.Align.CENTER);
                 }
             } else {
                 if (gCardH >= 30 * d) {
-                    px.text(c, "还没有最近访问记录", midX, ty + gCardH * 0.34f, 13.5f * d, Ui.TXT_SUB, Paint.Align.CENTER);
-                    px.text(c, "进入任意目录后会自动记录在这里", midX, ty + gCardH * 0.68f,
+                    px.text(c, L.t("还没有最近访问记录"), midX, ty + gCardH * 0.34f, 13.5f * d, Ui.TXT_SUB, Paint.Align.CENTER);
+                    px.text(c, L.t("进入任意目录后会自动记录在这里"), midX, ty + gCardH * 0.68f,
                             11 * d, Ui.TXT_FAINT, Paint.Align.CENTER);
                 } else {
-                    px.text(c, "还没有最近访问记录", midX, ty + gCardH * 0.5f, 13 * d, Ui.TXT_SUB, Paint.Align.CENTER);
+                    px.text(c, L.t("还没有最近访问记录"), midX, ty + gCardH * 0.5f, 13 * d, Ui.TXT_SUB, Paint.Align.CENTER);
                 }
             }
         } else {
@@ -309,12 +309,12 @@ final class FavoritesView extends View {
         // 底栏
         if (tab == 0) {
             px.footer(c, x0, y0, bw, bh, gFootH,
-                    "↑↓选  L1/R1移动  A移除  X改名  Y收藏当前  SELECT恢复默认  ←→切换  B返回",
-                    "共 " + names.length + " 项");
+                    L.t("↑↓选  L1/R1移动  A移除  X改名  Y收藏当前  SELECT恢复默认  ←→切换  B返回"),
+                    L.t("共 ") + names.length + L.t(" 项"));
         } else {
             px.footer(c, x0, y0, bw, bh, gFootH,
-                    "↑↓选择  A跳转  X收藏所选  Y清空最近  ←→切换  B返回",
-                    "共 " + recNames.length + " 条");
+                    L.t("↑↓选择  A跳转  X收藏所选  Y清空最近  ←→切换  B返回"),
+                    L.t("共 ") + recNames.length + L.t(" 条"));
         }
     }
 
@@ -345,7 +345,7 @@ final class FavoritesView extends View {
         float tx = l + 10 * d + ts + 11 * d;
         float rx = r - 12 * d;
 
-        String tag = on ? "存在" : "目录不存在";
+        String tag = on ? L.t("存在") : L.t("目录不存在");
         int tbg = on ? Ui.OK_BG : Ui.SOFT_RED;
         int tfg = on ? Ui.OK : Ui.BTN_DANGER;
         float hw = px.tagRight(c, tag, rx, cy, 120 * d, tbg, tfg);
@@ -380,14 +380,14 @@ final class FavoritesView extends View {
 
         float ts = Math.min(22 * d, h - 8 * d);
         px.tile(c, l + 10 * d, cy - ts / 2f, ts, on ? COLORS[i % COLORS.length] : 0xFF8E8BA0,
-                0xFFFFFFFF, "近");
+                0xFFFFFFFF, L.t("近"));
 
         float tx = l + 10 * d + ts + 11 * d;
         float rx = r - 12 * d;
 
         float hw = 0;
-        if (!on) hw = px.tagRight(c, "目录不存在", rx, cy, 120 * d, Ui.SOFT_RED, Ui.BTN_DANGER);
-        else if (fav) hw = px.tagRight(c, "已收藏", rx, cy, 100 * d, Ui.CARD_SEL, Ui.ACCENT);
+        if (!on) hw = px.tagRight(c, L.t("目录不存在"), rx, cy, 120 * d, Ui.SOFT_RED, Ui.BTN_DANGER);
+        else if (fav) hw = px.tagRight(c, L.t("已收藏"), rx, cy, 100 * d, Ui.CARD_SEL, Ui.ACCENT);
 
         float maxW = Math.max(40 * d, rx - hw - 10 * d - tx);
         String name = recNames[i] == null ? "" : recNames[i];

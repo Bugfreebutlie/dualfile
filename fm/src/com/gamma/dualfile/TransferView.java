@@ -35,13 +35,13 @@ final class TransferView extends View {
     private final Pix px = new Pix();
     private boolean move;
     private boolean pickOnly;          // v1.36：只选目录（ZIP 解压「换个位置」），按 X 直接回调 onFinalConfirm(dir)
-    private String pickTitle = "选择文件夹", pickOkLabel = "选择这里";
+    private String pickTitle = L.t("选择文件夹"), pickOkLabel = L.t("选择这里");
     private final List<File> src = new ArrayList<>();
     private File srcDir, dir, dest;
 
     private final List<File> dirs = new ArrayList<>();
     private int sel = 0, topIndex = 0;
-    private String sizeText = "统计中…";
+    private String sizeText = L.t("统计中…");
     private long bytes = 0;
     private boolean bytesReady = false;
     private int stage = STAGE_PICK;
@@ -69,8 +69,8 @@ final class TransferView extends View {
     void setupPickDir(File startDir, String title, String okLabel) {
         this.pickOnly = true;
         this.move = false;
-        this.pickTitle = title == null || title.isEmpty() ? "选择文件夹" : title;
-        this.pickOkLabel = okLabel == null || okLabel.isEmpty() ? "选择这里" : okLabel;
+        this.pickTitle = title == null || title.isEmpty() ? L.t("选择文件夹") : title;
+        this.pickOkLabel = okLabel == null || okLabel.isEmpty() ? L.t("选择这里") : okLabel;
         this.src.clear();
         this.srcDir = null;
         this.dest = null;
@@ -97,7 +97,7 @@ final class TransferView extends View {
         src.clear();
         if (sources != null) src.addAll(sources);
         srcDir = startDir;
-        sizeText = "统计中…";
+        sizeText = L.t("统计中…");
         bytes = 0;
         bytesReady = false;
         stage = STAGE_PICK;
@@ -119,7 +119,7 @@ final class TransferView extends View {
     void setSummary(long b, boolean ready, String text) {
         bytes = b;
         bytesReady = ready;
-        sizeText = (text == null || text.isEmpty()) ? "统计中…" : text;
+        sizeText = (text == null || text.isEmpty()) ? L.t("统计中…") : text;
         invalidate();
     }
 
@@ -156,8 +156,8 @@ final class TransferView extends View {
     }
 
     private String rootLabel(File r, int i) {
-        if (i == 0) return "内部存储";
-        return i == 1 ? "TF卡" : "TF卡" + (i + 1);
+        if (i == 0) return L.t("内部存储");
+        return i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1);
     }
 
     private void computeTabs(int w) {
@@ -292,7 +292,7 @@ final class TransferView extends View {
             return;
         }
         if (dir == null || !dir.isDirectory()) {
-            err = "目标目录无效";
+            err = L.t("目标目录无效");
             invalidate();
             return;
         }
@@ -303,7 +303,7 @@ final class TransferView extends View {
         }
         String dp = dir.getAbsolutePath();
         if (srcDir != null && dp.equals(srcDir.getAbsolutePath())) {
-            err = "不能选源目录本身，请换个文件夹";
+            err = L.t("不能选源目录本身，请换个文件夹");
             invalidate();
             return;
         }
@@ -311,7 +311,7 @@ final class TransferView extends View {
             if (s.isDirectory()) {
                 String sp = s.getAbsolutePath();
                 if (dp.equals(sp) || dp.startsWith(sp + "/")) {
-                    err = "不能复制/移动到它自己里面";
+                    err = L.t("不能复制/移动到它自己里面");
                     invalidate();
                     return;
                 }
@@ -336,13 +336,13 @@ final class TransferView extends View {
         if (act == null) return;
         err = null;
         invalidate();
-        act.showTextInput("新建文件夹", "", "输入新文件夹名，建在当前目录", new TextInputView.Listener() {
+        act.showTextInput(L.t("新建文件夹"), "", L.t("输入新文件夹名，建在当前目录"), new TextInputView.Listener() {
             public void onConfirm(String name) {
                 act.hideTextInput();
                 String n = name == null ? "" : name.trim();
-                if (n.isEmpty()) { err = "文件夹名不能为空"; invalidate(); return; }
+                if (n.isEmpty()) { err = L.t("文件夹名不能为空"); invalidate(); return; }
                 if (n.indexOf('/') >= 0 || n.indexOf('\\') >= 0 || n.equals(".") || n.equals("..") || n.startsWith(".")) {
-                    err = "名字非法（不能含 / 或 \\，不能以 . 开头）";
+                    err = L.t("名字非法（不能含 / 或 \\，不能以 . 开头）");
                     invalidate();
                     return;
                 }
@@ -358,12 +358,12 @@ final class TransferView extends View {
                         invalidate();
                         return;
                     }
-                    err = "已有同名文件：" + n;
+                    err = L.t("已有同名文件：") + n;
                     invalidate();
                     return;
                 }
                 if (!nd.mkdirs() && !nd.isDirectory()) {
-                    err = "无法创建文件夹：" + n;
+                    err = L.t("无法创建文件夹：") + n;
                     invalidate();
                     return;
                 }
@@ -516,13 +516,13 @@ final class TransferView extends View {
         px.tile(c, 14 * d, (topH - ts) / 2f, ts, 0xFFFFFFFF, Ui.ACCENT, "▤");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(17.5f * d);
-        String title = pickOnly ? pickTitle : (move ? "移动到…" : "复制到…");
+        String title = pickOnly ? pickTitle : (move ? L.t("移动到…") : L.t("复制到…"));
         float titleX = 14 * d + ts + 10 * d;
         float badgeMax = Math.min(w * 0.44f, 250 * d);
         px.text(c, Ui.fit(px.p, title, w - titleX - badgeMax - 26 * d), titleX, topH * 0.5f,
                 17.5f * d, Ui.ON_ACCENT, Paint.Align.LEFT);
         if (!pickOnly) {
-            px.tagRight(c, "共 " + src.size() + " 项 · " + sizeText, w - 14 * d, topH * 0.5f,
+            px.tagRight(c, L.t("共 ") + src.size() + L.t(" 项 · ") + sizeText, w - 14 * d, topH * 0.5f,
                     badgeMax, 0xFFFFFFFF, Ui.ACCENT);
         }
 
@@ -556,7 +556,7 @@ final class TransferView extends View {
         if (tabN > 1) {
             px.p.setTypeface(Ui.F);
             px.p.setTextSize(11.5f * d);
-            px.text(c, "←→ 切换存储", w - 14 * d, topH + pathH + storeH * 0.5f,
+            px.text(c, L.t("←→ 切换存储"), w - 14 * d, topH + pathH + storeH * 0.5f,
                     11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
         }
         px.p.setColor(Ui.DIVIDER);
@@ -576,7 +576,7 @@ final class TransferView extends View {
             px.fillBox(c, cardL, ct, cardR, cb, Ui.CARD, Ui.INK, on ? 3f : 2.5f);
             if (on) Ui.focusInside(c, px.p, cardL, ct, cardR, cb, px.d);
             float cy = (ct + cb) / 2f;
-            float tagW = px.tagAt(c, "目录", cardL + 12 * d, cy, 90 * d, Ui.ACCENT, Ui.ON_ACCENT);
+            float tagW = px.tagAt(c, L.t("目录"), cardL + 12 * d, cy, 90 * d, Ui.ACCENT, Ui.ON_ACCENT);
             float nameX = cardL + 12 * d + tagW + 9 * d;
             float arrowW = 22 * d;
             px.p.setTypeface(Ui.F);
@@ -586,23 +586,23 @@ final class TransferView extends View {
             px.text(c, "›", cardR - 14 * d, cy, 17 * d, on ? Ui.ACCENT : Ui.TXT_FAINT, Paint.Align.RIGHT);
         }
 
-        String okLabel = pickOnly ? pickOkLabel : (move ? "移动到这里" : "复制到这里");
+        String okLabel = pickOnly ? pickOkLabel : (move ? L.t("移动到这里") : L.t("复制到这里"));
         if (dirs.isEmpty()) {
             float midX = w / 2f;
-            px.text(c, "这里没有子文件夹", midX, listTop + 42 * d, 14 * d, Ui.TXT_SUB, Paint.Align.CENTER);
-            px.text(c, "可以直接按 X「" + okLabel + "」" + (pickOnly ? "选中当前文件夹" : "放到当前文件夹"),
+            px.text(c, L.t("这里没有子文件夹"), midX, listTop + 42 * d, 14 * d, Ui.TXT_SUB, Paint.Align.CENTER);
+            px.text(c, L.t("可以直接按 X「") + okLabel + "」" + (pickOnly ? L.t("选中当前文件夹") : L.t("放到当前文件夹")),
                     midX, listTop + 66 * d, 12 * d, Ui.TXT_FAINT, Paint.Align.CENTER);
         }
 
         // v1.39：只选目录模式多一个「新建文件夹」长条按钮
         if (pickOnly) {
-            drawActionBtn(c, pickL, newTop, cancelR, newBot, "＋", "新建文件夹", "Y",
+            drawActionBtn(c, pickL, newTop, cancelR, newBot, "＋", L.t("新建文件夹"), "Y",
                     Ui.BTN_SOFT, Ui.TXT, false, Ui.SHADOW, Ui.CARD_DIM, Ui.TXT_SUB);
         }
         // 底部两张大按钮卡
         drawActionBtn(c, pickL, btnTopY, pickR, btnBotY, "→", okLabel, "X",
                 Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, Ui.ACCENT, 0xFFFFFFFF, Ui.ACCENT);
-        drawActionBtn(c, cancelL, btnTopY, cancelR, btnBotY, "", "取消", "B",
+        drawActionBtn(c, cancelL, btnTopY, cancelR, btnBotY, "", L.t("取消"), "B",
                 Ui.CARD, Ui.TXT, false, Ui.SHADOW, Ui.CARD_DIM, Ui.TXT_SUB);
 
         // 底栏提示 / 校验错误
@@ -615,13 +615,13 @@ final class TransferView extends View {
         if (err != null) {
             px.p.setTypeface(Ui.FB);
             px.p.setTextSize(12 * d);
-            px.text(c, Ui.fit(px.p, "不能选这里：" + err, w - 32 * d), 16 * d, cy,
+            px.text(c, Ui.fit(px.p, L.t("不能选这里：") + err, w - 32 * d), 16 * d, cy,
                     12 * d, Ui.BTN_DANGER, Paint.Align.LEFT);
         } else {
-            String tip = "↑↓ 选择 · A 进入 · ←→ 切存储"
-                    + (pickOnly ? " · Y 新建文件夹" : "")
+            String tip = L.t("↑↓ 选择 · A 进入 · ←→ 切存储")
+                    + (pickOnly ? L.t(" · Y 新建文件夹") : "")
                     + " · X " + okLabel
-                    + " · B " + (isRoot(dir) ? "取消" : "返回上一级");
+                    + " · B " + (isRoot(dir) ? L.t("取消") : L.t("返回上一级"));
             px.p.setTypeface(Ui.F);
             px.p.setTextSize(11.5f * d);
             px.text(c, Ui.fit(px.p, tip, w - 32 * d), 16 * d, cy, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
@@ -665,7 +665,7 @@ final class TransferView extends View {
         px.tile(c, 14 * d, (topH - ts) / 2f, ts, 0xFFFFFFFF, Ui.ACCENT, move ? "!" : "→");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(18 * d);
-        px.text(c, move ? "确认移动" : "确认复制", 14 * d + ts + 10 * d, topH * 0.5f,
+        px.text(c, move ? L.t("确认移动") : L.t("确认复制"), 14 * d + ts + 10 * d, topH * 0.5f,
                 18 * d, Ui.ON_ACCENT, Paint.Align.LEFT);
 
         // 摘要卡
@@ -676,11 +676,11 @@ final class TransferView extends View {
         float tx = l + 16 * d, maxW = r - l - 32 * d;
         px.p.setTypeface(Ui.FB);
         px.p.setTextSize(18 * d);
-        px.text(c, Ui.fit(px.p, (move ? "移动 " : "复制 ") + src.size() + " 项 · " + sizeText, maxW),
+        px.text(c, Ui.fit(px.p, (move ? L.t("移动 ") : L.t("复制 ")) + src.size() + L.t(" 项 · ") + sizeText, maxW),
                 tx, t + 24 * d, 18 * d, Ui.TXT, Paint.Align.LEFT, true);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
-        px.text(c, "目标文件夹", tx, t + 52 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
+        px.text(c, L.t("目标文件夹"), tx, t + 52 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
         String path = dest == null ? "-" : dest.getAbsolutePath();
         px.p.setTypeface(Ui.FB);
         px.p.setTextSize(15 * d);
@@ -688,19 +688,19 @@ final class TransferView extends View {
         int cf = conflictsIn(dest);
         if (cf > 0) {
             px.p.setTypeface(Ui.FB);
-            px.text(c, Ui.fit(px.p, "目标已有 " + cf + " 项同名，确认后再选处理方式", maxW),
+            px.text(c, Ui.fit(px.p, L.t("目标已有 ") + cf + L.t(" 项同名，确认后再选处理方式"), maxW),
                     tx, t + 100 * d, 11.5f * d, Ui.MARK, Paint.Align.LEFT, true);
         } else {
             px.p.setTypeface(Ui.F);
-            px.text(c, "目标没有同名文件", tx, t + 100 * d, 11.5f * d, Ui.TXT_FAINT, Paint.Align.LEFT);
+            px.text(c, L.t("目标没有同名文件"), tx, t + 100 * d, 11.5f * d, Ui.TXT_FAINT, Paint.Align.LEFT);
         }
         if (move) {
             px.p.setTypeface(Ui.FB);
-            px.text(c, Ui.fit(px.p, "注意：移动完成后源文件会被删除", maxW),
+            px.text(c, Ui.fit(px.p, L.t("注意：移动完成后源文件会被删除"), maxW),
                     tx, t + 122 * d, 11.5f * d, Ui.BTN_DANGER, Paint.Align.LEFT, true);
         } else {
             px.p.setTypeface(Ui.F);
-            px.text(c, Ui.fit(px.p, "源文件保留，这些内容会新增到目标文件夹", maxW),
+            px.text(c, Ui.fit(px.p, L.t("源文件保留，这些内容会新增到目标文件夹"), maxW),
                     tx, t + 122 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
         }
 
@@ -711,8 +711,8 @@ final class TransferView extends View {
         }
 
         // 底栏
-        px.footer(c, 0, 0, w, h, tipH, "↑↓ 选择 · A 执行 · B 返回选目录",
-                "共 " + src.size() + " 项 · " + sizeText);
+        px.footer(c, 0, 0, w, h, tipH, L.t("↑↓ 选择 · A 执行 · B 返回选目录"),
+                L.t("共 ") + src.size() + L.t(" 项 · ") + sizeText);
     }
 
     private void drawOption(Canvas c, int i, float l, float t, float r, float b, boolean selected) {
@@ -727,18 +727,18 @@ final class TransferView extends View {
         if (i == 0) {
             glyph = move ? "!" : "→";
             tileBg = move ? Ui.BTN_DANGER : Ui.ACCENT;
-            title = move ? "确认移动" : "确认复制";
-            sub = move ? "开始移动，源文件会被删除" : "开始复制到目标文件夹";
+            title = move ? L.t("确认移动") : L.t("确认复制");
+            sub = move ? L.t("开始移动，源文件会被删除") : L.t("开始复制到目标文件夹");
         } else if (i == 1) {
             glyph = "↶";
             tileBg = 0xFFF08C00;
-            title = "重选目录";
-            sub = "回到文件夹选择";
+            title = L.t("重选目录");
+            sub = L.t("回到文件夹选择");
         } else {
             glyph = "×";
             tileBg = 0xFF4A5568;
-            title = "取消搬运";
-            sub = "不执行任何操作";
+            title = L.t("取消搬运");
+            sub = L.t("不执行任何操作");
         }
         px.tile(c, l + 14 * d, cy - ts / 2f, ts, tileBg, 0xFFFFFFFF, glyph);
         float tx = l + 14 * d + ts + 12 * d;

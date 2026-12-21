@@ -24,7 +24,7 @@ final class ZipMenuView extends View {
 
     private Listener listener;
     private final Pix px = new Pix();
-    private String title = "解压 ZIP";
+    private String title = L.t("解压 ZIP");
     private String meta = "";
     private String[] labels = new String[0];
     private String[] subs = new String[0];
@@ -39,7 +39,7 @@ final class ZipMenuView extends View {
     void setListener(Listener l) { listener = l; }
 
     void setItems(String zipName, String meta, String[] labels, String[] subs) {
-        this.title = "解压 " + (zipName == null ? "ZIP" : zipName);
+        this.title = L.t("解压 ") + (zipName == null ? "ZIP" : zipName);
         this.meta = meta == null ? "" : meta;
         this.labels = labels == null ? new String[0] : labels;
         this.subs = subs == null ? new String[0] : subs;
@@ -119,7 +119,7 @@ final class ZipMenuView extends View {
             px.text(c, Ui.fit(px.p, err, bw - 32 * d - rw), x0 + 16 * d, cy, 11.5f * d, Ui.BTN_DANGER, Paint.Align.LEFT);
         } else {
             px.footer(c, x0, y0, bw, bh, gFootH,
-                    "↑↓ 选择    A / 点击：确定    B：取消", meta);
+                    L.t("↑↓ 选择    A / 点击：确定    B：取消"), meta);
         }
     }
 

@@ -156,7 +156,7 @@ final class Pix {
         float kx = on ? l + tw - ks - 2 * d : l + 2 * d;
         float ky = t + 2 * d;
         fillBox(c, kx, ky, kx + ks, ky + ks, 0xFFFFFFFF, Ui.INK, 2f);
-        text(c, on ? "开" : "关", l - 8 * d, cy, 11.5f * d, on ? Ui.OK : Ui.TXT_FAINT, Paint.Align.RIGHT);
+        text(c, on ? L.t("开") : L.t("关"), l - 8 * d, cy, 11.5f * d, on ? Ui.OK : Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
     /** 条目卡片（v1.34）：墨框 + 硬投影；选中不改底色，只在内侧套统一的亮黄选中框。 */

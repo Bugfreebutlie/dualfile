@@ -33,7 +33,7 @@ final class ZipView extends View {
 
     // 设置层数据
     private String zipName = "";
-    private String folderName = "解压";
+    private String folderName = L.t("解压");
     private int entries = 0;
     private long unpacked = 0;
     private String charset = "UTF-8";
@@ -105,8 +105,8 @@ final class ZipView extends View {
 
     /** v1.39：等待页（后台读取压缩包 / 检查目标目录），按 B 触发取消回调。 */
     void beginRead(String title, String cancelLabel) {
-        this.readTitle = (title == null || title.isEmpty()) ? "请稍候…" : title;
-        this.readCancel = (cancelLabel == null || cancelLabel.isEmpty()) ? "取消" : cancelLabel;
+        this.readTitle = (title == null || title.isEmpty()) ? L.t("请稍候…") : title;
+        this.readCancel = (cancelLabel == null || cancelLabel.isEmpty()) ? L.t("取消") : cancelLabel;
         this.compressing = false;
         this.stage = STAGE_PROGRESS;
         this.workName = "";
@@ -245,7 +245,7 @@ final class ZipView extends View {
         float padX = 14 * d;
         float l = padX, r = w - padX;
 
-        drawTopBar(c, w, "▤", "解压到…", "共 " + entries + " 项 · " + FileOps.sizeText(unpacked));
+        drawTopBar(c, w, "▤", L.t("解压到…"), L.t("共 ") + entries + L.t(" 项 · ") + FileOps.sizeText(unpacked));
 
         // 包信息卡
         px.card(c, l, infoTop, r, infoTop + infoH, Ui.CARD, false, false, 3f);
@@ -256,16 +256,16 @@ final class ZipView extends View {
         px.text(c, Ui.fit(px.p, zipName, maxW), tx, infoTop + 22 * d, 15 * d, Ui.TXT, Paint.Align.LEFT, true);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
-        px.text(c, Ui.fit(px.p, "编码 " + charset + " · 条目 " + entries + " · 解压后 " + FileOps.sizeText(unpacked), maxW),
+        px.text(c, Ui.fit(px.p, L.t("编码 ") + charset + L.t(" · 条目 ") + entries + L.t(" · 解压后 ") + FileOps.sizeText(unpacked), maxW),
                 tx, infoTop + 44 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
-        px.text(c, Ui.fit(px.p, "同名时自动改名 / 跳过 / 覆盖；取消会清理当前临时文件", maxW),
+        px.text(c, Ui.fit(px.p, L.t("同名时自动改名 / 跳过 / 覆盖；取消会清理当前临时文件"), maxW),
                 tx, infoTop + 60 * d, 10.5f * d, Ui.TXT_FAINT, Paint.Align.LEFT);
 
         // 解压位置卡
         px.card(c, l, destTop, r, destTop + destH, Ui.CARD, false, false, 3f);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
-        px.text(c, "解压位置", tx, destTop + 18 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
+        px.text(c, L.t("解压位置"), tx, destTop + 18 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
         File dest = destDir();
         String path = dest == null ? "-" : dest.getAbsolutePath();
         px.p.setTypeface(Ui.FB);
@@ -280,22 +280,22 @@ final class ZipView extends View {
             col3 = Ui.BTN_DANGER;
             px.p.setTypeface(Ui.FB);
         } else if (lowSpace) {
-            line3 = "空间不足：需要 " + FileOps.sizeText(unpacked) + "，剩余 " + FileOps.sizeText(avail);
+            line3 = L.t("空间不足：需要 ") + FileOps.sizeText(unpacked) + L.t("，剩余 ") + FileOps.sizeText(avail);
             col3 = Ui.BTN_DANGER;
             px.p.setTypeface(Ui.FB);
         } else if (conflicts > 0) {
-            line3 = "目标已有 " + conflicts + " 项同名（" + conflictSample + "），开始后再选处理方式";
+            line3 = L.t("目标已有 ") + conflicts + L.t(" 项同名（") + conflictSample + L.t("），开始后再选处理方式");
             col3 = Ui.MARK;
             px.p.setTypeface(Ui.FB);
         } else {
-            line3 = "目标没有同名文件" + (avail >= 0 ? " · 剩余 " + FileOps.sizeText(avail) : "");
+            line3 = L.t("目标没有同名文件") + (avail >= 0 ? L.t(" · 剩余 ") + FileOps.sizeText(avail) : "");
             col3 = Ui.TXT_FAINT;
             px.p.setTypeface(Ui.F);
         }
         px.p.setTextSize(11.5f * d);
         px.text(c, Ui.fit(px.p, line3 == null ? "" : line3, maxW), tx, destTop + 68 * d, 11.5f * d, col3, Paint.Align.LEFT);
         px.p.setTypeface(Ui.F);
-        px.text(c, Ui.fit(px.p, sameFolder ? "自动建同名文件夹「" + folderName + "」，解压内容都在里面" : "不建新文件夹，直接解到上面这个目录里", maxW),
+        px.text(c, Ui.fit(px.p, sameFolder ? L.t("自动建同名文件夹「") + folderName + L.t("」，解压内容都在里面") : L.t("不建新文件夹，直接解到上面这个目录里"), maxW),
                 tx, destTop + 88 * d, 10.5f * d, Ui.TXT_FAINT, Paint.Align.LEFT);
 
         // 同名文件夹开关卡
@@ -304,17 +304,17 @@ final class ZipView extends View {
         px.tile(c, togL + 12 * d, cy - 11 * d, 22 * d, 0xFF00897B, 0xFFFFFFFF, "▣");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(14.5f * d);
-        px.text(c, "放入同名文件夹", togL + 12 * d + 22 * d + 10 * d, cy, 14.5f * d, Ui.TXT, Paint.Align.LEFT);
-        px.tagRight(c, sameFolder ? "开" : "关", togR - 12 * d, cy, 80 * d,
+        px.text(c, L.t("放入同名文件夹"), togL + 12 * d + 22 * d + 10 * d, cy, 14.5f * d, Ui.TXT, Paint.Align.LEFT);
+        px.tagRight(c, sameFolder ? L.t("开") : L.t("关"), togR - 12 * d, cy, 80 * d,
                 sameFolder ? Ui.OK : Ui.CARD_DIM, sameFolder ? 0xFFFFFFFF : Ui.TXT_SUB);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11 * d);
-        px.text(c, "按 Y 切换", togR - 12 * d - 52 * d, cy, 11 * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
+        px.text(c, L.t("按 Y 切换"), togR - 12 * d - 52 * d, cy, 11 * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
 
         // 底部两张大按钮
-        drawActionBtn(c, pickL, btnTop, pickR, btnBot, "→", "解压到这里", "A",
+        drawActionBtn(c, pickL, btnTop, pickR, btnBot, "→", L.t("解压到这里"), "A",
                 Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, Ui.ACCENT, 0xFFFFFFFF, Ui.ACCENT);
-        drawActionBtn(c, pickXL, btnTop, pickXR, btnBot, "▸", "换个位置…", "X",
+        drawActionBtn(c, pickXL, btnTop, pickXR, btnBot, "▸", L.t("换个位置…"), "X",
                 Ui.CARD, Ui.TXT, false, Ui.SHADOW, Ui.CARD_DIM, Ui.TXT_SUB);
 
         // 底栏
@@ -324,7 +324,7 @@ final class ZipView extends View {
         px.p.setColor(Ui.INK);
         c.drawRect(0, fy, w, fy + 3.5f * d, px.p);
         float fcy = fy + (tipH + 2 * d) * 0.5f;
-        String tip = "Y 同名文件夹:" + (sameFolder ? "开" : "关") + " · X 换个位置… · B 取消";
+        String tip = L.t("Y 同名文件夹:") + (sameFolder ? L.t("开") : L.t("关")) + L.t(" · X 换个位置… · B 取消");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
         px.text(c, Ui.fit(px.p, tip, w - 32 * d), 16 * d, fcy, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
@@ -334,8 +334,8 @@ final class ZipView extends View {
         layoutProgress(w, h);
         float d = px.d;
         boolean waiting = readTitle != null;
-        String title = waiting ? readTitle : (compressing ? "正在压缩…" : "正在解压…");
-        drawTopBar(c, w, "▤", title, waiting ? "请稍候" : "处理中");
+        String title = waiting ? readTitle : (compressing ? L.t("正在压缩…") : L.t("正在解压…"));
+        drawTopBar(c, w, "▤", title, waiting ? L.t("请稍候") : L.t("处理中"));
 
         float l = 14 * d, r = w - 14 * d;
         px.card(c, l, cardTop, r, cardBot, Ui.CARD, false, false, 5f);
@@ -349,13 +349,13 @@ final class ZipView extends View {
 
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
-        px.text(c, "当前文件", tx, cardTop + 20 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
+        px.text(c, L.t("当前文件"), tx, cardTop + 20 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
         px.p.setTypeface(Ui.FB);
         px.p.setTextSize(25 * d);
         px.text(c, pct + "%", r - 16 * d, cardTop + 22 * d, 25 * d, Ui.ACCENT, Paint.Align.RIGHT, true);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(14.5f * d);
-        String nm = workName == null || workName.isEmpty() ? (waiting ? "请稍候…" : "准备中…") : workName;
+        String nm = workName == null || workName.isEmpty() ? (waiting ? L.t("请稍候…") : L.t("准备中…")) : workName;
         px.text(c, Ui.fit(px.p, nm, maxW - 74 * d), tx, cardTop + 44 * d, 14.5f * d, Ui.TXT, Paint.Align.LEFT);
 
         // 进度条
@@ -368,14 +368,14 @@ final class ZipView extends View {
 
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(12 * d);
-        String left = waiting ? "后台处理，不会卡住界面" : ((total > 0) ? ("已处理 " + done + " / " + total + " 项") : "正在统计…");
+        String left = waiting ? L.t("后台处理，不会卡住界面") : ((total > 0) ? (L.t("已处理 ") + done + " / " + total + L.t(" 项")) : L.t("正在统计…"));
         px.text(c, Ui.fit(px.p, left, (barR - barL) * 0.5f - 8 * d), tx, barBot + 24 * d, 12 * d, Ui.TXT_SUB, Paint.Align.LEFT);
         String right = FileOps.sizeText(doneBytes) + (totalBytes > 0 ? " / " + FileOps.sizeText(totalBytes) : "");
         px.text(c, Ui.fit(px.p, right, (barR - barL) * 0.5f - 8 * d), r - 16 * d, barBot + 24 * d, 12 * d, Ui.TXT_SUB, Paint.Align.RIGHT);
 
         // 取消按钮
         drawActionBtn(c, cancelL, cancelTop, cancelR, cancelBot, "×",
-                waiting ? (readCancel == null ? "取消" : readCancel) : (compressing ? "取消压缩" : "取消解压"), "B",
+                waiting ? (readCancel == null ? L.t("取消") : readCancel) : (compressing ? L.t("取消压缩") : L.t("取消解压")), "B",
                 Ui.CARD, Ui.BTN_DANGER, true, Ui.SHADOW, Ui.CARD_DIM, Ui.TXT_SUB);
 
         // 底栏
@@ -385,7 +385,7 @@ final class ZipView extends View {
         px.p.setColor(Ui.INK);
         c.drawRect(0, fy, w, fy + 3.5f * d, px.p);
         float fcy = fy + (tipH + 2 * d) * 0.5f;
-        String tip = waiting ? "B 取消 · 后台处理中" : "B 取消任务 · 已解出的文件保留，当前临时文件会清理";
+        String tip = waiting ? L.t("B 取消 · 后台处理中") : L.t("B 取消任务 · 已解出的文件保留，当前临时文件会清理");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
         px.text(c, Ui.fit(px.p, tip, w - 32 * d), 16 * d, fcy, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);

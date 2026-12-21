@@ -233,16 +233,16 @@ final class Ui {
 
     /** 可进入编辑的文本文件判定：不可编辑时返回给用户看的原因，可编辑返回 null。 */
     static String editBlockReason(java.io.File f) {
-        if (f == null) return "没有选中文件";
-        if (f.isDirectory()) return "文件夹不能编辑";
+        if (f == null) return L.t("没有选中文件");
+        if (f.isDirectory()) return L.t("文件夹不能编辑");
         long len = f.length();
         if (len > TextEditor.MAX_BYTES) {
-            return "文件过大（" + FileOps.sizeText(len) + " > 512KB），仅支持预览";
+            return L.t("文件过大（") + FileOps.sizeText(len) + L.t(" > 512KB），仅支持预览");
         }
         String ext = ext(f.getName());
         if (isText(ext)) return null;
         if (len > 0 && len <= 256 * 1024 && sniffText(f)) return null;
-        return "不是文本文件，无法编辑";
+        return L.t("不是文本文件，无法编辑");
     }
 
     static boolean isEditableText(java.io.File f) {
@@ -302,11 +302,11 @@ final class Ui {
         if (f == null || !f.isFile()) return null;
         String m = openMime(f.getName());
         if (m == null) return null;
-        if (m.startsWith("video/")) return "▶  播放视频（跳转播放器）";
-        if (m.startsWith("audio/")) return "▶  播放音频（跳转播放器）";
-        if ("application/vnd.android.package-archive".equals(m)) return "⬆  安装 APK";
-        if ("application/zip".equals(m)) return "▤  解压 ZIP…";
-        return "↗  用其它应用打开";
+        if (m.startsWith("video/")) return L.t("▶  播放视频（跳转播放器）");
+        if (m.startsWith("audio/")) return L.t("▶  播放音频（跳转播放器）");
+        if ("application/vnd.android.package-archive".equals(m)) return L.t("⬆  安装 APK");
+        if ("application/zip".equals(m)) return L.t("▤  解压 ZIP…");
+        return L.t("↗  用其它应用打开");
     }
 
     /** 读前 4KB 粗略判断是否文本（与上屏文本预览同一套规则）。 */

@@ -90,15 +90,15 @@ final class WebShare {
             if (ctx == null) throw new IOException("no context");
             app = ctx.getApplicationContext();
             loadPages(app);
-            WebPage.setLang("zh");
+            WebPage.setLang(L.isEn() ? "en" : "zh");
             List<WebRoot> roots = WebRoots.list(app);
             if (roots.isEmpty()) {
                 WebRoot fb = WebRoots.fallback(app);
                 if (fb != null) roots.add(fb);
             }
             if (roots.isEmpty()) {
-                error = "没有可共享的存储目录";
-                note("启动失败：" + error);
+                error = L.t("没有可共享的存储目录");
+                note(L.t("启动失败：") + error);
                 return false;
             }
             final String pin = String.format(java.util.Locale.ROOT, "%04d",
@@ -126,13 +126,13 @@ final class WebShare {
             });
             s.start();
             server = s;
-            note("服务已启动，端口 " + PORT);
+            note(L.t("服务已启动，端口 ") + PORT);
             Log.i(TAG, "webshare started on port " + PORT);
             return true;
         } catch (Throwable t) {
             error = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
             server = null;
-            note("启动失败：" + error);
+            note(L.t("启动失败：") + error);
             Log.e(TAG, "webshare start failed", t);
             return false;
         }
@@ -146,7 +146,7 @@ final class WebShare {
                 s.stop();
             } catch (Throwable ignored) {
             }
-            note("服务已停止");
+            note(L.t("服务已停止"));
             Log.i(TAG, "webshare stopped");
         }
         try {
@@ -182,7 +182,7 @@ final class WebShare {
     static void note(String s) {
         if (s == null) return;
         // 浏览器 / 下载器中途断开连接属正常噪音，不往界面日志里塞
-        if (s.indexOf("请求出错") >= 0 || s.indexOf("Broken pipe") >= 0) return;
+        if (s.indexOf("请求出错") >= 0 || s.indexOf("request failed") >= 0 || s.indexOf("Broken pipe") >= 0) return;
         synchronized (logs) {
             logs.add(0, s);
             while (logs.size() > LOG_MAX) logs.remove(logs.size() - 1);

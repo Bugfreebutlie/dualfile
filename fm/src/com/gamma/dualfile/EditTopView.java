@@ -290,7 +290,7 @@ final class EditTopView extends View {
         p.setTextAlign(Paint.Align.LEFT);
 
         float x = bx + bs + 10 * d;
-        String title = "编辑中";
+        String title = L.t("编辑中");
         p.setColor(Ui.TXT);
         p.setTypeface(Ui.FB);
         p.setTextSize(17 * d);
@@ -316,15 +316,15 @@ final class EditTopView extends View {
         String chip;
         int cbg, cfg;
         if (ed.isReadOnly()) {
-            chip = "只读 · 不可保存";
+            chip = L.t("只读 · 不可保存");
             cbg = Ui.BTN;
             cfg = Ui.TXT_SUB;
         } else if (ed.isDirty()) {
-            chip = "● 未保存 · 已改 " + ed.dirtyLines() + " 行";
+            chip = L.t("● 未保存 · 已改 ") + ed.dirtyLines() + L.t(" 行");
             cbg = ORANGE_BG;
             cfg = Ui.MARK;
         } else {
-            chip = "已保存";
+            chip = L.t("已保存");
             cbg = Ui.OK_BG;
             cfg = Ui.OK;
         }
@@ -339,7 +339,7 @@ final class EditTopView extends View {
 
         int line = ed.lineOf(ed.caret) + 1;
         int col = ed.caret - ed.lineStart(ed.lineOf(ed.caret)) + 1;
-        String pos = "行 " + line + " · 列 " + col;
+        String pos = L.t("行 ") + line + L.t(" · 列 ") + col;
         p.setTextSize(13 * d);
         p.setColor(Ui.ACCENT);
         float pw = p.measureText(pos);
@@ -385,7 +385,7 @@ final class EditTopView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("（空文件）直接点键盘开始输入", textX, textTop + lh * 0.7f, p);
+            c.drawText(L.t("（空文件）直接点键盘开始输入"), textX, textTop + lh * 0.7f, p);
         }
 
         int selS = ed.hasSelection() ? ed.selStart() : -1;
@@ -487,7 +487,7 @@ final class EditTopView extends View {
 
     private void drawPill(Canvas c) {
         String[] ids = {"cut", "copy", "paste", "all", "cancel"};
-        String[] labels = {"剪切", "复制", "粘贴", "全选", "取消"};
+        String[] labels = {L.t("剪切"), L.t("复制"), L.t("粘贴"), L.t("全选"), L.t("取消")};
         boolean ro = ed.isReadOnly();
         boolean pasteOk = !ro && TextEditor.clipboard != null && !TextEditor.clipboard.isEmpty();
         p.setTypeface(Ui.FB);
@@ -526,27 +526,27 @@ final class EditTopView extends View {
         p.setTypeface(Ui.F);
         p.setTextSize(10.5f * d);
         p.setColor(Ui.TXT_FAINT);
-        String left = (ed.encName == null ? "UTF-8" : ed.encName) + (ed.bom ? " BOM" : "") + " · " + ("\r\n".equals(ed.eol) ? "CRLF" : "LF") + " · 软换行开";
+        String left = (ed.encName == null ? "UTF-8" : ed.encName) + (ed.bom ? " BOM" : "") + " · " + ("\r\n".equals(ed.eol) ? "CRLF" : "LF") + L.t(" · 软换行开");
         c.drawText(left, cardL + 14 * d, y, p);
 
         String right;
         int rc = Ui.TXT_SUB;
         if (ed.isReadOnly()) {
-            right = ed.readOnlyReason + " · 选中可复制";
+            right = ed.readOnlyReason + L.t(" · 选中可复制");
             rc = Ui.MARK;
         } else if (ed.isDirty()) {
-            right = "已改 " + ed.dirtyLines() + " 行 · 保存后覆盖原文件";
+            right = L.t("已改 ") + ed.dirtyLines() + L.t(" 行 · 保存后覆盖原文件");
             rc = Ui.MARK;
         } else {
-            right = "按 Y 或点下屏「保存」写入原文件";
+            right = L.t("按 Y 或点下屏「保存」写入原文件");
             rc = Ui.TXT_FAINT;
         }
         p.setTextAlign(Paint.Align.RIGHT);
         p.setColor(rc);
         c.drawText(right, cardR - 14 * d, y, p);
 
-        String mid = "第 " + (ed.lineOf(ed.caret) + 1) + " 行 · 第 " + (ed.caret - ed.lineStart(ed.lineOf(ed.caret)) + 1)
-                + " 列 · 共 " + ed.lineCount() + " 行 · " + FileOps.sizeText(ed.origBytes())
+        String mid = L.t("第 ") + (ed.lineOf(ed.caret) + 1) + L.t(" 行 · 第 ") + (ed.caret - ed.lineStart(ed.lineOf(ed.caret)) + 1)
+                + L.t(" 列 · 共 ") + ed.lineCount() + L.t(" 行 · ") + FileOps.sizeText(ed.origBytes())
                 + " → " + FileOps.sizeText(ed.bytesNow());
         p.setColor(Ui.TXT_SUB);
         float midW = p.measureText(mid);
@@ -585,14 +585,14 @@ final class EditTopView extends View {
     private void doPill(String id) {
         if (ed == null) return;
         if ("cut".equals(id)) {
-            if (ed.isReadOnly()) { notice("只读文件，不能剪切", true); return; }
-            if (ed.cut()) notice("已剪切 " + TextEditor.clipboard.length() + " 字符，可粘贴或撤销", false);
+            if (ed.isReadOnly()) { notice(L.t("只读文件，不能剪切"), true); return; }
+            if (ed.cut()) notice(L.t("已剪切 ") + TextEditor.clipboard.length() + L.t(" 字符，可粘贴或撤销"), false);
         } else if ("copy".equals(id)) {
             String s = ed.copy();
-            if (!s.isEmpty()) notice("已复制 " + s.length() + " 字符", false);
+            if (!s.isEmpty()) notice(L.t("已复制 ") + s.length() + L.t(" 字符"), false);
         } else if ("paste".equals(id)) {
-            if (ed.isReadOnly()) { notice("只读文件，不能粘贴", true); return; }
-            if (TextEditor.clipboard == null || TextEditor.clipboard.isEmpty()) { notice("剪贴板为空", true); return; }
+            if (ed.isReadOnly()) { notice(L.t("只读文件，不能粘贴"), true); return; }
+            if (TextEditor.clipboard == null || TextEditor.clipboard.isEmpty()) { notice(L.t("剪贴板为空"), true); return; }
             ed.paste();
         } else if ("all".equals(id)) {
             ed.selectAll();

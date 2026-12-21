@@ -23,7 +23,7 @@ final class PropView extends View {
         void onClose();
     }
 
-    private static final String[] LABELS = {"名称", "类型", "大小", "修改时间", "权限", "位置", "MD5", "SHA-1"};
+    private static final String[] LABELS = {L.t("名称"), L.t("类型"), L.t("大小"), L.t("修改时间"), L.t("权限"), L.t("位置"), "MD5", "SHA-1"};
 
     private final Pix px = new Pix();
     private Listener listener;
@@ -58,19 +58,19 @@ final class PropView extends View {
             values[0] = f.getName();
             values[1] = typeOf(f);
             values[2] = f.isDirectory()
-                    ? "—（文件夹）"
-                    : (FileOps.sizeText(f.length()) + "（" + f.length() + " 字节）");
+                    ? L.t("—（文件夹）")
+                    : (FileOps.sizeText(f.length()) + "（" + f.length() + L.t(" 字节）"));
             values[3] = FileOps.timeText(f.lastModified());
-            values[4] = perms(f) + (f.canRead() ? " 可读" : " 不可读") + (f.canWrite() ? " · 可写" : " · 只读");
+            values[4] = perms(f) + (f.canRead() ? L.t(" 可读") : L.t(" 不可读")) + (f.canWrite() ? L.t(" · 可写") : L.t(" · 只读"));
             values[5] = f.getAbsolutePath();
         }
         if (f != null && f.isFile()) {
-            md5Text = "计算中…";
-            sha1Text = "计算中…";
+            md5Text = L.t("计算中…");
+            sha1Text = L.t("计算中…");
             cancelled = false;
             startHash(f, gen);
         } else {
-            md5Text = "—（文件夹不计算）";
+            md5Text = L.t("—（文件夹不计算）");
             sha1Text = "—";
         }
         invalidate();
@@ -106,8 +106,8 @@ final class PropView extends View {
                     }
                 } catch (Throwable ex) {
                     if (myGen == gen) {
-                        md5Text = "计算失败";
-                        sha1Text = "计算失败";
+                        md5Text = L.t("计算失败");
+                        sha1Text = L.t("计算失败");
                     }
                 } finally {
                     if (in != null) try { in.close(); } catch (Throwable ignored) {}
@@ -131,11 +131,11 @@ final class PropView extends View {
     }
 
     private static String typeOf(File f) {
-        if (f.isDirectory()) return "文件夹";
+        if (f.isDirectory()) return L.t("文件夹");
         String n = f.getName();
         int i = n.lastIndexOf('.');
-        if (i <= 0 || i == n.length() - 1) return "文件";
-        return "文件 · " + n.substring(i + 1).toUpperCase(Locale.ROOT);
+        if (i <= 0 || i == n.length() - 1) return L.t("文件");
+        return L.t("文件 · ") + n.substring(i + 1).toUpperCase(Locale.ROOT);
     }
 
     private static String perms(File f) {
@@ -173,11 +173,11 @@ final class PropView extends View {
         c.drawColor(0x99000000);
         px.panel(c, gX0, gY0, gBW, gBH);
         px.header(c, gX0, gY0, gBW, gTopH, 0xFFFFFFFF, Ui.ACCENT, "i",
-                file == null ? "文件属性" : "属性 · " + file.getName());
+                file == null ? L.t("文件属性") : L.t("属性 · ") + file.getName());
 
         float cx0 = gX0 + 14 * d, cx1 = gX0 + gBW - 14 * d;
         float ty = gY0 + gTopH + gPadV;
-        boolean hashing = md5Text != null && md5Text.startsWith("计算中");
+        boolean hashing = md5Text != null && md5Text.startsWith(L.t("计算中"));
         for (int i = 0; i < LABELS.length; i++) {
             px.fillBox(c, cx0, ty, cx1, ty + gRowH, 0xFFFFFFFF, Ui.INK, 2.5f);
             float cy = ty + gRowH * 0.5f;
@@ -187,9 +187,9 @@ final class PropView extends View {
                     (i == 6 || i == 7) ? Ui.ACCENT : Ui.TXT_SUB, Paint.Align.LEFT, true);
             String v;
             if (i == 6) {
-                v = hashing && hashPct >= 0 ? ("计算中 " + hashPct + "%…") : md5Text;
+                v = hashing && hashPct >= 0 ? (L.t("计算中 ") + hashPct + "%…") : md5Text;
             } else if (i == 7) {
-                v = hashing && hashPct >= 0 ? ("计算中 " + hashPct + "%…") : sha1Text;
+                v = hashing && hashPct >= 0 ? (L.t("计算中 ") + hashPct + "%…") : sha1Text;
             } else {
                 v = values[i] == null ? "" : values[i];
             }
@@ -200,7 +200,7 @@ final class PropView extends View {
             ty += gRowH + gGap;
         }
         px.footer(c, gX0, gY0, gBW, gBH, gFootH,
-                "B / 点击面板外：关闭", "校验值只读计算，不改动文件");
+                L.t("B / 点击面板外：关闭"), L.t("校验值只读计算，不改动文件"));
     }
 
     @Override

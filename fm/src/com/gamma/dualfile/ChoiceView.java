@@ -23,7 +23,7 @@ final class ChoiceView extends View {
 
     private Listener listener;
     private final Pix px = new Pix();
-    private String title = "请选择";
+    private String title = L.t("请选择");
     private String[] labels = new String[0];
     private String[] subs = new String[0];
     private int current = -1;
@@ -36,7 +36,7 @@ final class ChoiceView extends View {
     void setListener(Listener l) { listener = l; }
 
     void setup(String title, String[] labels, String[] subs, int current) {
-        this.title = title == null ? "请选择" : title;
+        this.title = title == null ? L.t("请选择") : title;
         this.labels = labels == null ? new String[0] : labels;
         this.subs = subs == null ? new String[0] : subs;
         this.current = current;
@@ -98,7 +98,7 @@ final class ChoiceView extends View {
             drawCard(c, i, cx0, cx1, ty, gCardH);
             ty += gCardH + gGap;
         }
-        px.footer(c, gX0, gY0, gBW, gBH, gFootH, "↑↓ 选择    A / 点击：确定    B：取消", "共 " + labels.length + " 项");
+        px.footer(c, gX0, gY0, gBW, gBH, gFootH, L.t("↑↓ 选择    A / 点击：确定    B：取消"), L.t("共 ") + labels.length + L.t(" 项"));
     }
 
     private void drawCard(Canvas c, int i, float l, float r, float t, float h) {
@@ -112,7 +112,7 @@ final class ChoiceView extends View {
 
         float tx = l + 10 * d + ts + 11 * d;
         float rx = r - 12 * d;
-        String mark = i == current ? "当前" : "›";
+        String mark = i == current ? L.t("当前") : "›";
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(i == current ? 11.5f * d : 17 * d);
         float markW = px.p.measureText(mark) + 10 * d;

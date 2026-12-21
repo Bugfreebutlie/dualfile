@@ -1,0 +1,27 @@
+双匣 v1.53（vc54）— 中 / 英自动识别 测试记录
+测试日期：2026-12-21
+APK：release/双匣-v1.53.apk（md5 dfa9dc62bc0af0fc1aa4d6395f28a1bd，1807335 字节）
+
+【需求】
+两个 app 加上英文，按地区语言自动识别，翻译完同步上传 GitHub。
+
+【改动内容】
+1. 新增 fm/src/com/gamma/dualfile/L.java：按系统语言自动判定中 / 英（zh* / cmn / yue → 中文，其余 → 英文），
+   词表 903 条（8 组 fillN）；缺词回退中文原文。
+2. 28 个源文件中 1371 处中文字符串字面量改为 L.t("原文")（WebPage.java / WebServer.java 不参与自动替换，手工处理）。
+3. 内嵌网页共享双语：
+   - WebShare.java：WebPage.setLang(L.isEn() ? "en" : "zh")，上传单页随界面语言选择 page-zh / page-en 模板；
+   - WebServer.java：loginPage() 按 WebPage.lang() 输出中文或英文（标题 / 标题栏 / 提示 / 按钮 / html lang）；
+     鉴权失败提示与 3 条 IOException 走 WebPage.m(zh, en)；
+   - WebPage.java：模板未加载异常信息改为中英双语；WebShare 错误判断兼容 "request failed"；
+   - 上传结果等回传消息按 L.t() 输出，网页端给出的暂停/继续/取消按钮文案已是双语模板。
+4. 逻辑比较防呆：「开 / 关」等既作显示又作比较的字符串两边均走 L.t()；WebShare 的「请求出错」保留原字面量并加英文匹配。
+5. 版本：Manifest / build_fm.sh / appVersion() 同步 1.52(vc53) → 1.53(vc54)。
+
+【校验】
+- i18n_tool.py verify fm：missing=0 extra=0，bad_fmt=0，bad_newlines=0，empty=0。
+- ./build_fm.sh：aapt2 compile / link、javac、d8、package、zipalign、sign 全部通过；aapt2 dump badging 显示 versionCode=54 versionName=1.53。
+
+【真机测试】
+本轮工作区 adb 无设备连接（adb devices 为空），未做真机实测；中文界面走原字符串路径无改动，
+英文界面排版（较长英文在按钮/列表/底栏胶囊中的宽度）及网页登录页待在设备上复核。

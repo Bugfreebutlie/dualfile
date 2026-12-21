@@ -36,13 +36,13 @@ final class TextInputView extends View {
             "asdfghjkl-",
             "zxcvbnm._/"
     };
-    private static final String[] SPECIAL = {"大写", "清空", "空格", "←删", "取消", "确定"};
+    private static final String[] SPECIAL = {L.t("大写"), L.t("清空"), L.t("空格"), L.t("←删"), L.t("取消"), L.t("确定")};
     private static final float[] SPECIAL_W = {0.9f, 0.9f, 1.25f, 1.0f, 1.05f, 1.15f};
     private static final int ROW_FIELD = -1;
 
     private final Pix px = new Pix();
     private Listener listener;
-    private String title = "输入";
+    private String title = L.t("输入");
     private String hint = "";
     private final StringBuilder buf = new StringBuilder();
 
@@ -62,7 +62,7 @@ final class TextInputView extends View {
     }
 
     void setListener(Listener l) { listener = l; }
-    void setTitle(String t) { title = t == null ? "输入" : t; }
+    void setTitle(String t) { title = t == null ? L.t("输入") : t; }
     void setHint(String h) { hint = h == null ? "" : h; }
 
     void setText(String t) {
@@ -285,9 +285,9 @@ final class TextInputView extends View {
         }
 
         String hintLine = fieldSel
-                ? "←→ 移光标 · A 切键盘 · X 删一位 · Y 确定 · B 取消"
-                : "方向键选键 · ↑ 到文本框 · A 输入 · X 删一位 · Y 确定 · B 取消";
-        px.footer(c, gX0, gY0, gBW, gBH, gFootH, hintLine, "已输入 " + buf.length() + " 字");
+                ? L.t("←→ 移光标 · A 切键盘 · X 删一位 · Y 确定 · B 取消")
+                : L.t("方向键选键 · ↑ 到文本框 · A 输入 · X 删一位 · Y 确定 · B 取消");
+        px.footer(c, gX0, gY0, gBW, gBH, gFootH, hintLine, L.t("已输入 ") + buf.length() + L.t(" 字"));
     }
 
     private void drawKey(Canvas c, float l, float t, float r, float b,

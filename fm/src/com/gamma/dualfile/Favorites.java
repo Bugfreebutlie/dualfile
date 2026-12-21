@@ -170,20 +170,20 @@ final class Favorites {
     static String defaultName(File f) {
         if (f == null) return "?";
         List<File> roots = FileOps.roots();
-        if (!roots.isEmpty() && same(f, roots.get(0))) return "根目录";
+        if (!roots.isEmpty() && same(f, roots.get(0))) return L.t("根目录");
         // 外置存储根（/storage 下除 emulated/self 之外的挂载点，通常是 UUID 目录）叫「TF卡」；
         // 它下面的子目录用目录名（如 Roms），不再统统显示成 SD卡。
         for (int i = 1; i < roots.size(); i++) {
-            if (same(f, roots.get(i))) return i == 1 ? "TF卡" : "TF卡" + (i + 1);
+            if (same(f, roots.get(i))) return i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1);
         }
         String n = f.getName();
         File parent = f.getParentFile();
         if (!roots.isEmpty() && parent != null && same(parent, roots.get(0))) {
-            if ("Download".equals(n)) return "下载";
-            if ("Documents".equals(n)) return "文档";
-            if ("Pictures".equals(n)) return "相册";
-            if ("Movies".equals(n)) return "视频";
-            if ("Music".equals(n)) return "音乐";
+            if ("Download".equals(n)) return L.t("下载");
+            if ("Documents".equals(n)) return L.t("文档");
+            if ("Pictures".equals(n)) return L.t("相册");
+            if ("Movies".equals(n)) return L.t("视频");
+            if ("Music".equals(n)) return L.t("音乐");
             if ("DCIM".equals(n)) return "DCIM";
         }
         if (n.isEmpty()) return f.getAbsolutePath();

@@ -32,7 +32,7 @@ final class WebRoots {
         List<WebRoot> out = new ArrayList<WebRoot>();
         File internal = Environment.getExternalStorageDirectory();
         if (internal != null) {
-            out.add(new WebRoot("internal", "内部存储", internal));
+            out.add(new WebRoot("internal", L.t("内部存储"), internal));
         }
 
         LinkedHashMap<String, File> vols = new LinkedHashMap<String, File>();
@@ -81,12 +81,12 @@ final class WebRoots {
                 continue;
             }
             out.add(new WebRoot("sd_" + n.replace('-', '_'),
-                    "TF卡", f));
+                    L.t("TF卡"), f));
         }
 
         File app = ctx.getExternalFilesDir(null);
         if (app != null && out.isEmpty()) {
-            out.add(new WebRoot("app", "应用目录", app));
+            out.add(new WebRoot("app", L.t("应用目录"), app));
         }
         return out;
     }
@@ -115,7 +115,7 @@ final class WebRoots {
     /** 没有可读的根时的兜底（同样会出现在列表里，因为它是唯一一个）。 */
     static WebRoot fallback(Context ctx) {
         File app = ctx.getExternalFilesDir(null);
-        return app == null ? null : new WebRoot("app", "应用目录", app);
+        return app == null ? null : new WebRoot("app", L.t("应用目录"), app);
     }
 
     static WebRoot find(Context ctx, String key) {

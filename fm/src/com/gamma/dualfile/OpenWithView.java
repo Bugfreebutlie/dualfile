@@ -25,7 +25,7 @@ final class OpenWithView extends View {
 
     private Listener listener;
     private final Pix px = new Pix();
-    private String title = "打开方式";
+    private String title = L.t("打开方式");
     private String[] labels = new String[0];
     private String[] subs = new String[0];
     private int sel = 0;
@@ -40,7 +40,7 @@ final class OpenWithView extends View {
     void setListener(Listener l) { listener = l; }
 
     void setItems(String title, String[] labels, String[] subs) {
-        this.title = title == null ? "打开方式" : title;
+        this.title = title == null ? L.t("打开方式") : title;
         this.labels = labels == null ? new String[0] : labels;
         this.subs = subs == null ? new String[0] : subs;
         sel = 0;
@@ -100,7 +100,7 @@ final class OpenWithView extends View {
         float ty = cardsTop();
         if (labels.length == 0) {
             px.card(c, cx0, ty, cx1, ty + gCardH, Ui.CARD, false, false, 0);
-            px.text(c, "没有可用的应用", (cx0 + cx1) / 2f, ty + gCardH / 2f, 13.5f * d, Ui.TXT_SUB, android.graphics.Paint.Align.CENTER);
+            px.text(c, L.t("没有可用的应用"), (cx0 + cx1) / 2f, ty + gCardH / 2f, 13.5f * d, Ui.TXT_SUB, android.graphics.Paint.Align.CENTER);
         } else {
             for (int i = 0; i < labels.length; i++) {
                 drawCard(c, i, cx0, cx1, ty, gCardH);
@@ -109,8 +109,8 @@ final class OpenWithView extends View {
         }
 
         px.footer(c, x0, y0, bw, bh, gFootH,
-                "↑↓ 选择    A / 点击：用这个应用打开    B：取消",
-                "共 " + labels.length + " 项");
+                L.t("↑↓ 选择    A / 点击：用这个应用打开    B：取消"),
+                L.t("共 ") + labels.length + L.t(" 项"));
     }
 
     private void drawCard(Canvas c, int i, float l, float r, float t, float h) {

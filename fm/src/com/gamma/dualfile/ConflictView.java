@@ -19,20 +19,20 @@ final class ConflictView extends View {
         void onCancel();
     }
 
-    private static final String[] OPTS = {"自动改名（推荐）", "跳过这一项", "覆盖目标文件"};
-    private static final String[] OPTS_HINT = {"保留两者", "不拷贝这项", "原文件被替换"};
+    private static final String[] OPTS = {L.t("自动改名（推荐）"), L.t("跳过这一项"), L.t("覆盖目标文件")};
+    private static final String[] OPTS_HINT = {L.t("保留两者"), L.t("不拷贝这项"), L.t("原文件被替换")};
     /** v1.36：文案按场景切换（0=搬运 1=解压 2=压缩）。 */
     private static final String[][] MODE_OPTS = {
             OPTS,
-            {"自动改名（推荐）", "跳过同名文件", "覆盖目标文件"},
-            {"自动改名（推荐）", "取消压缩", "覆盖目标文件"}
+            {L.t("自动改名（推荐）"), L.t("跳过同名文件"), L.t("覆盖目标文件")},
+            {L.t("自动改名（推荐）"), L.t("取消压缩"), L.t("覆盖目标文件")}
     };
     private static final String[][] MODE_HINTS = {
             OPTS_HINT,
-            {"保留两者，新文件加 (2)", "已有的不动", "用包内文件替换"},
-            {"另存为 名称 (2).zip", "不生成压缩包", "替换已有文件"}
+            {L.t("保留两者，新文件加 (2)"), L.t("已有的不动"), L.t("用包内文件替换")},
+            {L.t("另存为 名称 (2).zip"), L.t("不生成压缩包"), L.t("替换已有文件")}
     };
-    private static final String[] MODE_HEADS = {"目标已有同名文件", "解压：目标已有同名文件", "压缩：同名压缩包已存在"};
+    private static final String[] MODE_HEADS = {L.t("目标已有同名文件"), L.t("解压：目标已有同名文件"), L.t("压缩：同名压缩包已存在")};
     private int mode = 0;
     private static final String[] OPTS_ICON = {"＋", "→", "×"};
     private static final int[] OPTS_COLOR = {0xFF3B6FE0, 0xFF00897B, 0xFFE5484D};
@@ -125,7 +125,7 @@ final class ConflictView extends View {
         float it = infoTop();
         px.card(c, cx0, it, cx1, it + gInfoH, Ui.CARD, false, false, 3f);
         float tx = cx0 + 12 * d;
-        px.text(c, "共 " + count + " 项同名，例如：", tx, it + 13 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
+        px.text(c, L.t("共 ") + count + L.t(" 项同名，例如："), tx, it + 13 * d, 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(13.5f * d);
         px.text(c, Ui.fit(px.p, sample, cx1 - cx0 - 24 * d), tx, it + 30 * d, 13.5f * d, Ui.TXT, Paint.Align.LEFT);
@@ -137,8 +137,8 @@ final class ConflictView extends View {
         }
 
         px.footer(c, x0, y0, bw, bh, gFootH,
-                "↑↓ / ←→ 选择    A / 点击：确认    B：取消",
-                "共 " + OPTS.length + " 项");
+                L.t("↑↓ / ←→ 选择    A / 点击：确认    B：取消"),
+                L.t("共 ") + OPTS.length + L.t(" 项"));
     }
 
     private void drawCard(Canvas c, int i, float l, float r, float t, float h) {

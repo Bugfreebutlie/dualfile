@@ -612,10 +612,10 @@ final class FileOps {
 
     /** v1.47：根目录显示名（内部存储 / TF卡 / TF卡2）。 */
     static String volLabel(List<File> roots, File r) {
-        if (roots == null || r == null) return "存储";
+        if (roots == null || r == null) return L.t("存储");
         int i = roots.indexOf(r);
-        if (i <= 0) return "内部存储";
-        return i == 1 ? "TF卡" : "TF卡" + (i + 1);
+        if (i <= 0) return L.t("内部存储");
+        return i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1);
     }
 
     /** 一个存储卷的容量快照（内部存储 + TF 卡，用于顶栏/概览的剩余容量可视化）。 */
@@ -657,7 +657,7 @@ final class FileOps {
             File r = rs.get(i);
             long[] dk = disk(r);
             if (dk[0] <= 0) continue;
-            out.add(new Vol(r, i == 0 ? "内部存储" : (i == 1 ? "TF卡" : "TF卡" + (i + 1)), dk));
+            out.add(new Vol(r, i == 0 ? L.t("内部存储") : (i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1)), dk));
             if (i >= 1) break;   // 只展示 内部存储 + 第一张外置卡
         }
         volCache = out;
@@ -689,8 +689,8 @@ final class FileOps {
     /** 顶栏容量文案（剩余 + 总容量）：0 =「剩 21.4G / 共 116G」 1 =「剩21.4G/116G」 2 =「21.4G/116G」。 */
     static String capPair(long avail, long total, int mode) {
         String a = capText(avail), t = capText(total);
-        if (mode == 0) return "剩 " + a + " / 共 " + t;
-        if (mode == 1) return "剩" + a + "/" + t;
+        if (mode == 0) return L.t("剩 ") + a + L.t(" / 共 ") + t;
+        if (mode == 1) return L.t("剩") + a + "/" + t;
         return a + "/" + t;
     }
 
@@ -793,7 +793,7 @@ final class FileOps {
     }
 
     static String sizeText(File f) {
-        if (f.isDirectory()) return "<目录>";
+        if (f.isDirectory()) return L.t("<目录>");
         return sizeText(f.length());
     }
 
@@ -815,10 +815,10 @@ final class FileOps {
         if (!roots.isEmpty()) {
             String r0 = roots.get(0).getAbsolutePath();
             if (ap.equals(r0)) {
-                rootName = "内部存储";
+                rootName = L.t("内部存储");
                 rel = "";
             } else if (ap.startsWith(r0 + "/")) {
-                rootName = "内部存储";
+                rootName = L.t("内部存储");
                 rel = ap.substring(r0.length() + 1);
             }
         }
@@ -826,14 +826,14 @@ final class FileOps {
             for (int i = 1; i < roots.size(); i++) {
                 String rp = roots.get(i).getAbsolutePath();
                 if (ap.equals(rp) || ap.startsWith(rp + "/")) {
-                    rootName = i == 1 ? "TF卡" : "TF卡" + (i + 1);
+                    rootName = i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1);
                     rel = ap.substring(rp.length());
                     break;
                 }
             }
         }
         if (rootName == null) return ap;
-        if (rel.isEmpty()) return rootName + " · 共 " + count + " 项";
+        if (rel.isEmpty()) return rootName + L.t(" · 共 ") + count + L.t(" 项");
         String[] seg = rel.split("/");
         StringBuilder sb = new StringBuilder(rootName);
         int start = Math.max(0, seg.length - 3);
@@ -841,7 +841,7 @@ final class FileOps {
         for (int i = start; i < seg.length; i++) {
             if (!seg[i].isEmpty()) sb.append(" > ").append(seg[i]);
         }
-        sb.append("  ·  ").append(count).append(" 项");
+        sb.append("  ·  ").append(count).append(L.t(" 项"));
         return sb.toString();
     }
 }

@@ -3,7 +3,7 @@
 专为 **双屏安卓掌机** 做的文件管理器：**上屏展示、下屏操作**，选中即预览。带双栏、网页共享、ZIP、批量重命名、20 步撤销重做等能力。
 
 - 包名：`com.gamma.dualfile`
-- 当前版本：**v1.52（versionCode 53）**
+- 当前版本：**v1.53（versionCode 54）**
 - 实测设备：Retroid Pocket Duo Lite / GammaOS（小雕：上屏 1920×1080 + 下屏 1280×960；中雕：副屏 `displayId=2`）
 
 ## 功能
@@ -91,6 +91,12 @@
 
 两者默认按 `build_fm.sh` 顶部的 `SDK` / `JDK` 路径读取，可按本机环境修改。首次构建会自动生成 `tools/debug.keystore`（口令 `android`，仅供调试，勿用于正式发布）。
 
+## 语言（中 / 英自动）
+
+- 界面语言按系统地区语言自动识别：系统语言为中文（`zh-*`）时显示中文；其它语言自动显示英文。
+- 界面文案通过 `L.t("中文原文")` 取词，词表集中在 `fm/src/com/gamma/dualfile/L.java`（903 条）。
+- 内嵌网页共享同步跟随系统语言：上传单页（`page-zh.html` / `page-en.html`）与登录页按 `L.isEn()` 输出中文或英文。
+
 ## 目录结构
 
 ```
@@ -113,18 +119,20 @@ fm/
     WebServer.java / WebShare.java / WebShareView.java / WebRoot.java / WebRoots.java / WebPage.java / WebQr.java / WebNet.java / WebAwake.java  网页共享
     PropView.java / HelpView.java / SettingsView.java / OpenWithView.java / QuitConfirm.java / ApkProvider.java
     FileOps.java / Enc.java / Batt.java / Pix.java / Nano.java / Ui.java
+    L.java                界面语言（中 / 英自动识别 + 词表）
 build_fm.sh              构建脚本
 release/
-  双匣-v1.52.apk
-  双匣-v1.52-测试记录.txt
+  双匣-v1.53.apk
+  双匣-v1.53-测试记录.txt
 ```
 
 ## 版本与测试
 
+- **v1.53（vc54）**：界面中 / 英自动识别——系统语言为中文时保持中文，其它语言自动切英文；`L.java` 收录 903 条界面文案英译；网页共享上传页与登录页、错误提示同步双语。
 - **v1.52（vc53）**：底栏新增蓝色「＋ 收藏」入口（收藏当前目录 / 选择文件夹收藏 / 管理快捷跳转）；顶栏容量胶囊可点按切换内部存储 / TF 卡；`openFavorites(-1)` 修复从底栏进收藏管理后按 B 错跳设置页。真机验证（小雕 `eca40338` + 中雕 `b339d9dd`）见 `release/双匣-v1.52-测试记录.txt`。
-- 历史版本（v1.0 → v1.52）测试记录与 APK 在工作区 `release/`。
+- 历史版本（v1.0 → v1.53）测试记录与 APK 在工作区 `release/`。
 
-APK（v1.52）MD5：`673d4f378ec5ea03fec356e06869f884`
+APK（v1.53）MD5：`dfa9dc62bc0af0fc1aa4d6395f28a1bd`
 
 > 个人自用项目，仅在两台双屏掌机上实测；不同机型副屏分辨率 / 存储挂载路径差异请自行适配。APK 为 debug 签名。
 

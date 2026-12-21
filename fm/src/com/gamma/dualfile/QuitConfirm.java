@@ -57,12 +57,12 @@ final class QuitConfirm {
                 if (!armed[0]) {
                     armed[0] = true;
                     h.removeCallbacks(disarm);
-                    btn.setText("再按一次 · 确认退出");
+                    btn.setText(L.t("再按一次 · 确认退出"));
                     btn.setTextColor(0xFFFFC2C2);
                     h.postDelayed(disarm, WINDOW_MS);
                     // 用按钮自己的 Context（下屏 BottomActivity），Toast 才会出现在下屏
                     Toast.makeText(v.getContext(),
-                            "再按一下彻底退出软件（3 秒内有效）", Toast.LENGTH_SHORT).show();
+                            L.t("再按一下彻底退出软件（3 秒内有效）"), Toast.LENGTH_SHORT).show();
                     Log.i(TAG, "quit button armed");
                     return;
                 }

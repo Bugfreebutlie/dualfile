@@ -35,17 +35,17 @@ final class ActionView extends View {
             "settings", "close"
     };
     private static final String[] TITLES = {
-            "编辑文本", "新建文本",
-            "新建文件夹", "重命名",
-            "搜索文件名", "找大文件",
-            "批量重命名", "删除选中",
-            "切换排序", "排序方向",
-            "显示隐藏文件", "存储概览",
-            "解压 ZIP…", "压缩为 ZIP",
-            "撤销上一步", "重做操作",
-            "属性 / 校验值", "收藏当前目录",
-            "局域网共享", "打开 / 安装",
-            "设置", "关闭面板"
+            L.t("编辑文本"), L.t("新建文本"),
+            L.t("新建文件夹"), L.t("重命名"),
+            L.t("搜索文件名"), L.t("找大文件"),
+            L.t("批量重命名"), L.t("删除选中"),
+            L.t("切换排序"), L.t("排序方向"),
+            L.t("显示隐藏文件"), L.t("存储概览"),
+            L.t("解压 ZIP…"), L.t("压缩为 ZIP"),
+            L.t("撤销上一步"), L.t("重做操作"),
+            L.t("属性 / 校验值"), L.t("收藏当前目录"),
+            L.t("局域网共享"), L.t("打开 / 安装"),
+            L.t("设置"), L.t("关闭面板")
     };
     private static final String[] ICONS = {
             "▸", "＋",
@@ -75,17 +75,17 @@ final class ActionView extends View {
     };
     /** 静态副标题；sort / sortdir / hidden / undo / redo / fav_add 等由调用方通过 setData 覆盖为当前状态。 */
     private static final String[] HINTS = {
-            "上屏画布 + 下屏键盘", "新建 .txt 并编辑",
-            "在当前目录新建", "给选中项改名",
-            "当前目录内递归查找", "大于 50MB · 可选范围",
-            "标记多项 · 模板 {n}", "需再按一次确认",
-            "名称 / 大小 / 时间", "升序 / 降序",
-            "点文件只显示点开头", "在上屏展示",
-            "当前文件夹 / 同名 / 选位置", "压缩选中项",
-            "恢复上一步（可多步）", "重做刚撤销的一步",
-            "大小 / 时间 / 权限 / MD5 / SHA-1", "加到快捷跳转",
-            "局域网传文件 · PIN 鉴权", "APK 安装 / 其它外开",
-            "收藏 / 隐藏 / 排序 / 退出", "返回文件列表"
+            L.t("上屏画布 + 下屏键盘"), L.t("新建 .txt 并编辑"),
+            L.t("在当前目录新建"), L.t("给选中项改名"),
+            L.t("当前目录内递归查找"), L.t("大于 50MB · 可选范围"),
+            L.t("标记多项 · 模板 {n}"), L.t("需再按一次确认"),
+            L.t("名称 / 大小 / 时间"), L.t("升序 / 降序"),
+            L.t("点文件只显示点开头"), L.t("在上屏展示"),
+            L.t("当前文件夹 / 同名 / 选位置"), L.t("压缩选中项"),
+            L.t("恢复上一步（可多步）"), L.t("重做刚撤销的一步"),
+            L.t("大小 / 时间 / 权限 / MD5 / SHA-1"), L.t("加到快捷跳转"),
+            L.t("局域网传文件 · PIN 鉴权"), L.t("APK 安装 / 其它外开"),
+            L.t("收藏 / 隐藏 / 排序 / 退出"), L.t("返回文件列表")
     };
 
     private static final int ROWS = (IDS.length + 1) / 2;
@@ -96,7 +96,7 @@ final class ActionView extends View {
     private int sel = 0;
     private boolean hidOn;
     private float d;
-    private String title = "操作面板";
+    private String title = L.t("操作面板");
     private float gTopH, gFootH, gPadX, gPadV, gGapX, gGapY, gCardH, gBW, gBH, gX0, gY0, gColW;
 
     public ActionView(Context c) { super(c); init(); }
@@ -115,7 +115,7 @@ final class ActionView extends View {
     }
 
     void setListener(Listener l) { listener = l; }
-    void setTitle(String t) { title = t == null ? "操作面板" : t; }
+    void setTitle(String t) { title = t == null ? L.t("操作面板") : t; }
     void reset() { sel = 0; invalidate(); }
 
     void setData(String[] v) {
@@ -123,7 +123,7 @@ final class ActionView extends View {
             values[i] = (v != null && i < v.length && v[i] != null) ? v[i] : "";
         }
         int hi = indexOf("hidden");
-        hidOn = hi >= 0 && "开".equals(values[hi]);
+        hidOn = hi >= 0 && L.t("开").equals(values[hi]);
         invalidate();
     }
 
@@ -280,9 +280,9 @@ final class ActionView extends View {
         fillBox(c, x0, fy, x0 + bw, y0 + bh, Ui.BAR, 0, 0);
         p.setColor(Ui.INK);
         c.drawRect(x0 + 4, fy, x0 + bw - 4, fy + 3.5f, p);
-        text(c, "↑↓←→ 选择    A / 点击：执行    B：返回", x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("↑↓←→ 选择    A / 点击：执行    B：返回"), x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
-        text(c, "共 " + IDS.length + " 项 · 双列", x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("共 ") + IDS.length + L.t(" 项 · 双列"), x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
@@ -308,11 +308,11 @@ final class ActionView extends View {
         String val = values[i] == null ? "" : values[i];
         String sub = HINTS[i];
         if ("sort".equals(IDS[i])) {
-            sub = val.isEmpty() ? "当前：名称 ↑" : "当前：" + val;
+            sub = val.isEmpty() ? L.t("当前：名称 ↑") : L.t("当前：") + val;
         } else if ("sortdir".equals(IDS[i])) {
-            sub = val.isEmpty() ? "当前：升序 ↑" : "当前：" + val;
+            sub = val.isEmpty() ? L.t("当前：升序 ↑") : L.t("当前：") + val;
         } else if ("hidden".equals(IDS[i])) {
-            sub = "当前：" + (hidOn ? "开" : "关");
+            sub = L.t("当前：") + (hidOn ? L.t("开") : L.t("关"));
         } else if ("undo".equals(IDS[i])) {
             sub = val.isEmpty() ? HINTS[i] : val;
         } else if ("redo".equals(IDS[i])) {

@@ -70,9 +70,9 @@ final class TextEditor {
 
     /** 读取并校验；成功返回 null，失败返回给用户看的原因。 */
     String load() {
-        if (file == null || !file.isFile()) return "文件不存在";
+        if (file == null || !file.isFile()) return L.t("文件不存在");
         long len = file.length();
-        if (len > MAX_BYTES) return "文件过大（" + FileOps.sizeText(len) + " > 512KB），仅支持预览";
+        if (len > MAX_BYTES) return L.t("文件过大（") + FileOps.sizeText(len) + L.t(" > 512KB），仅支持预览");
         byte[] data = new byte[(int) len];
         FileInputStream in = null;
         try {
@@ -89,20 +89,20 @@ final class TextEditor {
                 data = cut;
             }
         } catch (IOException e) {
-            return "读取失败：" + e.getMessage();
+            return L.t("读取失败：") + e.getMessage();
         } finally {
             if (in != null) try { in.close(); } catch (IOException ignored) {}
         }
         int bad = 0;
         for (int i = 0; i < data.length; i++) {
             int ch = data[i] & 0xFF;
-            if (ch == 0) return "不是文本文件，无法编辑";
+            if (ch == 0) return L.t("不是文本文件，无法编辑");
             if (ch < 9 || (ch > 13 && ch < 32)) bad++;
         }
-        if (data.length > 0 && bad > data.length / 20) return "不是文本文件，无法编辑";
+        if (data.length > 0 && bad > data.length / 20) return L.t("不是文本文件，无法编辑");
         // v1.47：自动识别 UTF-8 / GBK / UTF-16，按原编码写回
         Enc.Dec dc = Enc.detect(data, 0, data.length);
-        if (dc == null) return "无法识别文本编码（支持 UTF-8 / GBK / UTF-16）";
+        if (dc == null) return L.t("无法识别文本编码（支持 UTF-8 / GBK / UTF-16）");
         String raw = dc.text;
         encName = dc.name;
         enc = Enc.charsetOf(encName);
@@ -128,7 +128,7 @@ final class TextEditor {
         undoChars = 0;
         lastGroup = 0;
         readOnly = !file.canWrite();
-        readOnlyReason = readOnly ? "文件只读，无法保存" : "";
+        readOnlyReason = readOnly ? L.t("文件只读，无法保存") : "";
         savedAt = file.lastModified();
         return null;
     }
@@ -410,10 +410,10 @@ final class TextEditor {
 
     /** 原子保存：写同目录临时文件 → rename 覆盖原文件。成功返回 null，失败返回原因。 */
     String save() {
-        if (readOnly) return readOnlyReason.isEmpty() ? "文件只读，无法保存" : readOnlyReason;
+        if (readOnly) return readOnlyReason.isEmpty() ? L.t("文件只读，无法保存") : readOnlyReason;
         if (!dirty) return null;
         File dir = file.getParentFile();
-        if (dir == null) return "保存失败：找不到所在目录";
+        if (dir == null) return L.t("保存失败：找不到所在目录");
         File tmp = new File(dir, "." + file.getName() + ".fm_tmp");
         FileOutputStream fo = null;
         try {
@@ -433,7 +433,7 @@ final class TextEditor {
             if (!tmp.renameTo(file)) {
                 if (!file.delete() || !tmp.renameTo(file)) {
                     tmp.delete();
-                    return "保存失败：无法替换原文件";
+                    return L.t("保存失败：无法替换原文件");
                 }
             }
             if (exec) file.setExecutable(true, false);
@@ -450,7 +450,7 @@ final class TextEditor {
             if (fo != null) try { fo.close(); } catch (Throwable ignored) {}
             tmp.delete();
             String m = t.getMessage();
-            return "保存失败" + (m == null || m.isEmpty() ? "" : "：" + m);
+            return L.t("保存失败") + (m == null || m.isEmpty() ? "" : "：" + m);
         }
     }
 }

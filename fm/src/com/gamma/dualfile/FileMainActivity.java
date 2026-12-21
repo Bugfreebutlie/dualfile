@@ -142,7 +142,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 ConsoleView c = console();
                 if (c != null && dir != null && dir.isDirectory()) {
                     c.setDir(dir);
-                    flash("进入 " + dir.getName());
+                    flash(L.t("进入 ") + dir.getName());
                 }
             }
         });
@@ -152,7 +152,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         setContentView(container);
 
         File start = FileOps.roots().get(0);
-        show.showMessage("正在启动双屏…", "上屏展示 · 下屏操作台", "请稍候", Ui.ACCENT);
+        show.showMessage(L.t("正在启动双屏…"), L.t("上屏展示 · 下屏操作台"), L.t("请稍候"), Ui.ACCENT);
 
         FileBottomActivity.ensureRunning(this);
         Log.i(TAG, "main ready, root=" + start.getAbsolutePath());
@@ -237,11 +237,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     public void onSearchUpdate(String title, int count, boolean done, String note) {
         String nt = note == null ? "" : note;
         if (done) {
-            String d = count > 0 ? ("找到 " + count + " 项") : "没有找到匹配项";
+            String d = count > 0 ? (L.t("找到 ") + count + L.t(" 项")) : L.t("没有找到匹配项");
             if (!nt.isEmpty()) d += " · " + nt;
-            show.showMessage(title, d, "结果在下屏列表 · B 退出搜索", Ui.ACCENT);
+            show.showMessage(title, d, L.t("结果在下屏列表 · B 退出搜索"), Ui.ACCENT);
         } else {
-            show.showMessage(title, "正在搜索…", nt.isEmpty() ? "请稍候" : nt, Ui.ACCENT);
+            show.showMessage(title, L.t("正在搜索…"), nt.isEmpty() ? L.t("请稍候") : nt, Ui.ACCENT);
         }
     }
 
@@ -276,7 +276,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if ("fav_menu".equals(id)) { openFavMenu(); return; }
         if ("refresh".equals(id)) {
             ConsoleView c = console();
-            if (c != null) { c.autoRefresh(); flash("已刷新目录 · " + c.entries.size() + " 项"); }
+            if (c != null) { c.autoRefresh(); flash(L.t("已刷新目录 · ") + c.entries.size() + L.t(" 项")); }
             return;
         }
         if ("webshare_toggle".equals(id)) { toggleWebShareFromPanel(); return; }
@@ -285,7 +285,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             if (c == null || c.armQuitOrConfirm()) quitApp();
             return;
         }
-        if (targetMode || transferring || zipBusy) { flash("请先完成当前任务"); return; }
+        if (targetMode || transferring || zipBusy) { flash(L.t("请先完成当前任务")); return; }
 
         if ("settings".equals(id)) { openSettings(); return; }
         if ("edit".equals(id)) { startEdit(); return; }
@@ -375,7 +375,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             else if (code == 4 || code == 106 || code == 82) {
                 undoConfirm = false;
                 show.showPreview(currentSel());
-                flash("已取消撤销");
+                flash(L.t("已取消撤销"));
             }
             return true;
         }
@@ -419,15 +419,15 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                     if (f != null && f.isDirectory()) {
                         c.enter();
                     } else if (targetMode) {
-                        flash("请在下屏弹层里选择目标文件夹");
+                        flash(L.t("请在下屏弹层里选择目标文件夹"));
                     } else if (f != null && f.isFile() && Ui.isImage(Ui.ext(f.getName()))) {
-                        if (!show.toggleImageFull()) flash("图片还在加载，请稍候");   // v1.47：A 切换图片全屏
+                        if (!show.toggleImageFull()) flash(L.t("图片还在加载，请稍候"));   // v1.47：A 切换图片全屏
                     } else if (isZipFile(f)) {
                         startUnzipFlow();   // v1.37：按 A 直接弹「解压到…」提示与选项（仿 MT），不再让选应用打开
                     } else if (f != null && Ui.canOpenExternal(f)) {
                         openExternal(f);   // v1.12：视频/音频等按 A 直接跳外部播放器
                     } else {
-                        flash("文件：按 → 到右侧选择 复制 / 移动 / 删除 / 重命名");
+                        flash(L.t("文件：按 → 到右侧选择 复制 / 移动 / 删除 / 重命名"));
                     }
                 }
                 return true;
@@ -483,7 +483,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 if (confirmQuit) { quitApp(); }
                 else {
                     confirmQuit = true;
-                    flash("再按一次 START 退出软件");
+                    flash(L.t("再按一次 START 退出软件"));
                     ui.postDelayed(new Runnable() {
                         public void run() { confirmQuit = false; }
                     }, 3500);
@@ -530,11 +530,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             public void onToggle() {
                 if (WebShare.running()) {
                     WebShare.stop();
-                    flash("局域网共享已停止");
+                    flash(L.t("局域网共享已停止"));
                 } else {
                     boolean ok = WebShare.start(FileMainActivity.this);
                     if (ok) hudWasActive = true;   // 面板正开着，本批上传不用再自动弹一次
-                    flash(ok ? ("局域网共享已启动：" + WebShare.url()) : ("启动失败：" + WebShare.error()));
+                    flash(ok ? (L.t("局域网共享已启动：") + WebShare.url()) : (L.t("启动失败：") + WebShare.error()));
                 }
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.refreshWebShare();
@@ -564,10 +564,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             WebShare.stop();
             if (overviewMode) show.showOverview();
             else show.showPreview(currentSel());
-            flash("网页共享已停止");
+            flash(L.t("网页共享已停止"));
         } else {
             boolean ok = WebShare.start(this);
-            flash(ok ? ("网页共享已启动：" + WebShare.url()) : ("启动失败：" + WebShare.error()));
+            flash(ok ? (L.t("网页共享已启动：") + WebShare.url()) : (L.t("启动失败：") + WebShare.error()));
             if (ok) {
                 hudWasActive = false;
                 show.showWebShare();
@@ -598,11 +598,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (b.hasBlockingOverlay()) return;
         if (c.mode != ConsoleView.MODE_NORMAL) return;
         openWebShare();
-        flash("网页上传中：下屏可暂停 / 继续 / 取消并删除");
+        flash(L.t("网页上传中：下屏可暂停 / 继续 / 取消并删除"));
     }
 
     private void endWebShare() {
-        if (WebShare.running()) flash("局域网共享仍在运行（L2 → 局域网网页共享 可停止）");
+        if (WebShare.running()) flash(L.t("局域网共享仍在运行（L2 → 局域网网页共享 可停止）"));
         if (overviewMode) show.showOverview();
         else show.showPreview(currentSel());
     }
@@ -612,7 +612,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void openAction() {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (b == null) return;
-        b.showAction("操作面板", new ActionView.Listener() {
+        b.showAction(L.t("操作面板"), new ActionView.Listener() {
             public void onItem(String id) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideAction();
@@ -640,20 +640,20 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             int iLarge = ActionView.indexOf("large");
             if (iSort >= 0) v[iSort] = c.sortName();
             if (iDir >= 0) v[iDir] = c.sortDirName();
-            if (iHid >= 0) v[iHid] = c.showHidden ? "开" : "关";
+            if (iHid >= 0) v[iHid] = c.showHidden ? L.t("开") : L.t("关");
             if (iUndo >= 0) {
                 if (undoStack.isEmpty()) {
                     v[iUndo] = "";
                 } else {
                     String d = lastOpDesc(undoStack.get(undoStack.size() - 1));
-                    v[iUndo] = undoStack.size() > 1 ? d + " · 共 " + undoStack.size() + " 步" : d;
+                    v[iUndo] = undoStack.size() > 1 ? d + L.t(" · 共 ") + undoStack.size() + L.t(" 步") : d;
                 }
             }
             if (iRedo >= 0) {
                 v[iRedo] = redoStack.isEmpty() ? "" : lastOpDesc(redoStack.get(redoStack.size() - 1));
             }
-            if (iFav >= 0) v[iFav] = (c.dir != null && Favorites.contains(this, c.dir)) ? "已在快捷跳转" : "";
-            if (iLarge >= 0) v[iLarge] = "范围：" + c.largeScopeName();
+            if (iFav >= 0) v[iFav] = (c.dir != null && Favorites.contains(this, c.dir)) ? L.t("已在快捷跳转") : "";
+            if (iLarge >= 0) v[iLarge] = L.t("范围：") + c.largeScopeName();
         }
         b.setActionData(v);
     }
@@ -684,7 +684,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
         final File f = c.selectedFile();
-        if (f == null) { flash("没有选中项"); return; }
+        if (f == null) { flash(L.t("没有选中项")); return; }
         overviewMode = false;
         b.showProp(f, new PropView.Listener() {
             public void onClose() {
@@ -704,7 +704,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void openSettings(int idx) {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (b == null) return;
-        b.showSettings("设置", new SettingsView.Listener() {
+        b.showSettings(L.t("设置"), new SettingsView.Listener() {
             public void onItem(String id) { handleSetting(id); }
             public void onClose() {
                 FileBottomActivity bb = FileBottomActivity.inst;
@@ -720,25 +720,25 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         File dir = c == null ? null : c.dir;
         String[] labels = new String[SettingsView.IDS.length];
         String[] values = new String[SettingsView.IDS.length];
-        labels[0] = "★  收藏当前目录";
+        labels[0] = L.t("★  收藏当前目录");
         values[0] = dir == null ? "" : (Favorites.contains(this, dir)
-                ? "已在快捷跳转里" : "加入：" + Favorites.name(this, dir));
-        labels[1] = "▸  选择文件夹收藏";
-        values[1] = "浏览目录后选择";
-        labels[2] = "☰  管理快捷跳转";
-        values[2] = "已有 " + Favorites.list(this).size() + " / " + Favorites.MAX;
-        labels[3] = "近  最近访问";
+                ? L.t("已在快捷跳转里") : L.t("加入：") + Favorites.name(this, dir));
+        labels[1] = L.t("▸  选择文件夹收藏");
+        values[1] = L.t("浏览目录后选择");
+        labels[2] = L.t("☰  管理快捷跳转");
+        values[2] = L.t("已有 ") + Favorites.list(this).size() + " / " + Favorites.MAX;
+        labels[3] = L.t("近  最近访问");
         int nRec = Favorites.recent(this).size();
-        values[3] = nRec == 0 ? "暂无记录" : ("共 " + nRec + " 条");
-        labels[4] = "◐  显示隐藏文件";
-        values[4] = (c != null && c.showHidden) ? "开" : "关";
-        labels[5] = "↕  排序方式";
-        values[5] = (c == null ? "" : c.sortName()) + "（点一下切换）";
-        labels[6] = "▤  按键与操作说明";
-        values[6] = "上屏显示";
-        labels[7] = "×  退出软件";
+        values[3] = nRec == 0 ? L.t("暂无记录") : (L.t("共 ") + nRec + L.t(" 条"));
+        labels[4] = L.t("◐  显示隐藏文件");
+        values[4] = (c != null && c.showHidden) ? L.t("开") : L.t("关");
+        labels[5] = L.t("↕  排序方式");
+        values[5] = (c == null ? "" : c.sortName()) + L.t("（点一下切换）");
+        labels[6] = L.t("▤  按键与操作说明");
+        values[6] = L.t("上屏显示");
+        labels[7] = L.t("×  退出软件");
         values[7] = "";
-        labels[8] = "i  版本信息";
+        labels[8] = L.t("i  版本信息");
         values[8] = "v" + appVersion();
         b.setSettingsData(labels, values);
     }
@@ -752,7 +752,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.52 (53)";
+            return "1.53 (54)";
         }
     }
 
@@ -770,7 +770,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         else if ("hidden".equals(id)) { toggleHidden(); refreshSettings(b); }
         else if ("sort".equals(id)) { cycleSort(); refreshSettings(b); }
         else if ("help".equals(id)) { b.hideSettings(); helpFromSettings = true; openHelp(); }
-        else if ("about".equals(id)) { flash("双匣 v" + appVersion()); }
+        else if ("about".equals(id)) { flash(L.t("双匣 v") + appVersion()); }
         else if ("quit".equals(id)) {
             boolean armed = b.isQuitArmed();
             if (armed) {
@@ -788,14 +788,14 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         if (b == null || c == null) return;
         File dir = c.dir;
-        String[] labels = {"★  收藏当前目录", "▸  选择文件夹收藏", "☰  管理快捷跳转"};
+        String[] labels = {L.t("★  收藏当前目录"), L.t("▸  选择文件夹收藏"), L.t("☰  管理快捷跳转")};
         String[] subs = new String[3];
         if (dir == null) subs[0] = "";
-        else if (Favorites.contains(this, dir)) subs[0] = "当前目录已在快捷跳转里：" + Favorites.name(this, dir);
-        else subs[0] = "加入：" + Favorites.name(this, dir);
-        subs[1] = "浏览内部存储 / TF卡，选一个文件夹";
-        subs[2] = "已有 " + Favorites.list(this).size() + " / " + Favorites.MAX + " 个 · 改名 / 排序 / 移除";
-        b.showChoice("添加快捷跳转", labels, subs, -1, new ChoiceView.Listener() {
+        else if (Favorites.contains(this, dir)) subs[0] = L.t("当前目录已在快捷跳转里：") + Favorites.name(this, dir);
+        else subs[0] = L.t("加入：") + Favorites.name(this, dir);
+        subs[1] = L.t("浏览内部存储 / TF卡，选一个文件夹");
+        subs[2] = L.t("已有 ") + Favorites.list(this).size() + " / " + Favorites.MAX + L.t(" 个 · 改名 / 排序 / 移除");
+        b.showChoice(L.t("添加快捷跳转"), labels, subs, -1, new ChoiceView.Listener() {
             public void onPick(int index) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideChoice();
@@ -825,15 +825,15 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 String msg;
                 int r = Favorites.add(FileMainActivity.this, dir);
                 if (r == Favorites.OK) {
-                    msg = "★ 已收藏: " + Favorites.name(FileMainActivity.this, dir);
+                    msg = L.t("★ 已收藏: ") + Favorites.name(FileMainActivity.this, dir);
                     ConsoleView cc = console();
                     if (cc != null) cc.invalidate();
                 } else if (r == Favorites.EXISTS) {
-                    msg = "该文件夹已在快捷跳转里";
+                    msg = L.t("该文件夹已在快捷跳转里");
                 } else if (r == Favorites.FULL) {
-                    msg = "最多收藏 " + Favorites.MAX + " 个，先移除一个";
+                    msg = L.t("最多收藏 ") + Favorites.MAX + L.t(" 个，先移除一个");
                 } else {
-                    msg = "收藏失败";
+                    msg = L.t("收藏失败");
                 }
                 if (backToSettings) {
                     openSettings(1);
@@ -858,17 +858,17 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (c == null || c.dir == null) return;
         int r = Favorites.add(this, c.dir);
         if (r == Favorites.OK) {
-            lastFavMsg = "★ 已收藏: " + Favorites.name(this, c.dir);
+            lastFavMsg = L.t("★ 已收藏: ") + Favorites.name(this, c.dir);
             flash(lastFavMsg);
             c.invalidate();
         } else if (r == Favorites.EXISTS) {
-            lastFavMsg = "当前目录已在快捷跳转里";
+            lastFavMsg = L.t("当前目录已在快捷跳转里");
             flash(lastFavMsg);
         } else if (r == Favorites.FULL) {
-            lastFavMsg = "最多收藏 " + Favorites.MAX + " 个，先移除一个";
+            lastFavMsg = L.t("最多收藏 ") + Favorites.MAX + L.t(" 个，先移除一个");
             flash(lastFavMsg);
         } else {
-            lastFavMsg = "收藏失败";
+            lastFavMsg = L.t("收藏失败");
             flash(lastFavMsg);
         }
     }
@@ -879,7 +879,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         if (b == null || c == null) return;
         favReturnSetting = returnSetting;
-        b.showFavorites("快捷跳转收藏", returnSetting == 3 ? 1 : 0, new FavoritesView.Listener() {
+        b.showFavorites(L.t("快捷跳转收藏"), returnSetting == 3 ? 1 : 0, new FavoritesView.Listener() {
             public void onRemove(int idx) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 ConsoleView cc = console();
@@ -889,10 +889,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 Favorites.remove(FileMainActivity.this, idx);
                 if (bb != null) {
                     refreshFavPanel(bb);
-                    bb.setFavoritesNotice("已移除：" + nm);
+                    bb.setFavoritesNotice(L.t("已移除：") + nm);
                 }
                 if (cc != null) cc.invalidate();
-                flash("已移除: " + nm);
+                flash(L.t("已移除: ") + nm);
             }
             public void onRename(final int idx) {
                 final FileBottomActivity bb = FileBottomActivity.inst;
@@ -900,7 +900,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 if (bb == null || idx < 0 || idx >= cur.size()) return;
                 final File f = cur.get(idx);
                 final String curName = Favorites.name(FileMainActivity.this, f);
-                bb.showTextInput("收藏改名", curName, "新名字（留空恢复默认名）", new TextInputView.Listener() {
+                bb.showTextInput(L.t("收藏改名"), curName, L.t("新名字（留空恢复默认名）"), new TextInputView.Listener() {
                     public void onConfirm(String n) {
                         FileBottomActivity b2 = FileBottomActivity.inst;
                         if (b2 != null) b2.hideTextInput();
@@ -908,7 +908,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                         String nm = Favorites.name(FileMainActivity.this, f);
                         if (b2 != null) {
                             refreshFavPanel(b2);
-                            b2.setFavoritesNotice("已改名：" + nm);
+                            b2.setFavoritesNotice(L.t("已改名：") + nm);
                         }
                         ConsoleView cc = console();
                         if (cc != null) cc.invalidate();
@@ -925,13 +925,13 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 List<File> cur = Favorites.list(FileMainActivity.this);
                 int ni = idx + delta;
                 if (idx < 0 || idx >= cur.size() || ni < 0 || ni >= cur.size()) {
-                    if (bb != null) bb.setFavoritesNotice(delta < 0 ? "已在最前" : "已在最后");
+                    if (bb != null) bb.setFavoritesNotice(delta < 0 ? L.t("已在最前") : L.t("已在最后"));
                     return;
                 }
                 Favorites.move(FileMainActivity.this, idx, delta);
                 if (bb != null) {
                     refreshFavPanel(bb);
-                    bb.setFavoritesNotice(delta < 0 ? "已上移" : "已下移");
+                    bb.setFavoritesNotice(delta < 0 ? L.t("已上移") : L.t("已下移"));
                 }
                 if (cc != null) cc.invalidate();
             }
@@ -949,10 +949,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 Favorites.resetDefaults(FileMainActivity.this);
                 if (bb != null) {
                     refreshFavPanel(bb);
-                    bb.setFavoritesNotice("已恢复默认快捷跳转");
+                    bb.setFavoritesNotice(L.t("已恢复默认快捷跳转"));
                 }
                 if (cc != null) cc.invalidate();
-                flash("已恢复默认快捷跳转");
+                flash(L.t("已恢复默认快捷跳转"));
             }
             public void onJumpRecent(int idx) {
                 FileBottomActivity bb = FileBottomActivity.inst;
@@ -962,7 +962,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 if (dir == null || !dir.isDirectory()) {
                     if (bb != null) {
                         refreshFavPanel(bb);
-                        bb.setFavoritesNotice("目录不存在或存储已移除");
+                        bb.setFavoritesNotice(L.t("目录不存在或存储已移除"));
                     }
                     return;
                 }
@@ -970,7 +970,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 favReturnSetting = -1;
                 ConsoleView cc = console();
                 if (cc != null) cc.setDir(dir);
-                flash("进入 " + Favorites.name(FileMainActivity.this, dir));
+                flash(L.t("进入 ") + Favorites.name(FileMainActivity.this, dir));
             }
             public void onFavRecent(int idx) {
                 FileBottomActivity bb = FileBottomActivity.inst;
@@ -981,14 +981,14 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 int r = Favorites.add(FileMainActivity.this, dir);
                 String msg;
                 if (r == Favorites.OK) {
-                    msg = "★ 已收藏: " + Favorites.name(FileMainActivity.this, dir);
+                    msg = L.t("★ 已收藏: ") + Favorites.name(FileMainActivity.this, dir);
                     if (cc != null) cc.invalidate();
                 } else if (r == Favorites.EXISTS) {
-                    msg = "该目录已在快捷跳转里";
+                    msg = L.t("该目录已在快捷跳转里");
                 } else if (r == Favorites.FULL) {
-                    msg = "最多收藏 " + Favorites.MAX + " 个，先移除一个";
+                    msg = L.t("最多收藏 ") + Favorites.MAX + L.t(" 个，先移除一个");
                 } else {
-                    msg = "收藏失败（目录不存在）";
+                    msg = L.t("收藏失败（目录不存在）");
                 }
                 if (bb != null) {
                     refreshFavPanel(bb);
@@ -1000,7 +1000,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 Favorites.clearRecent(FileMainActivity.this);
                 if (bb != null) {
                     refreshFavPanel(bb);
-                    bb.setFavoritesNotice("已清空最近访问");
+                    bb.setFavoritesNotice(L.t("已清空最近访问"));
                 }
             }
             public void onClose() {
@@ -1047,21 +1047,21 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         ConsoleView c = console();
         if (c == null) return;
         c.cycleSort();
-        flash("排序 → " + c.sortName());
+        flash(L.t("排序 → ") + c.sortName());
     }
 
     private void toggleSortDir() {
         ConsoleView c = console();
         if (c == null) return;
         c.toggleSortDir();
-        flash("排序方向 → " + c.sortDirName() + "（" + c.sortName() + "）");
+        flash(L.t("排序方向 → ") + c.sortDirName() + "（" + c.sortName() + "）");
     }
 
     private void toggleHidden() {
         ConsoleView c = console();
         if (c == null) return;
         c.toggleHidden();
-        flash(c.showHidden ? "显示隐藏文件（点文件）" : "隐藏点文件");
+        flash(c.showHidden ? L.t("显示隐藏文件（点文件）") : L.t("隐藏点文件"));
     }
 
     /** v1.47：找大文件前先选扫描范围（内部存储 / TF卡 / 全部存储）。 */
@@ -1069,17 +1069,17 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
         final List<File> roots = FileOps.roots();
         final boolean hasTf = roots.size() > 1;
         final String tfPath = hasTf ? roots.get(1).getAbsolutePath() : "/storage/sdcard1";
-        String[] labels = {"内部存储", "TF 卡", "全部存储"};
+        String[] labels = {L.t("内部存储"), L.t("TF 卡"), L.t("全部存储")};
         String[] subs = {
-                roots.get(0).getAbsolutePath() + " · 不扫外置卡，最快",
-                hasTf ? (tfPath + " · 只在内存卡上找") : "未检测到 TF 卡（存在时才会扫描）",
-                "内部存储 + TF 卡 · 较慢，最多 100 个 / 限时 8 秒"
+                roots.get(0).getAbsolutePath() + L.t(" · 不扫外置卡，最快"),
+                hasTf ? (tfPath + L.t(" · 只在内存卡上找")) : L.t("未检测到 TF 卡（存在时才会扫描）"),
+                L.t("内部存储 + TF 卡 · 较慢，最多 100 个 / 限时 8 秒")
         };
-        b.showChoice("找大文件 · 选择扫描范围", labels, subs, c.largeScope(), new ChoiceView.Listener() {
+        b.showChoice(L.t("找大文件 · 选择扫描范围"), labels, subs, c.largeScope(), new ChoiceView.Listener() {
             public void onPick(int index) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideChoice();
@@ -1088,7 +1088,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 cc.setLargeScope(index);
                 overviewMode = false;
                 cc.startLargeFiles();
-                flash("找大文件 · 范围：" + cc.largeScopeName());
+                flash(L.t("找大文件 · 范围：") + cc.largeScopeName());
             }
             public void onCancel() {
                 FileBottomActivity bb = FileBottomActivity.inst;
@@ -1105,8 +1105,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
         final File f = c.selectedFile();
-        if (f == null) { flash("没有选中项"); return; }
-        b.showTextInput("重命名", f.getName(), "新名字", new TextInputView.Listener() {
+        if (f == null) { flash(L.t("没有选中项")); return; }
+        b.showTextInput(L.t("重命名"), f.getName(), L.t("新名字"), new TextInputView.Listener() {
             public void onConfirm(String n) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideTextInput();
@@ -1120,10 +1120,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                     pushUndo(op);
                     c.reloadKeep();
                     c.selectPath(to.getAbsolutePath());
-                    flash("已重命名: " + n + " · SELECT 可撤销");
+                    flash(L.t("已重命名: ") + n + L.t(" · SELECT 可撤销"));
                     show.showPreview(c.selectedFile());
                 } else {
-                    flash("重命名失败（名字非法或目标已存在）");
+                    flash(L.t("重命名失败（名字非法或目标已存在）"));
                 }
             }
             public void onCancel() {
@@ -1139,23 +1139,23 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
-        if (c.dir == null || !c.dir.isDirectory()) { flash("当前目录无效"); return; }
-        b.showTextInput("新建文本文件", "", "文件名（无扩展名自动加 .txt）", new TextInputView.Listener() {
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
+        if (c.dir == null || !c.dir.isDirectory()) { flash(L.t("当前目录无效")); return; }
+        b.showTextInput(L.t("新建文本文件"), "", L.t("文件名（无扩展名自动加 .txt）"), new TextInputView.Listener() {
             public void onConfirm(String n) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideTextInput();
                 ConsoleView cc = console();
                 if (cc == null || cc.dir == null) return;
                 File f = FileOps.createText(cc.dir, n);
-                if (f == null) { flash("新建失败（名字为空 / 非法 / 已存在）"); return; }
+                if (f == null) { flash(L.t("新建失败（名字为空 / 非法 / 已存在）")); return; }
                 LastOp op = new LastOp();
                 op.kind = 4;
                 op.created = f;
                 pushUndo(op);
                 cc.reloadKeep();
                 cc.selectPath(f.getAbsolutePath());
-                flash("已新建 " + f.getName() + " · 正在进入编辑");
+                flash(L.t("已新建 ") + f.getName() + L.t(" · 正在进入编辑"));
                 startEdit();
             }
             public void onCancel() {
@@ -1171,27 +1171,27 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
         final List<File> picks = new ArrayList<>(c.markedFiles());
-        if (picks.isEmpty()) { flash("先用 X 标记要批量改名的项（Y 全选）"); return; }
-        b.showTextInput("批量重命名 · " + picks.size() + " 项", "", "模板：{name} 原名 · {n} 序号（如 照片_{n}）",
+        if (picks.isEmpty()) { flash(L.t("先用 X 标记要批量改名的项（Y 全选）")); return; }
+        b.showTextInput(L.t("批量重命名 · ") + picks.size() + L.t(" 项"), "", L.t("模板：{name} 原名 · {n} 序号（如 照片_{n}）"),
                 new TextInputView.Listener() {
                     public void onConfirm(String tpl) {
                         FileBottomActivity bb = FileBottomActivity.inst;
                         if (bb != null) bb.hideTextInput();
                         final String t = tpl == null ? "" : tpl.trim();
-                        if (t.isEmpty()) { flash("模板为空，已取消"); return; }
+                        if (t.isEmpty()) { flash(L.t("模板为空，已取消")); return; }
                         if (t.contains("/") || t.contains("\\") || t.startsWith(".")) {
-                            flash("模板非法（不能含 / 或 \\，不能以 . 开头）");
+                            flash(L.t("模板非法（不能含 / 或 \\，不能以 . 开头）"));
                             return;
                         }
                         final ConsoleView cc = console();
                         if (cc == null) return;
-                        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+                        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
                         transferring = true;
                         overviewMode = false;
-                        flash("正在批量重命名 " + picks.size() + " 项…");
-                        show.showMessage("正在批量重命名…", "共 " + picks.size() + " 项 · 模板：" + t, "请稍候", Ui.ACCENT);
+                        flash(L.t("正在批量重命名 ") + picks.size() + L.t(" 项…"));
+                        show.showMessage(L.t("正在批量重命名…"), L.t("共 ") + picks.size() + L.t(" 项 · 模板：") + t, L.t("请稍候"), Ui.ACCENT);
                         new Thread(new Runnable() {
                             public void run() {
                                 final List<File[]> pairs = new ArrayList<>();
@@ -1204,7 +1204,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                                             LastOp op = new LastOp();
                                             op.kind = 2;
                                             op.pairs = pairs;
-                                            op.desc = "批量重命名 " + r[0] + " 项";
+                                            op.desc = L.t("批量重命名 ") + r[0] + L.t(" 项");
                                             pushUndo(op);
                                             if (c2 != null) {
                                                 c2.clearMarks();
@@ -1217,10 +1217,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                                         boolean allOk = r[0] > 0 && r[1] == 0;
                                         overviewMode = false;
                                         show.showResult(allOk,
-                                                "批量重命名" + (r[0] > 0 ? (allOk ? "完成" : "部分完成") : "失败"),
-                                                "成功 " + r[0] + " 项 · 失败 " + r[1] + " 项",
-                                                "模板：" + t + (r[0] > 0 ? " · SELECT 可撤销" : ""));
-                                        flash("批量重命名：成功 " + r[0] + " · 失败 " + r[1]);
+                                                L.t("批量重命名") + (r[0] > 0 ? (allOk ? L.t("完成") : L.t("部分完成")) : L.t("失败")),
+                                                L.t("成功 ") + r[0] + L.t(" 项 · 失败 ") + r[1] + L.t(" 项"),
+                                                L.t("模板：") + t + (r[0] > 0 ? L.t(" · SELECT 可撤销") : ""));
+                                        flash(L.t("批量重命名：成功 ") + r[0] + L.t(" · 失败 ") + r[1]);
                                         Log.i(TAG, "batch rename tpl=" + t + " ok=" + r[0] + " fail=" + r[1]);
                                     }
                                 });
@@ -1240,7 +1240,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
         if (c.dir == null) return;
-        b.showTextInput("新建文件夹", "", "新文件夹名", new TextInputView.Listener() {
+        b.showTextInput(L.t("新建文件夹"), "", L.t("新文件夹名"), new TextInputView.Listener() {
             public void onConfirm(String n) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideTextInput();
@@ -1252,9 +1252,9 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                     pushUndo(op);
                     c.reloadKeep();
                     c.selectPath(d.getAbsolutePath());
-                    flash("已创建 " + n + " · SELECT 可撤销");
+                    flash(L.t("已创建 ") + n + L.t(" · SELECT 可撤销"));
                 } else {
-                    flash("创建失败（名字为空、非法或已存在）");
+                    flash(L.t("创建失败（名字为空、非法或已存在）"));
                 }
             }
             public void onCancel() {
@@ -1268,7 +1268,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
-        b.showTextInput("搜索（当前目录内）", "", "关键字", new TextInputView.Listener() {
+        b.showTextInput(L.t("搜索（当前目录内）"), "", L.t("关键字"), new TextInputView.Listener() {
             public void onConfirm(String q) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideTextInput();
@@ -1292,8 +1292,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null || transferring || targetMode) return;
         List<File> picks = c.markedFiles();
-        if (picks.isEmpty()) { flash("没有选中项"); return; }
-        if (c.dir == null || !c.dir.isDirectory()) { flash("当前目录无效"); return; }
+        if (picks.isEmpty()) { flash(L.t("没有选中项")); return; }
+        if (c.dir == null || !c.dir.isDirectory()) { flash(L.t("当前目录无效")); return; }
         targetMode = true;
         targetMove = move;
         pendingSrc = picks;
@@ -1341,7 +1341,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void updateTargetShow() {
         if (!targetMode) return;
         File dest = targetPreviewDir != null ? targetPreviewDir : pendingSrcDir;
-        String size = pendingBytesReady ? FileOps.sizeText(pendingBytes) : "统计中…";
+        String size = pendingBytesReady ? FileOps.sizeText(pendingBytes) : L.t("统计中…");
         show.showTarget(targetMove, new ArrayList<>(pendingSrc), size, pendingBytes, pendingBytesReady, dest);
     }
 
@@ -1354,24 +1354,24 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         ConsoleView c = console();
         if (c != null) c.setMode(ConsoleView.MODE_NORMAL, null);
         show.showPreview(currentSel());
-        flash("已取消搬运");
+        flash(L.t("已取消搬运"));
     }
 
     /** 摘要页点了「确认复制 / 确认移动」后：校验 → 同名冲突 → 开始传输。 */
     private void confirmTarget(final File dest) {
         if (transferring || !targetMode) return;
         final ConsoleView c = console();
-        if (c == null || dest == null || !dest.isDirectory()) { flash("目标目录无效"); return; }
+        if (c == null || dest == null || !dest.isDirectory()) { flash(L.t("目标目录无效")); return; }
         String destPath = dest.getAbsolutePath();
         if (pendingSrcDir != null && destPath.equals(pendingSrcDir.getAbsolutePath())) {
-            flash("不能选源目录本身，请换个文件夹");
+            flash(L.t("不能选源目录本身，请换个文件夹"));
             return;
         }
         for (File s : pendingSrc) {
             if (s.isDirectory()) {
                 String sp = s.getAbsolutePath();
                 if (destPath.equals(sp) || destPath.startsWith(sp + "/")) {
-                    flash("不能复制/移动到自身或其子目录");
+                    flash(L.t("不能复制/移动到自身或其子目录"));
                     return;
                 }
             }
@@ -1384,8 +1384,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             for (File s : pendingSrc) {
                 if (new File(dest, s.getName()).exists()) { sample = s.getName(); break; }
             }
-            show.showMessage("目标已有同名文件", "共 " + conflicts + " 项同名，例如：" + sample,
-                    "请在下屏选择处理方式", Ui.MARK);
+            show.showMessage(L.t("目标已有同名文件"), L.t("共 ") + conflicts + L.t(" 项同名，例如：") + sample,
+                    L.t("请在下屏选择处理方式"), Ui.MARK);
             final FileBottomActivity b = FileBottomActivity.inst;
             if (b != null) {
                 b.showConflict(conflicts, sample, new ConflictView.Listener() {
@@ -1423,7 +1423,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         transferring = true;
         final long t0 = SystemClock.uptimeMillis();
         show.showProgress(move, 0, src.size(), "", 0, estBytes, 0, dest);
-        flash((move ? "正在移动 " : "正在复制 ") + src.size() + " 项…");
+        flash((move ? L.t("正在移动 ") : L.t("正在复制 ")) + src.size() + L.t(" 项…"));
         new Thread(new Runnable() {
             public void run() {
                 final long[] lastPost = {0};
@@ -1475,16 +1475,16 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             pushUndo(op);
         }
         boolean ok = r.fail == 0 && r.ok > 0;
-        String title = (move ? "移动" : "复制") + (ok ? "完成" : (r.ok > 0 ? "部分完成" : "失败"));
-        String detail = "共 " + src.size() + " 项" + (!r.pairs.isEmpty() ? " · 可按 SELECT 撤销" : "");
-        String hint = "目标：" + dest.getAbsolutePath();
+        String title = (move ? L.t("移动") : L.t("复制")) + (ok ? L.t("完成") : (r.ok > 0 ? L.t("部分完成") : L.t("失败")));
+        String detail = L.t("共 ") + src.size() + L.t(" 项") + (!r.pairs.isEmpty() ? L.t(" · 可按 SELECT 撤销") : "");
+        String hint = L.t("目标：") + dest.getAbsolutePath();
         overviewMode = false;
         show.showResult(ok, title, detail, hint,
-                new String[]{"成功", "跳过", "失败", "大小", "用时"},
-                new String[]{r.ok + " 项", r.skipped + " 项", r.fail + " 项", FileOps.sizeText(bytes),
+                new String[]{L.t("成功"), L.t("跳过"), L.t("失败"), L.t("大小"), L.t("用时")},
+                new String[]{r.ok + L.t(" 项"), r.skipped + L.t(" 项"), r.fail + L.t(" 项"), FileOps.sizeText(bytes),
                         String.format(java.util.Locale.ROOT, "%.1fs", costMs / 1000.0)},
                 new int[]{Ui.OK, 0xFFE65100, Ui.BTN_DANGER, Ui.BTN_PRIMARY, 0xFF6A1B9A});
-        flash((move ? "移动" : "复制") + " " + r.ok + "/" + src.size() + " 项");
+        flash((move ? L.t("移动") : L.t("复制")) + " " + r.ok + "/" + src.size() + L.t(" 项"));
         Log.i(TAG, "transfer done move=" + move + " ok=" + r.ok + " skip=" + r.skipped + " fail=" + r.fail);
     }
 
@@ -1509,13 +1509,13 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null) return;
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
         File f = c.selectedFile();
         if (!isZipFile(f)) {
-            flash("请先把光标移到 ZIP 压缩包上");
+            flash(L.t("请先把光标移到 ZIP 压缩包上"));
             return;
         }
-        if (c.dir == null || !c.dir.isDirectory()) { flash("当前目录无效"); return; }
+        if (c.dir == null || !c.dir.isDirectory()) { flash(L.t("当前目录无效")); return; }
         final File src = f;
         final File base = c.dir;
         zipSrc = src;
@@ -1527,9 +1527,9 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         zipBusy = true;
         overviewMode = false;
         c.setDeleteArmed(false);
-        b.showZipBusy("正在读取压缩包…", "取消", zipCancelAction());
+        b.showZipBusy(L.t("正在读取压缩包…"), L.t("取消"), zipCancelAction());
         b.setZipProgress("", 0, 0, 0, 0);
-        flash("正在读取 " + src.getName() + "…");
+        flash(L.t("正在读取 ") + src.getName() + "…");
         Log.i(TAG, "unzip inspect " + src.getAbsolutePath());
         new Thread(new Runnable() {
             public void run() {
@@ -1544,18 +1544,18 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                         if (bb != null) bb.hideZip();
                         if (zipCancelFlag || (info != null && info.cancelled)) {
                             zipCancelFlag = false;
-                            flash("已取消读取压缩包");
+                            flash(L.t("已取消读取压缩包"));
                             return;
                         }
                         if (info == null || info.error != null) {
-                            flash("无法读取压缩包：" + (info == null ? "未知错误" : info.error));
+                            flash(L.t("无法读取压缩包：") + (info == null ? L.t("未知错误") : info.error));
                             return;
                         }
                         zipEntries = info.entries;
                         zipUnpacked = info.unpacked;
                         zipCharset = info.charset;
                         showZipMenuOverlay();
-                        flash("解压 " + src.getName() + " · 选一种方式");
+                        flash(L.t("解压 ") + src.getName() + L.t(" · 选一种方式"));
                         Log.i(TAG, "unzip menu " + src.getAbsolutePath() + " entries=" + info.entries
                                 + " unpacked=" + info.unpacked + " cs=" + info.charset);
                     }
@@ -1570,19 +1570,19 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (b == null || zipSrc == null || zipBaseDir == null) return;
         String folder = ZipOps.folderNameOf(zipSrc.getName());
         String[] labels = {
-                "解压到当前文件夹",
-                "解压到「" + folder + "」",
-                "解压到…",
-                "用其它应用打开…"
+                L.t("解压到当前文件夹"),
+                L.t("解压到「") + folder + "」",
+                L.t("解压到…"),
+                L.t("用其它应用打开…")
         };
         String[] subs = {
-                "不新建文件夹，直接散开放进当前目录",
-                "新建同名文件夹，解压内容都在里面（推荐）",
-                "自己选一个文件夹（内部存储 / TF 卡）",
-                "交给手机里已安装的应用处理"
+                L.t("不新建文件夹，直接散开放进当前目录"),
+                L.t("新建同名文件夹，解压内容都在里面（推荐）"),
+                L.t("自己选一个文件夹（内部存储 / TF 卡）"),
+                L.t("交给手机里已安装的应用处理")
         };
         zipMenuOpen = true;
-        b.showZipMenu(zipSrc.getName(), zipEntries + " 项 · " + FileOps.sizeText(zipUnpacked),
+        b.showZipMenu(zipSrc.getName(), zipEntries + L.t(" 项 · ") + FileOps.sizeText(zipUnpacked),
                 labels, subs, new ZipMenuView.Listener() {
                     public void onPick(int index) { onZipMenuPick(index); }
                     public void onCancel() { cancelZipMenu(); }
@@ -1599,7 +1599,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         hideZipMenuOverlay();
         zipCancelFlag = false;
         show.showPreview(currentSel());
-        flash("已取消解压");
+        flash(L.t("已取消解压"));
     }
 
     /** 二级菜单选项：0 当前文件夹 / 1 同名文件夹 / 2 解压到…（选目录）/ 3 用其它应用打开。 */
@@ -1627,7 +1627,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void pickZipOtherDir() {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (b == null || zipBaseDir == null) return;
-        b.showTransferPick(zipBaseDir, "解压到…", "解压到这里", new TransferView.Listener() {
+        b.showTransferPick(zipBaseDir, L.t("解压到…"), L.t("解压到这里"), new TransferView.Listener() {
             public void onNavigate(File dir) {}
             public void onFinalConfirm(File dest) {
                 FileBottomActivity bb = FileBottomActivity.inst;
@@ -1652,18 +1652,18 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final long needBytes = zipUnpacked;
         File parent = dest.getParentFile();
         if (parent == null || (!dest.isDirectory() && !parent.isDirectory())) {
-            zipFail("解压位置无效：" + dest.getAbsolutePath());
+            zipFail(L.t("解压位置无效：") + dest.getAbsolutePath());
             return;
         }
         if (dest.exists() && !dest.isDirectory()) {
-            zipFail("目标位置已有同名文件：" + dest.getName());
+            zipFail(L.t("目标位置已有同名文件：") + dest.getName());
             return;
         }
         zipBusy = true;
         zipCancelFlag = false;
         FileBottomActivity b = FileBottomActivity.inst;
         if (b != null) {
-            b.showZipBusy("正在检查目标文件夹…", "取消", zipCancelAction());
+            b.showZipBusy(L.t("正在检查目标文件夹…"), L.t("取消"), zipCancelAction());
             b.setZipProgress("", 0, 0, 0, 0);
         }
         Log.i(TAG, "unzip check " + dest.getAbsolutePath() + " entries=" + zipEntries);
@@ -1683,16 +1683,16 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                         if (bb != null) bb.hideZip();
                         if (zipCancelFlag) {
                             zipCancelFlag = false;
-                            flash("已取消解压");
+                            flash(L.t("已取消解压"));
                             return;
                         }
                         if (avail > 0 && needBytes > avail) {
-                            zipFail("空间不足：解压需要 " + FileOps.sizeText(needBytes) + "，剩余 " + FileOps.sizeText(avail));
+                            zipFail(L.t("空间不足：解压需要 ") + FileOps.sizeText(needBytes) + L.t("，剩余 ") + FileOps.sizeText(avail));
                             return;
                         }
                         if (cf > 0) {
-                            show.showMessage("解压遇到同名文件", "共 " + cf + " 项同名，例如：" + smp,
-                                    "请在下屏选择处理方式（对全部同名生效）", Ui.MARK);
+                            show.showMessage(L.t("解压遇到同名文件"), L.t("共 ") + cf + L.t(" 项同名，例如：") + smp,
+                                    L.t("请在下屏选择处理方式（对全部同名生效）"), Ui.MARK);
                             final FileBottomActivity b2 = FileBottomActivity.inst;
                             if (b2 != null) {
                                 b2.showConflictMode(1, cf, smp, new ConflictView.Listener() {
@@ -1731,7 +1731,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private Runnable zipCancelAction() {
         return new Runnable() {
             public void run() {
-                if (zipBusy) { zipCancelFlag = true; flash("正在取消…"); }
+                if (zipBusy) { zipCancelFlag = true; flash(L.t("正在取消…")); }
             }
         };
     }
@@ -1757,8 +1757,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         zipLastPolicy = policy;
         zipLastCharset = cs;
         final long t0 = SystemClock.uptimeMillis();
-        show.showMessage("正在解压…", src.getName() + " → " + dest.getAbsolutePath(), "下屏显示进度，B 可取消", Ui.BTN_PRIMARY);
-        flash("正在解压 " + src.getName() + "…");
+        show.showMessage(L.t("正在解压…"), src.getName() + " → " + dest.getAbsolutePath(), L.t("下屏显示进度，B 可取消"), Ui.BTN_PRIMARY);
+        flash(L.t("正在解压 ") + src.getName() + "…");
         new Thread(new Runnable() {
             public void run() {
                 final long[] last = {0};
@@ -1797,35 +1797,35 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null || transferring || targetMode || zipBusy) return;
-        if (c.dir == null || !c.dir.isDirectory()) { flash("当前目录无效"); return; }
+        if (c.dir == null || !c.dir.isDirectory()) { flash(L.t("当前目录无效")); return; }
         final List<File> picks = c.markedFiles();
-        if (picks.isEmpty()) { flash("没有选中项"); return; }
+        if (picks.isEmpty()) { flash(L.t("没有选中项")); return; }
         final String def = ZipOps.defaultZipName(picks, c.dir);
-        b.showTextInput("压缩为 ZIP", def, "保存到当前目录，可改包名", new TextInputView.Listener() {
+        b.showTextInput(L.t("压缩为 ZIP"), def, L.t("保存到当前目录，可改包名"), new TextInputView.Listener() {
             public void onConfirm(String name) {
                 final FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideTextInput();
                 String n = name == null ? "" : name.trim();
                 if (n.isEmpty()) n = def;
                 if (n.indexOf('/') >= 0 || n.indexOf('\\') >= 0 || n.startsWith(".")) {
-                    flash("名字非法（不能含 / 或 \\，不能以 . 开头）");
+                    flash(L.t("名字非法（不能含 / 或 \\，不能以 . 开头）"));
                     return;
                 }
                 if (!n.toLowerCase(Locale.ROOT).endsWith(".zip")) n = n + ".zip";
                 final String fname = n;
                 final File out = new File(c.dir, fname);
                 if (picks.size() == 1 && picks.get(0).getAbsolutePath().equals(out.getAbsolutePath())) {
-                    flash("不能用压缩包自己作为来源");
+                    flash(L.t("不能用压缩包自己作为来源"));
                     return;
                 }
                 if (out.exists()) {
-                    show.showMessage("同名压缩包已存在", "已有：" + fname, "请在下屏选择处理方式", Ui.MARK);
+                    show.showMessage(L.t("同名压缩包已存在"), L.t("已有：") + fname, L.t("请在下屏选择处理方式"), Ui.MARK);
                     if (bb != null) {
                         bb.showConflictMode(2, 1, fname, new ConflictView.Listener() {
                             public void onChoose(int policy) {
                                 FileBottomActivity b2 = FileBottomActivity.inst;
                                 if (b2 != null) b2.hideConflict();
-                                if (policy == FileOps.POLICY_SKIP) { flash("已取消压缩"); return; }
+                                if (policy == FileOps.POLICY_SKIP) { flash(L.t("已取消压缩")); return; }
                                 File target = out;
                                 if (policy == FileOps.POLICY_RENAME) target = ZipOps.uniqueName(c.dir, fname);
                                 startZipCompress(picks, target);
@@ -1833,7 +1833,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                             public void onCancel() {
                                 FileBottomActivity b2 = FileBottomActivity.inst;
                                 if (b2 != null) b2.hideConflict();
-                                flash("已取消压缩");
+                                flash(L.t("已取消压缩"));
                             }
                         });
                     }
@@ -1859,8 +1859,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         overviewMode = false;
         zipLastPicks = new ArrayList<File>(picks);
         final long t0 = SystemClock.uptimeMillis();
-        show.showMessage("正在压缩…", outZip.getName() + " ← 共 " + picks.size() + " 项", "下屏显示进度，B 可取消", Ui.BTN_PRIMARY);
-        flash("正在压缩 " + outZip.getName() + "…");
+        show.showMessage(L.t("正在压缩…"), outZip.getName() + L.t(" ← 共 ") + picks.size() + L.t(" 项"), L.t("下屏显示进度，B 可取消"), Ui.BTN_PRIMARY);
+        flash(L.t("正在压缩 ") + outZip.getName() + "…");
         new Thread(new Runnable() {
             public void run() {
                 final long[] last = {0};
@@ -1903,11 +1903,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (c != null) c.reloadKeep();
         boolean ok = !r.cancelled && r.error == null && r.fail == 0 && r.ok > 0;
         String title;
-        if (r.cancelled) title = compress ? "已取消压缩" : "已取消解压";
-        else title = (compress ? "压缩" : "解压") + (ok ? "完成" : (r.ok > 0 ? "部分完成" : "失败"));
-        String detail = "成功 " + r.ok + " 项 · 跳过 " + r.skipped + " 项 · 失败 " + r.fail + " 项";
+        if (r.cancelled) title = compress ? L.t("已取消压缩") : L.t("已取消解压");
+        else title = (compress ? L.t("压缩") : L.t("解压")) + (ok ? L.t("完成") : (r.ok > 0 ? L.t("部分完成") : L.t("失败")));
+        String detail = L.t("成功 ") + r.ok + L.t(" 项 · 跳过 ") + r.skipped + L.t(" 项 · 失败 ") + r.fail + L.t(" 项");
         if (r.error != null) detail += "（" + r.error + "）";
-        String hint = (compress ? "生成：" : "目标：") + dest.getAbsolutePath();
+        String hint = (compress ? L.t("生成：") : L.t("目标：")) + dest.getAbsolutePath();
         // v1.47：解压（未覆盖旧文件时）可撤销——删掉本次新建的文件；压缩可撤销——删掉刚生成的压缩包
         boolean undoable = false;
         if (ok && !compress && !r.overwrote && !r.created.isEmpty()) {
@@ -1918,7 +1918,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             op.zipDest = zipLastDest != null ? zipLastDest : dest;
             op.zipPolicy = zipLastPolicy;
             op.zipCharset = zipLastCharset;
-            op.desc = "解压 " + src.getName() + " → " + dest.getName();
+            op.desc = L.t("解压 ") + src.getName() + " → " + dest.getName();
             pushUndo(op);
             undoable = true;
         } else if (ok && compress && dest != null && dest.isFile()) {
@@ -1926,18 +1926,18 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             op.kind = 6;
             op.created = dest;
             op.zipPicks = zipLastPicks == null ? null : new ArrayList<File>(zipLastPicks);
-            op.desc = "压缩 " + dest.getName();
+            op.desc = L.t("压缩 ") + dest.getName();
             pushUndo(op);
             undoable = true;
         }
-        if (undoable) hint += " · SELECT 可撤销";
+        if (undoable) hint += L.t(" · SELECT 可撤销");
         overviewMode = false;
         show.showResult(ok, title, detail, hint,
-                new String[]{"成功", "跳过", "失败", "大小", "用时"},
-                new String[]{r.ok + " 项", r.skipped + " 项", r.fail + " 项", FileOps.sizeText(r.bytes),
+                new String[]{L.t("成功"), L.t("跳过"), L.t("失败"), L.t("大小"), L.t("用时")},
+                new String[]{r.ok + L.t(" 项"), r.skipped + L.t(" 项"), r.fail + L.t(" 项"), FileOps.sizeText(r.bytes),
                         String.format(Locale.ROOT, "%.1fs", costMs / 1000.0)},
                 new int[]{Ui.OK, 0xFFE65100, Ui.BTN_DANGER, Ui.BTN_PRIMARY, 0xFF6A1B9A});
-        flash(title + (r.ok > 0 ? " · " + r.ok + " 项" : ""));
+        flash(title + (r.ok > 0 ? " · " + r.ok + L.t(" 项") : ""));
         Log.i(TAG, (compress ? "zip" : "unzip") + " done ok=" + r.ok + " skip=" + r.skipped + " fail=" + r.fail
                 + " cancel=" + r.cancelled + " bytes=" + r.bytes + (r.error != null ? " err=" + r.error : ""));
     }
@@ -1948,14 +1948,14 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final ConsoleView c = console();
         if (c == null || transferring) return;
         List<File> picks = c.markedFiles();
-        if (picks.isEmpty()) { flash("没有选中项"); return; }
+        if (picks.isEmpty()) { flash(L.t("没有选中项")); return; }
         pendingDelete = picks;
         deleteConfirm = true;
         overviewMode = false;
         c.setDeleteArmed(true);
         c.focusDeleteConfirm();   // 焦点落到右侧「确认删除」，此时按 A 即确认
-        show.showMessage("删除 " + picks.size() + " 项？", "删除后不可恢复",
-                "按 A 或点「确认删除」执行 · B 取消", Ui.BTN_DANGER);
+        show.showMessage(L.t("删除 ") + picks.size() + L.t(" 项？"), L.t("删除后不可恢复"),
+                L.t("按 A 或点「确认删除」执行 · B 取消"), Ui.BTN_DANGER);
         ui.postDelayed(new Runnable() {
             public void run() { if (deleteConfirm) cancelDelete(); }
         }, 8000);
@@ -1983,7 +1983,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final long t0 = SystemClock.uptimeMillis();
         final FileOps.Progress pg = batchProgress(2, loc, t0);
         show.showOpProgress(2, 0, 0, "", 0, loc);
-        flash("正在删除 " + picks.size() + " 项…");
+        flash(L.t("正在删除 ") + picks.size() + L.t(" 项…"));
         new Thread(new Runnable() {
             public void run() {
                 final int ok = FileOps.delete(picks, pg);
@@ -2046,10 +2046,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void onDeleteDone(int ok, int total) {
         clearUndo();   // 删除不可撤销；清空历史，避免撤销引用已删文件
         overviewMode = false;
-        show.showResult(ok == total, "已删除 " + ok + " 项",
-                (total - ok > 0 ? "失败 " + (total - ok) + " 项" : "操作完成"),
-                "选文件继续浏览");
-        flash("已删除 " + ok + " 项");
+        show.showResult(ok == total, L.t("已删除 ") + ok + L.t(" 项"),
+                (total - ok > 0 ? L.t("失败 ") + (total - ok) + L.t(" 项") : L.t("操作完成")),
+                L.t("选文件继续浏览"));
+        flash(L.t("已删除 ") + ok + L.t(" 项"));
     }
 
     /* ---------- 撤销上次搬运 ---------- */
@@ -2058,27 +2058,27 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (op == null) return "";
         switch (op.kind) {
             case 0:
-                return (op.move ? "移动 " : "复制 ") + (op.pairs == null ? 0 : op.pairs.size()) + " 项";
+                return (op.move ? L.t("移动 ") : L.t("复制 ")) + (op.pairs == null ? 0 : op.pairs.size()) + L.t(" 项");
             case 1:
-                return "重命名 → " + op.desc;
+                return L.t("重命名 → ") + op.desc;
             case 2:
-                return "批量重命名 " + (op.pairs == null ? 0 : op.pairs.size()) + " 项";
+                return L.t("批量重命名 ") + (op.pairs == null ? 0 : op.pairs.size()) + L.t(" 项");
             case 3:
-                return "新建文件夹 " + (op.created == null ? "" : op.created.getName());
+                return L.t("新建文件夹 ") + (op.created == null ? "" : op.created.getName());
             case 4:
-                return "新建文本 " + (op.created == null ? "" : op.created.getName());
+                return L.t("新建文本 ") + (op.created == null ? "" : op.created.getName());
             case 5:
-                return "解压出 " + (op.zip == null ? 0 : op.zip.created.size()) + " 个文件";
+                return L.t("解压出 ") + (op.zip == null ? 0 : op.zip.created.size()) + L.t(" 个文件");
             case 6:
-                return "压缩生成 " + (op.created == null ? "" : op.created.getName());
+                return L.t("压缩生成 ") + (op.created == null ? "" : op.created.getName());
             default:
                 return "";
         }
     }
 
     private void requestUndo() {
-        if (undoStack.isEmpty()) { flash("没有可撤销的操作"); return; }
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+        if (undoStack.isEmpty()) { flash(L.t("没有可撤销的操作")); return; }
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
         final int step = undoStack.size();
         final LastOp op = undoStack.get(step - 1);
         undoConfirm = true;
@@ -2086,33 +2086,33 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         String title, detail;
         switch (op.kind) {
             case 0:
-                title = "撤销上次" + (op.move ? "移动" : "复制") + "？";
-                detail = (op.move ? "把搬走的 " : "删除刚复制出的 ")
-                        + (op.pairs == null ? 0 : op.pairs.size()) + " 项";
+                title = L.t("撤销上次") + (op.move ? L.t("移动") : L.t("复制")) + "？";
+                detail = (op.move ? L.t("把搬走的 ") : L.t("删除刚复制出的 "))
+                        + (op.pairs == null ? 0 : op.pairs.size()) + L.t(" 项");
                 break;
             case 1:
-                title = "撤销重命名？";
-                detail = "改回原名：" + (op.pairs != null && !op.pairs.isEmpty()
+                title = L.t("撤销重命名？");
+                detail = L.t("改回原名：") + (op.pairs != null && !op.pairs.isEmpty()
                         ? op.pairs.get(0)[0].getName() : "");
                 break;
             case 2:
-                title = "撤销批量重命名？";
-                detail = "把 " + (op.pairs == null ? 0 : op.pairs.size()) + " 项改回原名";
+                title = L.t("撤销批量重命名？");
+                detail = L.t("把 ") + (op.pairs == null ? 0 : op.pairs.size()) + L.t(" 项改回原名");
                 break;
             case 3:
-                title = "撤销新建文件夹？";
-                detail = "删除刚建的文件夹：" + (op.created == null ? "" : op.created.getName());
+                title = L.t("撤销新建文件夹？");
+                detail = L.t("删除刚建的文件夹：") + (op.created == null ? "" : op.created.getName());
                 break;
             case 4:
-                title = "撤销新建文本？";
-                detail = "删除刚建的文件：" + (op.created == null ? "" : op.created.getName());
+                title = L.t("撤销新建文本？");
+                detail = L.t("删除刚建的文件：") + (op.created == null ? "" : op.created.getName());
                 break;
             case 5:
-                title = "撤销解压？";
-                detail = "删除刚解压出的 " + (op.zip == null ? 0 : op.zip.created.size())
-                        + " 个文件（同名覆盖的旧文件无法恢复）";
+                title = L.t("撤销解压？");
+                detail = L.t("删除刚解压出的 ") + (op.zip == null ? 0 : op.zip.created.size())
+                        + L.t(" 个文件（同名覆盖的旧文件无法恢复）");
                 if (op.zip != null && op.zip.created.isEmpty()) {
-                    flash("没有可撤销的新建文件");
+                    flash(L.t("没有可撤销的新建文件"));
                     undoStack.remove(step - 1);
                     undoConfirm = false;
                     refreshActionPanel();
@@ -2120,20 +2120,20 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 }
                 break;
             case 6:
-                title = "撤销压缩？";
-                detail = "删除刚生成的压缩包：" + (op.created == null ? "" : op.created.getName());
+                title = L.t("撤销压缩？");
+                detail = L.t("删除刚生成的压缩包：") + (op.created == null ? "" : op.created.getName());
                 break;
             default:
-                flash("没有可撤销的操作");
+                flash(L.t("没有可撤销的操作"));
                 return;
         }
-        String more = step > 1 ? " · 之后还可撤 " + (step - 1) + " 步" : "";
-        String hint = "按 A 或 SELECT 确认 · B 取消" + (redoStack.isEmpty() ? "" : " · 可重做 " + redoStack.size() + " 步");
+        String more = step > 1 ? L.t(" · 之后还可撤 ") + (step - 1) + L.t(" 步") : "";
+        String hint = L.t("按 A 或 SELECT 确认 · B 取消") + (redoStack.isEmpty() ? "" : L.t(" · 可重做 ") + redoStack.size() + L.t(" 步"));
         show.showMessage(title, detail + more, hint, Ui.ACCENT);
     }
 
     private void doUndo() {
-        if (undoStack.isEmpty()) { undoConfirm = false; flash("没有可撤销的操作"); return; }
+        if (undoStack.isEmpty()) { undoConfirm = false; flash(L.t("没有可撤销的操作")); return; }
         final LastOp op = undoStack.remove(undoStack.size() - 1);
         final ConsoleView c = console();
         transferring = true;
@@ -2142,7 +2142,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final int kind = op.kind;
         refreshActionPanel();
         show.showOpProgress(3, 0, 0, "", 0, loc);
-        flash(kind == 0 ? (op.move ? "正在撤销移动…" : "正在撤销复制…") : "正在撤销…");
+        flash(kind == 0 ? (op.move ? L.t("正在撤销移动…") : L.t("正在撤销复制…")) : L.t("正在撤销…"));
         new Thread(new Runnable() {
             public void run() {
                 int ok = 0, total = 0;
@@ -2189,12 +2189,12 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                             while (redoStack.size() > UNDO_MAX) redoStack.remove(0);
                         }
                         refreshActionPanel();
-                        show.showResult(all, "已撤销 " + fok + " 项",
-                                all ? "已恢复到操作前状态" : "部分项未能撤销（可能已被改动）",
+                        show.showResult(all, L.t("已撤销 ") + fok + L.t(" 项"),
+                                all ? L.t("已恢复到操作前状态") : L.t("部分项未能撤销（可能已被改动）"),
                                 fok > 0
-                                        ? "SELECT 可继续撤销（剩 " + undoStack.size() + " 步）· 面板「重做」可恢复"
-                                        : "选文件继续浏览");
-                        flash("已撤销 " + fok + " 项" + (fok > 0 ? " · 可重做" : ""));
+                                        ? L.t("SELECT 可继续撤销（剩 ") + undoStack.size() + L.t(" 步）· 面板「重做」可恢复")
+                                        : L.t("选文件继续浏览"));
+                        flash(L.t("已撤销 ") + fok + L.t(" 项") + (fok > 0 ? L.t(" · 可重做") : ""));
                         Log.i(TAG, "undo done kind=" + kind + " ok=" + fok + "/" + ftotal + " cost=" + cost
                                 + " undoLeft=" + undoStack.size() + " redo=" + redoStack.size());
                     }
@@ -2205,13 +2205,13 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     /** v1.48：重做最近一次撤销（面板「重做操作」；无可重做时提示）。 */
     private void requestRedo() {
-        if (redoStack.isEmpty()) { flash("没有可重做的操作"); return; }
-        if (transferring || targetMode || zipBusy) { flash("请先完成当前任务"); return; }
+        if (redoStack.isEmpty()) { flash(L.t("没有可重做的操作")); return; }
+        if (transferring || targetMode || zipBusy) { flash(L.t("请先完成当前任务")); return; }
         doRedo();
     }
 
     private void doRedo() {
-        if (redoStack.isEmpty()) { flash("没有可重做的操作"); return; }
+        if (redoStack.isEmpty()) { flash(L.t("没有可重做的操作")); return; }
         final LastOp op = redoStack.remove(redoStack.size() - 1);
         final int kind = op.kind;
         final ConsoleView c = console();
@@ -2221,7 +2221,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         final long t0 = SystemClock.uptimeMillis();
         refreshActionPanel();
         show.showOpProgress(3, 0, 0, "", 0, loc);
-        flash("正在重做（" + lastOpDesc(op) + "）…");
+        flash(L.t("正在重做（") + lastOpDesc(op) + "）…");
         new Thread(new Runnable() {
             public void run() {
                 int ok = 0, total = 0;
@@ -2304,12 +2304,12 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                             while (undoStack.size() > UNDO_MAX) undoStack.remove(0);
                         }
                         refreshActionPanel();
-                        show.showResult(all, fok > 0 ? "已重做 " + fok + " 项" : "重做未执行",
-                                fok > 0 ? "上一步操作已重新应用" : "目标已变化，无法重做（可重新执行该操作）",
+                        show.showResult(all, fok > 0 ? L.t("已重做 ") + fok + L.t(" 项") : L.t("重做未执行"),
+                                fok > 0 ? L.t("上一步操作已重新应用") : L.t("目标已变化，无法重做（可重新执行该操作）"),
                                 fok > 0
-                                        ? "SELECT 可撤销 · 面板还可重做 " + redoStack.size() + " 步"
-                                        : "选文件继续浏览");
-                        flash(fok > 0 ? ("已重做 " + fok + " 项") : "重做未执行");
+                                        ? L.t("SELECT 可撤销 · 面板还可重做 ") + redoStack.size() + L.t(" 步")
+                                        : L.t("选文件继续浏览"));
+                        flash(fok > 0 ? (L.t("已重做 ") + fok + L.t(" 项")) : L.t("重做未执行"));
                         Log.i(TAG, "redo done kind=" + kind + " ok=" + fok + "/" + ftotal + " cost=" + cost);
                     }
                 });
@@ -2327,12 +2327,12 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void startEdit() {
         final ConsoleView c = console();
         if (c == null) return;
-        if (transferring || targetMode) { flash("请先完成当前搬运"); return; }
+        if (transferring || targetMode) { flash(L.t("请先完成当前搬运")); return; }
         File f = c.selectedFile();
         String why = Ui.editBlockReason(f);
         if (why != null) { flash(why); return; }
         final FileBottomActivity b = FileBottomActivity.inst;
-        if (b == null) { flash("下屏尚未就绪"); return; }
+        if (b == null) { flash(L.t("下屏尚未就绪")); return; }
         TextEditor ed = new TextEditor(f);
         String err = ed.load();
         if (err != null) { flash(err); return; }
@@ -2390,7 +2390,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private boolean editCanModify() {
         if (editor == null) return false;
         if (!editor.isReadOnly()) return true;
-        showEditNotice(editor.readOnlyReason.isEmpty() ? "只读文件，无法编辑" : editor.readOnlyReason, true);
+        showEditNotice(editor.readOnlyReason.isEmpty() ? L.t("只读文件，无法编辑") : editor.readOnlyReason, true);
         return false;
     }
 
@@ -2410,14 +2410,14 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     private void editUndo() {
         if (editor == null) return;
-        if (!editor.canUndo()) { showEditNotice("没有可撤销的操作", false); return; }
+        if (!editor.canUndo()) { showEditNotice(L.t("没有可撤销的操作"), false); return; }
         editor.undo();
         refreshEdit(true);
     }
 
     private void editRedo() {
         if (editor == null) return;
-        if (!editor.canRedo()) { showEditNotice("没有可重做的操作", false); return; }
+        if (!editor.canRedo()) { showEditNotice(L.t("没有可重做的操作"), false); return; }
         editor.redo();
         refreshEdit(true);
     }
@@ -2425,7 +2425,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void editPaste() {
         if (!editCanModify()) return;
         if (TextEditor.clipboard == null || TextEditor.clipboard.isEmpty()) {
-            showEditNotice("剪贴板为空：先长按拖动选中文字再「复制」", true);
+            showEditNotice(L.t("剪贴板为空：先长按拖动选中文字再「复制」"), true);
             return;
         }
         editor.paste();
@@ -2483,10 +2483,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void saveEdit() {
         if (editor == null) return;
         if (editor.isReadOnly()) {
-            showEditNotice(editor.readOnlyReason.isEmpty() ? "只读文件，无法保存" : editor.readOnlyReason, true);
+            showEditNotice(editor.readOnlyReason.isEmpty() ? L.t("只读文件，无法保存") : editor.readOnlyReason, true);
             return;
         }
-        if (!editor.isDirty()) { showEditNotice("没有需要保存的修改", false); return; }
+        if (!editor.isDirty()) { showEditNotice(L.t("没有需要保存的修改"), false); return; }
         String err = editor.save();
         if (err != null) {
             showEditNotice(err, true);
@@ -2494,7 +2494,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             return;
         }
         if (editor != null) forgetNewTextUndo(editor.file);
-        showEditNotice("已保存 · " + FileOps.sizeText(editor.file.length()) + "（已写回原文件）", false);
+        showEditNotice(L.t("已保存 · ") + FileOps.sizeText(editor.file.length()) + L.t("（已写回原文件）"), false);
         ConsoleView c = console();
         if (c != null) c.invalidate();
         refreshEdit(false);
@@ -2517,7 +2517,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (which == 0) {
             if (editor.isReadOnly()) {
                 if (ev != null) ev.setConfirm(false);
-                showEditNotice("只读文件，无法保存", true);
+                showEditNotice(L.t("只读文件，无法保存"), true);
                 return;
             }
             String err = editor.save();
@@ -2553,7 +2553,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         }
         overviewMode = false;
         show.showPreview(currentSel());
-        flash("已退出编辑");
+        flash(L.t("已退出编辑"));
     }
 
     /** 编辑模式按键：方向键光标 / A 换行 / X 退格 / Y 保存 / L1 撤销 / R1 重做 / L2 行首 / R2 行尾 / L3 粘贴 / R3 全选 / B 退出。 */
@@ -2594,15 +2594,15 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         ConsoleView c = console();
         if (c == null) return;
         File f = c.selectedFile();
-        if (f == null) { flash("没有选中文件"); return; }
+        if (f == null) { flash(L.t("没有选中文件")); return; }
         openExternal(f);
     }
 
     private void openExternal(final File f) {
-        if (transferring || targetMode) { flash("请先完成当前搬运"); return; }
-        if (f == null || !f.isFile()) { flash("只能打开文件，不能打开文件夹"); return; }
+        if (transferring || targetMode) { flash(L.t("请先完成当前搬运")); return; }
+        if (f == null || !f.isFile()) { flash(L.t("只能打开文件，不能打开文件夹")); return; }
         final String mime = Ui.openMime(f.getName());
-        if (mime == null) { flash("这种文件类型不支持外部打开"); return; }
+        if (mime == null) { flash(L.t("这种文件类型不支持外部打开")); return; }
         // v1.22：APK 走真正的安装流程（content:// Uri 交系统安装器），不再当普通文件外部打开
         if ("application/vnd.android.package-archive".equals(mime)) { installApk(f); return; }
         Intent probe = new Intent(Intent.ACTION_VIEW);
@@ -2625,7 +2625,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         }
         if (cand.isEmpty()) {
             String et = Ui.ext(f.getName()).toUpperCase(java.util.Locale.ROOT);
-            flash("没有能打开 " + (et.isEmpty() ? "该类型" : et) + " 文件的应用（可先安装播放器）");
+            flash(L.t("没有能打开 ") + (et.isEmpty() ? L.t("该类型") : et) + L.t(" 文件的应用（可先安装播放器）"));
             Log.i(TAG, "open external: no handler for " + mime + " " + f);
             return;
         }
@@ -2645,7 +2645,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             labels[i] = lb == null ? ai.packageName : lb.toString();
             subs[i] = ai.packageName;
         }
-        b.showOpenWith("打开方式 · " + f.getName(), labels, subs, new OpenWithView.Listener() {
+        b.showOpenWith(L.t("打开方式 · ") + f.getName(), labels, subs, new OpenWithView.Listener() {
             public void onPick(int index) {
                 FileBottomActivity bb = FileBottomActivity.inst;
                 if (bb != null) bb.hideOpenWith();
@@ -2666,11 +2666,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(i);
-            flash("正在用外部应用打开：" + f.getName());
+            flash(L.t("正在用外部应用打开：") + f.getName());
             Log.i(TAG, "open external -> " + ai.packageName + "/" + ai.name + " " + f.getAbsolutePath());
         } catch (Throwable t) {
             Log.e(TAG, "open external failed", t);
-            flash("打开失败：" + t.getClass().getSimpleName());
+            flash(L.t("打开失败：") + t.getClass().getSimpleName());
         }
     }
 
@@ -2683,14 +2683,14 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void installApk(File f) {
         if (f == null || !f.isFile()) return;
         if (!f.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
-            flash("不是 APK 文件"); return;
+            flash(L.t("不是 APK 文件")); return;
         }
         // Android 8+ 安装未知来源应用需要用户授权；未授权则先引导去设置页，授权回来再装。
         if (Build.VERSION.SDK_INT >= 26) {
             try {
                 if (!getPackageManager().canRequestPackageInstalls()) {
                     pendingInstallApk = f;
-                    flash("请先允许「安装未知应用」，返回后自动继续");
+                    flash(L.t("请先允许「安装未知应用」，返回后自动继续"));
                     Intent in = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                             Uri.parse("package:" + PKG));
                     in.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -2721,11 +2721,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             PackageManager pm = getPackageManager();
             if (pm.resolveActivity(i, 0) == null) i.setPackage(null);  // 该机没有标准安装器则放开
             startActivity(i);
-            flash("正在安装：" + f.getName());
+            flash(L.t("正在安装：") + f.getName());
             Log.i(TAG, "install apk -> " + f.getAbsolutePath() + " via " + uri);
         } catch (Throwable t) {
             Log.e(TAG, "install apk failed", t);
-            flash("安装启动失败：" + t.getClass().getSimpleName());
+            flash(L.t("安装启动失败：") + t.getClass().getSimpleName());
         }
     }
 

@@ -74,7 +74,7 @@ final class ShowView extends View {
     private static final int INK_SOFT = 0xFF3C4A5B;
 
     /* 分类：图片 / 视频 / 音频 / 文档 / 安装包 / 压缩包 / 其他 / 文件夹 */
-    private static final String[] CAT_NAMES = {"图片", "视频", "音频", "文档", "安装包", "压缩包", "其他", "文件夹"};
+    private static final String[] CAT_NAMES = {L.t("图片"), L.t("视频"), L.t("音频"), L.t("文档"), L.t("安装包"), L.t("压缩包"), L.t("其他"), L.t("文件夹")};
     private static final int[] CAT_COLORS = {0xFF00796B, 0xFF6A1B9A, 0xFFAD1457, 0xFF37474F,
             0xFF2E7D32, 0xFFEF6C00, 0xFF8D99A6, 0xFF1A56C4};
 
@@ -337,7 +337,7 @@ final class ShowView extends View {
         ph.name = f.getName();
         ph.ext = Ui.ext(f.getName());
         ph.path = f.getAbsolutePath();
-        ph.meta = "读取中…";
+        ph.meta = L.t("读取中…");
         pv = ph;
         invalidate();
         pool.execute(new Runnable() {
@@ -367,7 +367,7 @@ final class ShowView extends View {
         final int gen = ++ovGen;
         if (ov == null || !ov.ready) {
             ov = new Ov();
-            ov.names = new String[]{"照片 / 视频", "下载", "文档", "音乐", "应用与系统", "其他"};
+            ov.names = new String[]{L.t("照片 / 视频"), L.t("下载"), L.t("文档"), L.t("音乐"), L.t("应用与系统"), L.t("其他")};
             ov.bytes = new long[6];
             ov.colors = new int[]{0xFF00796B, 0xFF2F6FD0, 0xFF6A1B9A, 0xFFAD1457, 0xFFEF6C00, 0xFF8D99A6};
         }
@@ -484,7 +484,7 @@ final class ShowView extends View {
     }
 
     private static String shortExt(String ext) {
-        if (ext == null || ext.isEmpty()) return "文件";
+        if (ext == null || ext.isEmpty()) return L.t("文件");
         String u = ext.toUpperCase(Locale.ROOT);
         return u.length() > 4 ? u.substring(0, 4) : u;
     }
@@ -566,12 +566,12 @@ final class ShowView extends View {
                 counts.add(cnt[c]);
                 cols.add(CAT_COLORS[c]);
             } else {
-                int op = names.indexOf("其他");
+                int op = names.indexOf(L.t("其他"));
                 if (op >= 0) {
                     bytes.set(op, bytes.get(op) + by[c]);
                     counts.set(op, counts.get(op) + cnt[c]);
                 } else if (i == 5) {
-                    names.add("其他");
+                    names.add(L.t("其他"));
                     bytes.add(by[c]);
                     counts.add(cnt[c]);
                     cols.add(CAT_COLORS[6]);
@@ -658,7 +658,7 @@ final class ShowView extends View {
             if (k.isDirectory()) {
                 dirs++;
                 File[] ck = k.listFiles();
-                if (i < rowCap) subs[i] = (ck == null ? 0 : ck.length) + " 项";
+                if (i < rowCap) subs[i] = (ck == null ? 0 : ck.length) + L.t(" 项");
                 sz = treeSizeBudgetKids(ck, budget);
             } else {
                 files++;
@@ -685,21 +685,21 @@ final class ShowView extends View {
             sizes[best] = -1;
         }
         v.total = n;
-        v.meta = "文件夹 · " + n + " 项 · 共 " + FileOps.sizeText(total) + " · " + v.time;
+        v.meta = L.t("文件夹 · ") + n + L.t(" 项 · 共 ") + FileOps.sizeText(total) + " · " + v.time;
         v.caption = FileOps.sizeText(total);
-        v.tiles.add(new Kt("子文件夹", String.valueOf(dirs), 0xFF1A56C4));
-        v.tiles.add(new Kt("文件", String.valueOf(files), 0xFF2E7D32));
-        v.tiles.add(new Kt("总大小", FileOps.sizeText(total), 0xFF6A1B9A));
-        v.tiles.add(new Kt("修改时间", v.mtimeShort, 0xFF37474F));
-        chip(v, "文件夹", CAT_COLORS[7], 0xFFFFFFFF);
-        softChip(v, n + " 项");
-        softChip(v, "共 " + FileOps.sizeText(total));
+        v.tiles.add(new Kt(L.t("子文件夹"), String.valueOf(dirs), 0xFF1A56C4));
+        v.tiles.add(new Kt(L.t("文件"), String.valueOf(files), 0xFF2E7D32));
+        v.tiles.add(new Kt(L.t("总大小"), FileOps.sizeText(total), 0xFF6A1B9A));
+        v.tiles.add(new Kt(L.t("修改时间"), v.mtimeShort, 0xFF37474F));
+        chip(v, L.t("文件夹"), CAT_COLORS[7], 0xFFFFFFFF);
+        softChip(v, n + L.t(" 项"));
+        softChip(v, L.t("共 ") + FileOps.sizeText(total));
         for (int i = 0; i < rowCap; i++) {
             File k = list.get(i);
             v.files.add(k);
             boolean isDir = k.isDirectory();
             String sub = isDir
-                    ? (subs[i] != null ? subs[i] : "文件夹")
+                    ? (subs[i] != null ? subs[i] : L.t("文件夹"))
                     : FileOps.sizeText(k.length());
             v.rows.add(new Row(k.getName(), sub, isDir ? CAT_COLORS[7] : Ui.extColor(Ui.ext(k.getName())), isDir));
         }
@@ -717,14 +717,14 @@ final class ShowView extends View {
                 ? (v.imgW / g) + ":" + (v.imgH / g)
                 : String.format(Locale.ROOT, "%.2f : 1", v.imgW / (float) v.imgH);
         String mp = String.format(Locale.ROOT, "%.1f MP", v.imgW * (double) v.imgH / 1e6);
-        v.kvs.add(new Kt("格式", v.ext.toUpperCase(Locale.ROOT), 0));
-        v.kvs.add(new Kt("分辨率", v.imgW + " × " + v.imgH, 0));
-        v.kvs.add(new Kt("宽高比", ratio, 0));
-        v.kvs.add(new Kt("像素", mp, 0));
-        v.kvs.add(new Kt("大小", FileOps.sizeText(v.size), 0));
-        v.kvs.add(new Kt("修改时间", v.mtimeShort, 0));
+        v.kvs.add(new Kt(L.t("格式"), v.ext.toUpperCase(Locale.ROOT), 0));
+        v.kvs.add(new Kt(L.t("分辨率"), v.imgW + " × " + v.imgH, 0));
+        v.kvs.add(new Kt(L.t("宽高比"), ratio, 0));
+        v.kvs.add(new Kt(L.t("像素"), mp, 0));
+        v.kvs.add(new Kt(L.t("大小"), FileOps.sizeText(v.size), 0));
+        v.kvs.add(new Kt(L.t("修改时间"), v.mtimeShort, 0));
         v.palette = paletteOf(b, 5);
-        chip(v, "图片", CAT_COLORS[0], 0xFFFFFFFF);
+        chip(v, L.t("图片"), CAT_COLORS[0], 0xFFFFFFFF);
         softChip(v, v.imgW + "×" + v.imgH);
         softChip(v, FileOps.sizeText(v.size));
         softChip(v, v.mtimeShort);
@@ -808,21 +808,21 @@ final class ShowView extends View {
                     } catch (Throwable ignored) {}
                 }
             }
-            v.meta = "视频 · " + durTxt + " · " + v.imgW + "×" + v.imgH + " · " + FileOps.sizeText(v.size) + " · " + v.time;
-            v.kvs.add(new Kt("时长", durTxt, 0));
-            v.kvs.add(new Kt("分辨率", v.imgW + " × " + v.imgH, 0));
-            v.kvs.add(new Kt("大小", FileOps.sizeText(v.size), 0));
-            v.kvs.add(new Kt("码率", bitrateText(br), 0));
+            v.meta = L.t("视频 · ") + durTxt + " · " + v.imgW + "×" + v.imgH + " · " + FileOps.sizeText(v.size) + " · " + v.time;
+            v.kvs.add(new Kt(L.t("时长"), durTxt, 0));
+            v.kvs.add(new Kt(L.t("分辨率"), v.imgW + " × " + v.imgH, 0));
+            v.kvs.add(new Kt(L.t("大小"), FileOps.sizeText(v.size), 0));
+            v.kvs.add(new Kt(L.t("码率"), bitrateText(br), 0));
             if (fps != null && !fps.isEmpty()) {
                 String ft = null;
                 try {
                     float fv = Float.parseFloat(fps.trim());
                     if (fv > 0 && fv < 300) ft = String.format(Locale.ROOT, "%.0f fps", fv);
                 } catch (Throwable ignored) {}
-                if (ft != null) v.kvs.add(new Kt("帧率", ft, 0));
+                if (ft != null) v.kvs.add(new Kt(L.t("帧率"), ft, 0));
             }
-            v.kvs.add(new Kt("修改时间", v.mtimeShort, 0));
-            chip(v, "视频", CAT_COLORS[1], 0xFFFFFFFF);
+            v.kvs.add(new Kt(L.t("修改时间"), v.mtimeShort, 0));
+            chip(v, L.t("视频"), CAT_COLORS[1], 0xFFFFFFFF);
             softChip(v, durTxt);
             softChip(v, v.imgW + "×" + v.imgH);
             softChip(v, FileOps.sizeText(v.size));
@@ -879,7 +879,7 @@ final class ShowView extends View {
         v.audioTitle = title;
         String sub = artist;
         if (!album.isEmpty()) sub = sub.isEmpty() ? album : sub + " · " + album;
-        if (sub.isEmpty()) sub = v.ext.toUpperCase(Locale.ROOT) + " 音频";
+        if (sub.isEmpty()) sub = v.ext.toUpperCase(Locale.ROOT) + L.t(" 音频");
         v.audioSub = sub;
         long kbps = 0;
         try {
@@ -888,35 +888,35 @@ final class ShowView extends View {
         } catch (Throwable ignored) {}
         boolean lossless = "flac".equals(v.ext) || "wav".equals(v.ext) || "ape".equals(v.ext) || "alac".equals(v.ext);
         if (lossless) {
-            v.aqLabel = "无损音质";
-            v.aqDesc = "无损编码，保留完整细节";
+            v.aqLabel = L.t("无损音质");
+            v.aqDesc = L.t("无损编码，保留完整细节");
             v.aqColor = 0xFF00796B;
         } else if (kbps >= 256) {
-            v.aqLabel = "高品质";
-            v.aqDesc = "适合音乐欣赏与收藏";
+            v.aqLabel = L.t("高品质");
+            v.aqDesc = L.t("适合音乐欣赏与收藏");
             v.aqColor = 0xFF1A56C4;
         } else if (kbps >= 128) {
-            v.aqLabel = "标准音质";
-            v.aqDesc = "日常收听够用";
+            v.aqLabel = L.t("标准音质");
+            v.aqDesc = L.t("日常收听够用");
             v.aqColor = 0xFFEF6C00;
         } else if (kbps > 0) {
-            v.aqLabel = "低码率";
-            v.aqDesc = "体积小，细节较少";
+            v.aqLabel = L.t("低码率");
+            v.aqDesc = L.t("体积小，细节较少");
             v.aqColor = 0xFF8D99A6;
         } else {
-            v.aqLabel = "音质未知";
-            v.aqDesc = "缺少码率信息";
+            v.aqLabel = L.t("音质未知");
+            v.aqDesc = L.t("缺少码率信息");
             v.aqColor = 0xFF8D99A6;
         }
         v.aqBit = "-".equals(brTxt) ? "" : brTxt;
-        v.meta = "音频 · " + durTxt + " · " + FileOps.sizeText(v.size) + " · " + v.time;
-        v.kvs.add(new Kt("时长", durTxt, 0));
-        v.kvs.add(new Kt("比特率", brTxt, 0));
-        v.kvs.add(new Kt("采样率", srTxt.isEmpty() ? "-" : srTxt, 0));
-        v.kvs.add(new Kt("格式", v.ext.toUpperCase(Locale.ROOT), 0));
-        v.kvs.add(new Kt("大小", FileOps.sizeText(v.size), 0));
-        v.kvs.add(new Kt("修改时间", v.mtimeShort, 0));
-        chip(v, "音频", CAT_COLORS[2], 0xFFFFFFFF);
+        v.meta = L.t("音频 · ") + durTxt + " · " + FileOps.sizeText(v.size) + " · " + v.time;
+        v.kvs.add(new Kt(L.t("时长"), durTxt, 0));
+        v.kvs.add(new Kt(L.t("比特率"), brTxt, 0));
+        v.kvs.add(new Kt(L.t("采样率"), srTxt.isEmpty() ? "-" : srTxt, 0));
+        v.kvs.add(new Kt(L.t("格式"), v.ext.toUpperCase(Locale.ROOT), 0));
+        v.kvs.add(new Kt(L.t("大小"), FileOps.sizeText(v.size), 0));
+        v.kvs.add(new Kt(L.t("修改时间"), v.mtimeShort, 0));
+        chip(v, L.t("音频"), CAT_COLORS[2], 0xFFFFFFFF);
         softChip(v, durTxt);
         softChip(v, FileOps.sizeText(v.size));
         softChip(v, v.mtimeShort);
@@ -941,20 +941,20 @@ final class ShowView extends View {
                 PackageInfo inst = pm.getPackageInfo(pkg, 0);
                 int ic = inst.versionCode, ac = pi.versionCode;
                 if (ic == ac) {
-                    state = "本机已安装 · 同版本";
+                    state = L.t("本机已安装 · 同版本");
                     stateColor = Ui.OK;
                     stateBg = Ui.OK_BG;
                 } else if (ic < ac) {
-                    state = "本机已安装 · 可更新";
+                    state = L.t("本机已安装 · 可更新");
                     stateColor = 0xFFE65100;
                     stateBg = SOFT_ORANGE;
                 } else {
-                    state = "本机已安装 · 新版 v" + (inst.versionName == null ? "?" : inst.versionName);
+                    state = L.t("本机已安装 · 新版 v") + (inst.versionName == null ? "?" : inst.versionName);
                     stateColor = 0xFF1A56C4;
                     stateBg = SOFT_BLUE;
                 }
             } catch (Throwable t) {
-                state = "本机未安装";
+                state = L.t("本机未安装");
                 stateColor = INK_SOFT;
                 stateBg = 0xFFEDF1F6;
             }
@@ -967,14 +967,14 @@ final class ShowView extends View {
             v.installState = state;
             v.installFg = stateColor;
             v.installBg = stateBg;
-            v.meta = "安装包 · " + label + " · 版本 " + ver + " · " + FileOps.sizeText(v.size);
-            v.tiles.add(new Kt("版本", "v" + ver, 0xFF1A56C4));
-            v.tiles.add(new Kt("大小", FileOps.sizeText(v.size), 0xFF2E7D32));
-            v.tiles.add(new Kt("最低系统", minS > 0 ? "Android " + minS : "-", 0xFF37474F));
-            v.tiles.add(new Kt("目标系统", tgtS > 0 ? "Android " + tgtS : "-", 0xFF37474F));
-            v.tiles.add(new Kt("权限数量", perms + " 项", 0xFF6A1B9A));
-            v.tiles.add(new Kt("修改时间", v.mtimeShort, 0xFFEF6C00));
-            chip(v, "安装包", CAT_COLORS[4], 0xFFFFFFFF);
+            v.meta = L.t("安装包 · ") + label + L.t(" · 版本 ") + ver + " · " + FileOps.sizeText(v.size);
+            v.tiles.add(new Kt(L.t("版本"), "v" + ver, 0xFF1A56C4));
+            v.tiles.add(new Kt(L.t("大小"), FileOps.sizeText(v.size), 0xFF2E7D32));
+            v.tiles.add(new Kt(L.t("最低系统"), minS > 0 ? "Android " + minS : "-", 0xFF37474F));
+            v.tiles.add(new Kt(L.t("目标系统"), tgtS > 0 ? "Android " + tgtS : "-", 0xFF37474F));
+            v.tiles.add(new Kt(L.t("权限数量"), perms + L.t(" 项"), 0xFF6A1B9A));
+            v.tiles.add(new Kt(L.t("修改时间"), v.mtimeShort, 0xFFEF6C00));
+            chip(v, L.t("安装包"), CAT_COLORS[4], 0xFFFFFFFF);
             softChip(v, "v" + ver);
             softChip(v, FileOps.sizeText(v.size));
             return true;
@@ -1012,15 +1012,15 @@ final class ShowView extends View {
             v.zipPacked = packed;
             v.zipUnpacked = unpacked;
             v.rows.addAll(all);
-            v.meta = "压缩包 · " + n + " 个条目 · " + FileOps.sizeText(v.size) + " · " + v.time;
-            v.tiles.add(new Kt("条目数", String.valueOf(n), 0xFF1A56C4));
-            v.tiles.add(new Kt("压缩后", FileOps.sizeText(v.size), 0xFF2F6FD0));
-            v.tiles.add(new Kt("解压后", FileOps.sizeText(unpacked), 0xFF00796B));
+            v.meta = L.t("压缩包 · ") + n + L.t(" 个条目 · ") + FileOps.sizeText(v.size) + " · " + v.time;
+            v.tiles.add(new Kt(L.t("条目数"), String.valueOf(n), 0xFF1A56C4));
+            v.tiles.add(new Kt(L.t("压缩后"), FileOps.sizeText(v.size), 0xFF2F6FD0));
+            v.tiles.add(new Kt(L.t("解压后"), FileOps.sizeText(unpacked), 0xFF00796B));
             String ratio = unpacked > 0 ? Math.round(packed * 100.0 / unpacked) + "%" : "-";
-            v.tiles.add(new Kt("压缩率", ratio, 0xFFEF6C00));
+            v.tiles.add(new Kt(L.t("压缩率"), ratio, 0xFFEF6C00));
             buildCats(v, cnt, by);
-            chip(v, "压缩包", CAT_COLORS[5], 0xFFFFFFFF);
-            softChip(v, n + " 条目");
+            chip(v, L.t("压缩包"), CAT_COLORS[5], 0xFFFFFFFF);
+            softChip(v, n + L.t(" 条目"));
             softChip(v, FileOps.sizeText(v.size));
             return true;
         } catch (Throwable t) {
@@ -1047,15 +1047,15 @@ final class ShowView extends View {
             }
             if (n <= 0) {
                 v.kind = K_TXT;
-                v.meta = "文本 · 0B · " + v.time;
+                v.meta = L.t("文本 · 0B · ") + v.time;
                 v.lineCount = 0;
                 v.charCount = 0;
-                v.tiles.add(new Kt("行数", "0", 0xFF37474F));
-                v.tiles.add(new Kt("字符", "0", 0xFF6A1B9A));
-                v.tiles.add(new Kt("大小", "0B", 0xFF2E7D32));
-                v.tiles.add(new Kt("修改时间", v.mtimeShort, 0xFFEF6C00));
-                chip(v, "文本", CAT_COLORS[3], 0xFFFFFFFF);
-                softChip(v, "空文件");
+                v.tiles.add(new Kt(L.t("行数"), "0", 0xFF37474F));
+                v.tiles.add(new Kt(L.t("字符"), "0", 0xFF6A1B9A));
+                v.tiles.add(new Kt(L.t("大小"), "0B", 0xFF2E7D32));
+                v.tiles.add(new Kt(L.t("修改时间"), v.mtimeShort, 0xFFEF6C00));
+                chip(v, L.t("文本"), CAT_COLORS[3], 0xFFFFFFFF);
+                softChip(v, L.t("空文件"));
                 return true;
             }
             Enc.Dec dc = Enc.detect(buf, 0, n);
@@ -1083,14 +1083,14 @@ final class ShowView extends View {
             v.textMore = !v.textEof || !v.textPending.isEmpty() || !v.textCarry.isEmpty();
             v.textTruncated = v.textMore;
             v.charCount = dc.text.length() + (v.textEof ? 0 : (int) Math.max(0, v.size - v.textOffset));
-            v.meta = "文本 · " + v.textEnc + " · " + FileOps.sizeText(v.size) + " · " + v.time;
-            v.tiles.add(new Kt("行数", String.valueOf(v.lineCount), 0xFF37474F));
-            v.tiles.add(new Kt("字符", "约 " + v.charCount, 0xFF6A1B9A));
-            v.tiles.add(new Kt("大小", FileOps.sizeText(v.size), 0xFF2E7D32));
-            v.tiles.add(new Kt("修改时间", v.mtimeShort, 0xFFEF6C00));
-            chip(v, "文本", CAT_COLORS[3], 0xFFFFFFFF);
+            v.meta = L.t("文本 · ") + v.textEnc + " · " + FileOps.sizeText(v.size) + " · " + v.time;
+            v.tiles.add(new Kt(L.t("行数"), String.valueOf(v.lineCount), 0xFF37474F));
+            v.tiles.add(new Kt(L.t("字符"), L.t("约 ") + v.charCount, 0xFF6A1B9A));
+            v.tiles.add(new Kt(L.t("大小"), FileOps.sizeText(v.size), 0xFF2E7D32));
+            v.tiles.add(new Kt(L.t("修改时间"), v.mtimeShort, 0xFFEF6C00));
+            chip(v, L.t("文本"), CAT_COLORS[3], 0xFFFFFFFF);
             softChip(v, v.textEnc);
-            softChip(v, v.lineCount + " 行");
+            softChip(v, v.lineCount + L.t(" 行"));
             softChip(v, FileOps.sizeText(v.size));
             return true;
         } catch (Throwable t) {
@@ -1238,15 +1238,15 @@ final class ShowView extends View {
 
     private Pv loadId(Pv v, File f) {
         v.kind = K_ID;
-        String t = v.ext.isEmpty() ? "文件" : v.ext.toUpperCase(Locale.ROOT) + " 文件";
+        String t = v.ext.isEmpty() ? L.t("文件") : v.ext.toUpperCase(Locale.ROOT) + L.t(" 文件");
         v.meta = t + " · " + FileOps.sizeText(v.size) + " · " + v.time;
         v.hex = hexDump(f, 48);
         File par = f.getParentFile();
-        v.kvs.add(new Kt("类型", v.ext.isEmpty() ? "未知" : v.ext.toUpperCase(Locale.ROOT), 0));
-        v.kvs.add(new Kt("大小", FileOps.sizeText(v.size) + "（" + v.size + " 字节）", 0));
-        v.kvs.add(new Kt("修改时间", v.time, 0));
-        v.kvs.add(new Kt("所在目录", par == null ? "-" : par.getAbsolutePath(), 0));
-        chip(v, v.ext.isEmpty() ? "文件" : v.ext.toUpperCase(Locale.ROOT), Ui.extColor(v.ext), 0xFFFFFFFF);
+        v.kvs.add(new Kt(L.t("类型"), v.ext.isEmpty() ? L.t("未知") : v.ext.toUpperCase(Locale.ROOT), 0));
+        v.kvs.add(new Kt(L.t("大小"), FileOps.sizeText(v.size) + "（" + v.size + L.t(" 字节）"), 0));
+        v.kvs.add(new Kt(L.t("修改时间"), v.time, 0));
+        v.kvs.add(new Kt(L.t("所在目录"), par == null ? "-" : par.getAbsolutePath(), 0));
+        chip(v, v.ext.isEmpty() ? L.t("文件") : v.ext.toUpperCase(Locale.ROOT), Ui.extColor(v.ext), 0xFFFFFFFF);
         softChip(v, FileOps.sizeText(v.size));
         softChip(v, v.mtimeShort);
         return v;
@@ -1258,7 +1258,7 @@ final class ShowView extends View {
             in = new FileInputStream(f);
             byte[] buf = new byte[max];
             int n = in.read(buf);
-            if (n <= 0) return "（空文件）";
+            if (n <= 0) return L.t("（空文件）");
             StringBuilder sb = new StringBuilder();
             for (int off = 0; off < n; off += 12) {
                 if (off > 0) sb.append('\n');
@@ -1320,7 +1320,7 @@ final class ShowView extends View {
         o.total = dk[0];
         o.used = dk[1];
         o.avail = dk[2];
-        o.names = new String[]{"照片 / 视频", "下载", "文档", "音乐", "应用与系统", "其他"};
+        o.names = new String[]{L.t("照片 / 视频"), L.t("下载"), L.t("文档"), L.t("音乐"), L.t("应用与系统"), L.t("其他")};
         o.colors = new int[]{0xFF00796B, 0xFF2F6FD0, 0xFF6A1B9A, 0xFFAD1457, 0xFFEF6C00, 0xFF8D99A6};
         long media = FileOps.dirSize(new File(root, "DCIM")) + FileOps.dirSize(new File(root, "Pictures"))
                 + FileOps.dirSize(new File(root, "Movies"));
@@ -1338,7 +1338,7 @@ final class ShowView extends View {
                 o.hasSd = true;
                 o.sdTotal = sk[0];
                 o.sdUsed = sk[1];
-                o.sdName = "TF卡";
+                o.sdName = L.t("TF卡");
             }
         }
         o.ready = true;
@@ -1547,16 +1547,16 @@ final class ShowView extends View {
         String tag;
         int tagBg;
         switch (mode) {
-            case MODE_OVERVIEW: tag = "存储概览"; tagBg = 0xFF00796B; break;
-            case MODE_TARGET: tag = "搬运确认"; tagBg = Ui.MARK; break;
-            case MODE_PROGRESS: tag = "进行中"; tagBg = Ui.BTN_PRIMARY; break;
-            case MODE_RESULT: tag = "完成"; tagBg = msgOk ? Ui.OK : Ui.BTN_DANGER; break;
+            case MODE_OVERVIEW: tag = L.t("存储概览"); tagBg = 0xFF00796B; break;
+            case MODE_TARGET: tag = L.t("搬运确认"); tagBg = Ui.MARK; break;
+            case MODE_PROGRESS: tag = L.t("进行中"); tagBg = Ui.BTN_PRIMARY; break;
+            case MODE_RESULT: tag = L.t("完成"); tagBg = msgOk ? Ui.OK : Ui.BTN_DANGER; break;
             case MODE_MESSAGE:
-                tag = "提示";
+                tag = L.t("提示");
                 tagBg = (msgColor == Ui.BTN_DANGER) ? Ui.BTN_DANGER : (msgColor == Ui.MARK ? Ui.MARK : Ui.ACCENT);
                 break;
-            case MODE_SHARE: tag = "局域网共享"; tagBg = 0xFF00897B; break;
-            default: tag = "预览"; tagBg = Ui.ACCENT; break;
+            case MODE_SHARE: tag = L.t("局域网共享"); tagBg = 0xFF00897B; break;
+            default: tag = L.t("预览"); tagBg = Ui.ACCENT; break;
         }
         drawTopBar(c, w, d, tag, tagBg);
 
@@ -1603,7 +1603,7 @@ final class ShowView extends View {
 
         // 模式标签：默认「预览」不显示（与下方内容标题重复）；特殊状态（存储概览/搬运确认/进行中/完成/提示/局域网共享）保留
         float rightBound = stLeft - 14 * d;
-        if (!"预览".equals(tag)) {
+        if (!L.t("预览").equals(tag)) {
             p.setTypeface(Ui.FB);
             p.setTextSize(12 * d);
             p.setTextAlign(Paint.Align.LEFT);
@@ -1750,7 +1750,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText("正在读取预览…", w / 2f, (bodyTop + bot) / 2f, p);
+            c.drawText(L.t("正在读取预览…"), w / 2f, (bodyTop + bot) / 2f, p);
             p.setTextAlign(Paint.Align.LEFT);
             return;
         }
@@ -1781,14 +1781,14 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(20 * d);
         p.setColor(Ui.TXT);
-        c.drawText("上屏待命", cx, cy + 28 * d, p);
+        c.drawText(L.t("上屏待命"), cx, cy + 28 * d, p);
         p.setTypeface(Ui.F);
         p.setTextSize(13 * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText("在下屏选中任意文件，这里立即展示内容与详情", cx, cy + 56 * d, p);
+        c.drawText(L.t("在下屏选中任意文件，这里立即展示内容与详情"), cx, cy + 56 * d, p);
         p.setTextSize(11.5f * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText("图片 / 视频 / 音频 / 文本 / 安装包 / 压缩包 / 文件夹", cx, cy + 82 * d, p);
+        c.drawText(L.t("图片 / 视频 / 音频 / 文本 / 安装包 / 压缩包 / 文件夹"), cx, cy + 82 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
     }
 
@@ -1884,10 +1884,10 @@ final class ShowView extends View {
         p.setColor(bc);
         Ui.rr(c, b, rad, rad, p);
         String label;
-        if (v.kind == K_DIR) label = "目录";
-        else if (v.kind == K_AUDIO) label = "音频";
+        if (v.kind == K_DIR) label = L.t("目录");
+        else if (v.kind == K_AUDIO) label = L.t("音频");
         else if (v.kind == K_APK) label = "APK";
-        else label = v.ext.isEmpty() ? "文件" : v.ext.toUpperCase(Locale.ROOT);
+        else label = v.ext.isEmpty() ? L.t("文件") : v.ext.toUpperCase(Locale.ROOT);
         if (label.length() > 4) label = label.substring(0, 4);
         p.setColor(0xFFFFFFFF);
         p.setTypeface(Ui.FB);
@@ -1934,10 +1934,10 @@ final class ShowView extends View {
         if (scrollY > maxScrollY) scrollY = maxScrollY;
         if (scrollY < 0f) scrollY = 0f;
         String dirRight = v.total > 0
-                ? ((v.rows.size() < v.total ? "前 " + v.rows.size() + " 项 · " : "") + "共 " + v.total + " 项"
-                    + (maxScrollY > 0.5f ? " · 可拖动" : ""))
+                ? ((v.rows.size() < v.total ? L.t("前 ") + v.rows.size() + L.t(" 项 · ") : "") + L.t("共 ") + v.total + L.t(" 项")
+                    + (maxScrollY > 0.5f ? L.t(" · 可拖动") : ""))
                 : "";
-        sectionTitle(c, lc.left + 14 * d, lc.top + 22 * d, "目录内容", dirRight, lc.right - 14 * d, d);
+        sectionTitle(c, lc.left + 14 * d, lc.top + 22 * d, L.t("目录内容"), dirRight, lc.right - 14 * d, d);
         if (v.total == 0) {
             drawEmptyFolder(c, lc, d);
         } else {
@@ -1955,7 +1955,7 @@ final class ShowView extends View {
                     float isz = 32 * d;
                     float iy = y + (chh - isz) / 2f - 2 * d;
                     RectF ib = new RectF(x + 2 * d, iy, x + 2 * d + isz, iy + isz);
-                    String lb = r.dir ? "目录" : shortExt(Ui.ext(r.name));
+                    String lb = r.dir ? L.t("目录") : shortExt(Ui.ext(r.name));
                     float fs = lb.length() <= 2 ? 10.5f * d : (lb.length() == 3 ? 8.5f * d : 7.5f * d);
                     iconBox(c, ib, lb, r.color, fs, d);
                     float ttx = ib.right + 6 * d, tmax = cw - (ttx - x) - 6 * d;
@@ -1978,12 +1978,12 @@ final class ShowView extends View {
 
         // 右卡：类型分布
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "类型分布", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("类型分布"), "", rc.right - 14 * d, d);
         if (v.catNames.length == 0) {
             p.setTypeface(Ui.F);
             p.setTextSize(12 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("暂无内容", rx, rc.top + 60 * d, p);
+            c.drawText(L.t("暂无内容"), rx, rc.top + 60 * d, p);
             return;
         }
         float barY = rc.top + 34 * d, bh = 14 * d;
@@ -2015,7 +2015,7 @@ final class ShowView extends View {
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_SUB);
             long b = v.catBytes[i];
-            String s = v.catCounts[i] + " 项 · " + FileOps.sizeText(b) + " · " + Math.round(b * 100f / Math.max(1, sum)) + "%";
+            String s = v.catCounts[i] + L.t(" 项 · ") + FileOps.sizeText(b) + " · " + Math.round(b * 100f / Math.max(1, sum)) + "%";
             c.drawText(Ui.fit(p, s, rw - 70 * d), rx + rw, y + 16 * d, p);
             p.setTextAlign(Paint.Align.LEFT);
         }
@@ -2030,7 +2030,7 @@ final class ShowView extends View {
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_FAINT);
             p.setTextAlign(Paint.Align.LEFT);
-            c.drawText("最大项目", rx, topY, p);
+            c.drawText(L.t("最大项目"), rx, topY, p);
             for (int i = 0; i < v.top.size(); i++) {
                 Row r = v.top.get(i);
                 float ty = topY + 14 * d + (i + 1) * 21 * d;
@@ -2092,14 +2092,14 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(fs1);
         p.setColor(Ui.TXT);
-        c.drawText("空文件夹", cx, line1, p);
+        c.drawText(L.t("空文件夹"), cx, line1, p);
         p.setTypeface(Ui.F);
         p.setTextSize(fs2);
         p.setColor(Ui.TXT_SUB);
-        c.drawText("这里还没有任何文件或子目录", cx, line2, p);
+        c.drawText(L.t("这里还没有任何文件或子目录"), cx, line2, p);
         p.setTextSize(fs3);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText(Ui.fit(p, "在下屏进入别的目录，或把文件复制 / 移动到这里", lc.width() - 28 * d), cx, line3, p);
+        c.drawText(Ui.fit(p, L.t("在下屏进入别的目录，或把文件复制 / 移动到这里"), lc.width() - 28 * d), cx, line3, p);
         p.setTextAlign(Paint.Align.LEFT);
     }
 
@@ -2134,12 +2134,12 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(10.5f * d);
         p.setColor(Ui.ACCENT);
-        c.drawText("点图全屏 ⤢", lc.right - 12 * d, lc.top + 20 * d, p);
+        c.drawText(L.t("点图全屏 ⤢"), lc.right - 12 * d, lc.top + 20 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Ui.F);
 
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "图片信息", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("图片信息"), "", rc.right - 14 * d, d);
         drawKvList(c, v.kvs, rx, rc.top + 46 * d, rw, 26 * d, 76 * d, d);
 
         float py = rc.bottom - 58 * d;
@@ -2147,7 +2147,7 @@ final class ShowView extends View {
         p.setTextSize(11 * d);
         p.setColor(Ui.TXT_FAINT);
         p.setTextAlign(Paint.Align.LEFT);
-        c.drawText("主色调", rx, py, p);
+        c.drawText(L.t("主色调"), rx, py, p);
         if (v.palette.length > 0) {
             p.setTypeface(Ui.F);
             p.setTextSize(10.5f * d);
@@ -2215,7 +2215,7 @@ final class ShowView extends View {
         p.setTextSize(11 * d);
         p.setColor(0xFFB9C2CE);
         p.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("全屏 " + pv.imgW + "×" + pv.imgH + " · 拖动平移 · 点按 / A / B 退出", w - 16 * d, h - bh * 0.62f, p);
+        c.drawText(L.t("全屏 ") + pv.imgW + "×" + pv.imgH + L.t(" · 拖动平移 · 点按 / A / B 退出"), w - 16 * d, h - bh * 0.62f, p);
         p.setTextAlign(Paint.Align.LEFT);
     }
 
@@ -2267,12 +2267,12 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(12.5f * d);
         p.setColor(Ui.ACCENT);
-        c.drawText(Ui.fit(p, "▶ 按 A 或右侧「▶ 播放视频」用本机播放器播放", lc.width() - 24 * d),
+        c.drawText(Ui.fit(p, L.t("▶ 按 A 或右侧「▶ 播放视频」用本机播放器播放"), lc.width() - 24 * d),
                 lc.centerX(), lc.bottom - 9 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
 
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "视频信息", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("视频信息"), "", rc.right - 14 * d, d);
         drawKvList(c, v.kvs, rx, rc.top + 46 * d, rw, 25 * d, 74 * d, d);
 
         if (!v.frames.isEmpty()) {
@@ -2281,7 +2281,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.FB);
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("关键帧", rx, fy, p);
+            c.drawText(L.t("关键帧"), rx, fy, p);
             int n = v.frames.size();
             float gap = 6 * d;
             float tw = (rw - gap * (n - 1)) / n;
@@ -2336,7 +2336,7 @@ final class ShowView extends View {
         p.setTextAlign(Paint.Align.LEFT);
 
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "音频信息", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("音频信息"), "", rc.right - 14 * d, d);
         drawKvList(c, v.kvs, rx, rc.top + 48 * d, rw, 28 * d, 74 * d, d);
 
         // 音质评价条
@@ -2414,20 +2414,20 @@ final class ShowView extends View {
         if (v.lineCount == 0) {
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("（空文件）", tx, gut.top + 6 * d + ts, p);
+            c.drawText(L.t("（空文件）"), tx, gut.top + 6 * d + ts, p);
         }
         p.setTextSize(10.5f * d);
         p.setColor(Ui.TXT_FAINT);
         p.setTypeface(Ui.F);
         String foot;
         if (v.lineCount == 0) foot = "";
-        else if (firstVis < 0) foot = "共 " + v.lineCount + " 行";
+        else if (firstVis < 0) foot = L.t("共 ") + v.lineCount + L.t(" 行");
         else if (v.textMore || v.lines.size() < v.lineCount)
-            foot = "显示第 " + (firstVis + 1) + "–" + (Math.min(lastVis + 1, v.lines.size())) + " 行 · 已加载 " + v.lines.size() + " / 共 " + v.lineCount + " 行";
-        else foot = "显示第 " + (firstVis + 1) + "–" + (lastVis + 1) + " 行 · 共 " + v.lineCount + " 行";
+            foot = L.t("显示第 ") + (firstVis + 1) + "–" + (Math.min(lastVis + 1, v.lines.size())) + L.t(" 行 · 已加载 ") + v.lines.size() + L.t(" / 共 ") + v.lineCount + L.t(" 行");
+        else foot = L.t("显示第 ") + (firstVis + 1) + "–" + (lastVis + 1) + L.t(" 行 · 共 ") + v.lineCount + L.t(" 行");
         // v1.47：还有未加载内容时，右下角给可点的「继续加载」按钮；否则提示可拖动滚动
         if (v.textMore) {
-            String btn = "继续加载 ▸";
+            String btn = L.t("继续加载 ▸");
             p.setTypeface(Ui.FB);
             p.setTextSize(11 * d);
             float bw2 = p.measureText(btn) + 22 * d, bh2 = 20 * d;
@@ -2454,7 +2454,7 @@ final class ShowView extends View {
             c.drawText(Ui.fit(p, foot, card.width() - 2 * padI - 6 * d), card.left + padI + 2 * d, card.bottom - 8 * d, p);
             if (maxScrollY > 0.5f) {
                 p.setTextAlign(Paint.Align.RIGHT);
-                c.drawText("上下拖动可滚动", card.right - padI - 2 * d, card.bottom - 8 * d, p);
+                c.drawText(L.t("上下拖动可滚动"), card.right - padI - 2 * d, card.bottom - 8 * d, p);
                 p.setTextAlign(Paint.Align.LEFT);
             }
         }
@@ -2531,14 +2531,14 @@ final class ShowView extends View {
         scrollAreaBot = bot;
         if (scrollY > maxScrollY) scrollY = maxScrollY;
         if (scrollY < 0f) scrollY = 0f;
-        sectionTitle(c, lx, lc.top + 22 * d, "压缩包内容",
-                "共 " + v.total + " 个条目" + (maxScrollY > 0.5f ? " · 可拖动" : ""), lc.right - 14 * d, d);
+        sectionTitle(c, lx, lc.top + 22 * d, L.t("压缩包内容"),
+                L.t("共 ") + v.total + L.t(" 个条目") + (maxScrollY > 0.5f ? L.t(" · 可拖动") : ""), lc.right - 14 * d, d);
         if (n == 0) {
             p.setTypeface(Ui.F);
             p.setTextSize(12 * d);
             p.setColor(Ui.TXT_FAINT);
             p.setTextAlign(Paint.Align.LEFT);
-            c.drawText("压缩包里没有文件条目", lx, rowY + 20 * d, p);
+            c.drawText(L.t("压缩包里没有文件条目"), lx, rowY + 20 * d, p);
         } else {
             c.save();
             c.clipRect(lc.left + 4 * d, rowY - 2 * d, lc.right - 4 * d, listBot);
@@ -2574,8 +2574,8 @@ final class ShowView extends View {
             p.setTextSize(10.5f * d);
             p.setColor(Ui.TXT_FAINT);
             String foot = v.total > n
-                    ? "可拖动查看 · 已列出前 " + n + " 个文件，共 " + v.total + " 个条目"
-                    : ("共 " + n + " 个文件条目" + (maxScrollY > 0.5f ? " · 可拖动查看" : ""));
+                    ? L.t("可拖动查看 · 已列出前 ") + n + L.t(" 个文件，共 ") + v.total + L.t(" 个条目")
+                    : (L.t("共 ") + n + L.t(" 个文件条目") + (maxScrollY > 0.5f ? L.t(" · 可拖动查看") : ""));
             c.drawText(Ui.fit(p, foot, lrw), lx, lc.bottom - 9 * d, p);
         }
 
@@ -2590,10 +2590,10 @@ final class ShowView extends View {
         }
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
         float y2 = rc.top + 2 * th + gap + 26 * d;
-        sectionTitle(c, rx, y2, "体积对比", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, y2, L.t("体积对比"), "", rc.right - 14 * d, d);
         long maxV = Math.max(1, Math.max(v.zipPacked, v.zipUnpacked));
-        drawVolumeBar(c, rx, y2 + 14 * d, rw, "压缩后", v.zipPacked, maxV, 0xFF2F6FD0, d);
-        drawVolumeBar(c, rx, y2 + 48 * d, rw, "解压后", v.zipUnpacked, maxV, 0xFF00796B, d);
+        drawVolumeBar(c, rx, y2 + 14 * d, rw, L.t("压缩后"), v.zipPacked, maxV, 0xFF2F6FD0, d);
+        drawVolumeBar(c, rx, y2 + 48 * d, rw, L.t("解压后"), v.zipUnpacked, maxV, 0xFF00796B, d);
     }
 
     private void drawVolumeBar(Canvas c, float x, float y, float w, String label, long val, long maxV, int color, float d) {
@@ -2626,7 +2626,7 @@ final class ShowView extends View {
         float bs = 72 * d;
         RectF badge = new RectF(lc.centerX() - bs / 2, lc.top + 44 * d, lc.centerX() + bs / 2, lc.top + 44 * d + bs);
         drawBadge(c, badge, v, d);
-        String tn = v.ext.isEmpty() ? "未知类型文件" : v.ext.toUpperCase(Locale.ROOT) + " 文件";
+        String tn = v.ext.isEmpty() ? L.t("未知类型文件") : v.ext.toUpperCase(Locale.ROOT) + L.t(" 文件");
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Ui.FB);
         p.setTextSize(16 * d);
@@ -2637,12 +2637,12 @@ final class ShowView extends View {
         p.setTypeface(Ui.F);
         p.setTextSize(10.5f * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText(v.size + " 字节", lc.centerX(), lc.top + 210 * d, p);
-        c.drawText("此类型暂不支持内容预览", lc.centerX(), lc.bottom - 18 * d, p);
+        c.drawText(v.size + L.t(" 字节"), lc.centerX(), lc.top + 210 * d, p);
+        c.drawText(L.t("此类型暂不支持内容预览"), lc.centerX(), lc.bottom - 18 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
 
         float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "文件概览", "", rc.right - 14 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("文件概览"), "", rc.right - 14 * d, d);
         float y = rc.top + 44 * d;
         for (Kt k : v.kvs) {
             p.setTypeface(Ui.F);
@@ -2662,7 +2662,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(11 * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText("文件头（前 48 字节）", rx, hy, p);
+        c.drawText(L.t("文件头（前 48 字节）"), rx, hy, p);
         if (!v.hex.isEmpty()) {
             RectF hb = new RectF(rx, hy + 8 * d, rx + rw, rc.bottom - 12 * d);
             p.setColor(SOFT);
@@ -2690,7 +2690,7 @@ final class ShowView extends View {
         boolean ok = o != null && o.ready && o.total > 0;
         float frac = ok ? Math.min(1f, o.used / (float) o.total) : 0f;
         int pct = Math.round(frac * 100);
-        String[] labs = {"总容量", "已用", "可用", "使用率"};
+        String[] labs = {L.t("总容量"), L.t("已用"), L.t("可用"), L.t("使用率")};
         String[] vals = ok
                 ? new String[]{FileOps.sizeText(o.total), FileOps.sizeText(o.used), FileOps.sizeText(o.avail), pct + "%"}
                 : new String[]{"—", "—", "—", "—"};
@@ -2706,7 +2706,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(15 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText("正在统计存储占用…", w / 2f, (by + bot) / 2f, p);
+            c.drawText(L.t("正在统计存储占用…"), w / 2f, (by + bot) / 2f, p);
             p.setTextAlign(Paint.Align.LEFT);
             return;
         }
@@ -2736,7 +2736,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.F);
         p.setTextSize(11 * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText("已使用", cx, cy + 22 * d, p);
+        c.drawText(L.t("已使用"), cx, cy + 22 * d, p);
         // 两卷容量迷你条：内部存储 + TF卡 同屏对比（已用填充，阈值配色同圆环）
         float vbw = 170 * d, vbh = 8 * d;
         float vbx = cx - vbw / 2f;
@@ -2748,7 +2748,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.F);
         p.setTextSize(11f * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText(Ui.fit(p, "内部存储 · 已用 " + FileOps.sizeText(o.used) + " / 共 " + FileOps.sizeText(o.total), lc.width() - 24 * d),
+        c.drawText(Ui.fit(p, L.t("内部存储 · 已用 ") + FileOps.sizeText(o.used) + L.t(" / 共 ") + FileOps.sizeText(o.total), lc.width() - 24 * d),
                 cx, yA + 22 * d, p);
         if (o.hasSd && o.sdTotal > 0) {
             float sdf = Math.max(0f, Math.min(1f, o.sdUsed / (float) o.sdTotal));
@@ -2758,15 +2758,15 @@ final class ShowView extends View {
             p.setColor(sdf >= 0.90f ? Ui.BTN_DANGER : (sdf >= 0.75f ? Ui.MARK : 0xFF00796B));
             Ui.rr(c, new RectF(vbx, yB, vbx + Math.max(vbh, vbw * sdf), yB + vbh), vbh / 2, vbh / 2, p);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, o.sdName + " · 剩 " + FileOps.sizeText(o.sdTotal - o.sdUsed)
-                            + " / 共 " + FileOps.sizeText(o.sdTotal), lc.width() - 24 * d),
+            c.drawText(Ui.fit(p, o.sdName + L.t(" · 剩 ") + FileOps.sizeText(o.sdTotal - o.sdUsed)
+                            + L.t(" / 共 ") + FileOps.sizeText(o.sdTotal), lc.width() - 24 * d),
                     cx, yB + 22 * d, p);
         }
         p.setTextAlign(Paint.Align.LEFT);
 
         // 右：分类占用
         float rx = rc.left + 16 * d, rw = rc.width() - 32 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, "分类占用", "共 6 类 · 按大小排序", rc.right - 16 * d, d);
+        sectionTitle(c, rx, rc.top + 22 * d, L.t("分类占用"), L.t("共 6 类 · 按大小排序"), rc.right - 16 * d, d);
         int n = o.names.length;
         float ry0 = rc.top + 44 * d;
         float rowH = Math.min(40 * d, (rc.bottom - ry0 - 10 * d) / n);
@@ -2815,7 +2815,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(24 * d);
         p.setColor(Ui.TXT);
-        String head = (tMove ? "移动  " : "复制  ") + tCount + " 项";
+        String head = (tMove ? L.t("移动  ") : L.t("复制  ")) + tCount + L.t(" 项");
         c.drawText(head, pad, top + 28 * d, p);
         float hw = p.measureText(head);
         p.setTypeface(Ui.F);
@@ -2832,7 +2832,7 @@ final class ShowView extends View {
         long[] dk = tDest == null ? null : FileOps.disk(tDest);
         if (dk != null && dk[0] > 0 && tBytesReady) {
             boolean enough = dk[2] >= tBytes;
-            String st = enough ? "空间充足" : "空间不足";
+            String st = enough ? L.t("空间充足") : L.t("空间不足");
             p.setTypeface(Ui.FB);
             p.setTextSize(12 * d);
             float sw = p.measureText(st) + 26 * d;
@@ -2858,7 +2858,7 @@ final class ShowView extends View {
         // 源卡
         card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
         float lx = lc.left + 14 * d, lrw = lc.width() - 28 * d;
-        sectionTitle(c, lx, lc.top + 22 * d, "源文件 · 来自下屏当前目录", "共 " + tCount + " 项", lc.right - 14 * d, d);
+        sectionTitle(c, lx, lc.top + 22 * d, L.t("源文件 · 来自下屏当前目录"), L.t("共 ") + tCount + L.t(" 项"), lc.right - 14 * d, d);
         float ry = lc.top + 36 * d, rowH = 31 * d;
         int showN = Math.min(6, tSrc.size());
         if (tSrc.size() > 6) showN = 5;
@@ -2868,7 +2868,7 @@ final class ShowView extends View {
             boolean isDir = f.isDirectory();
             int c2 = isDir ? CAT_COLORS[7] : Ui.extColor(Ui.ext(f.getName()));
             RectF ib = new RectF(lx, y + 3 * d, lx + 22 * d, y + 25 * d);
-            String lb = isDir ? "目录" : shortExt(Ui.ext(f.getName()));
+            String lb = isDir ? L.t("目录") : shortExt(Ui.ext(f.getName()));
             float fs = lb.length() <= 2 ? 7.5f * d : (lb.length() == 3 ? 6.4f * d : 5.6f * d);
             iconBox(c, ib, lb, c2, fs, d);
             p.setTypeface(Ui.F);
@@ -2878,13 +2878,13 @@ final class ShowView extends View {
             p.setTextAlign(Paint.Align.RIGHT);
             p.setTextSize(10.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(isDir ? "目录" : FileOps.sizeText(f.length()), lx + lrw, y + 19 * d, p);
+            c.drawText(isDir ? L.t("目录") : FileOps.sizeText(f.length()), lx + lrw, y + 19 * d, p);
             p.setTextAlign(Paint.Align.LEFT);
         }
         if (tSrc.size() > showN) {
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("… 还有 " + (tSrc.size() - showN) + " 项", lx + 29 * d, ry + showN * rowH + 16 * d, p);
+            c.drawText(L.t("… 还有 ") + (tSrc.size() - showN) + L.t(" 项"), lx + 29 * d, ry + showN * rowH + 16 * d, p);
         }
 
         // 中间箭头
@@ -2899,7 +2899,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.F);
         p.setTextSize(9.5f * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText(tMove ? "确认移动" : "确认复制", mx, my + 40 * d, p);
+        c.drawText(tMove ? L.t("确认移动") : L.t("确认复制"), mx, my + 40 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
 
         // 目标卡
@@ -2915,7 +2915,7 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(12 * d);
         p.setColor(Ui.ACCENT);
-        c.drawText("目标目录 · 下屏实时选择", dx, rc.top + 22 * d, p);
+        c.drawText(L.t("目标目录 · 下屏实时选择"), dx, rc.top + 22 * d, p);
         p.setTextSize(23 * d);
         p.setColor(Ui.TXT);
         String dname = "-";
@@ -2924,8 +2924,8 @@ final class ShowView extends View {
             for (File rr : FileOps.roots()) {
                 if (rr.getAbsolutePath().equals(tDest.getAbsolutePath())) { isRootDir = true; break; }
             }
-            dname = isRootDir ? "存储根目录" : tDest.getName();
-            if (dname == null || dname.isEmpty()) dname = "存储根目录";
+            dname = isRootDir ? L.t("存储根目录") : tDest.getName();
+            if (dname == null || dname.isEmpty()) dname = L.t("存储根目录");
         }
         c.drawText(Ui.fit(p, dname, drw), dx, rc.top + 54 * d, p);
         p.setTypeface(Ui.F);
@@ -2934,14 +2934,14 @@ final class ShowView extends View {
         c.drawText(Ui.fit(p, tDest == null ? "-" : tDest.getAbsolutePath(), drw), dx, rc.top + 74 * d, p);
         if (dk != null && dk[0] > 0) {
             p.setTextSize(11.5f * d);
-            c.drawText("剩余 " + FileOps.sizeText(dk[2]) + " / 共 " + FileOps.sizeText(dk[0]), dx, rc.top + 98 * d, p);
+            c.drawText(L.t("剩余 ") + FileOps.sizeText(dk[2]) + L.t(" / 共 ") + FileOps.sizeText(dk[0]), dx, rc.top + 98 * d, p);
             if (tBytesReady && tBytes > 0) {
                 boolean enough = dk[2] >= tBytes;
                 p.setTypeface(Ui.FB);
                 p.setColor(enough ? Ui.OK : Ui.BTN_DANGER);
                 String after = enough
-                        ? (tMove ? "移动后预计剩余 " : "复制后预计剩余 ") + FileOps.sizeText(dk[2] - tBytes)
-                        : "空间不足，还差 " + FileOps.sizeText(tBytes - dk[2]);
+                        ? (tMove ? L.t("移动后预计剩余 ") : L.t("复制后预计剩余 ")) + FileOps.sizeText(dk[2] - tBytes)
+                        : L.t("空间不足，还差 ") + FileOps.sizeText(tBytes - dk[2]);
                 c.drawText(Ui.fit(p, after, drw), dx, rc.top + 120 * d, p);
                 p.setTypeface(Ui.F);
             }
@@ -2951,21 +2951,21 @@ final class ShowView extends View {
             p.setTypeface(Ui.FB);
             p.setTextSize(11.5f * d);
             p.setColor(Ui.MARK);
-            c.drawText(Ui.fit(p, "目标已有 " + cf + " 项同名，操作时将询问处理方式", drw), dx, rc.top + 142 * d, p);
+            c.drawText(Ui.fit(p, L.t("目标已有 ") + cf + L.t(" 项同名，操作时将询问处理方式"), drw), dx, rc.top + 142 * d, p);
             p.setTypeface(Ui.F);
         } else if (tDest != null) {
             p.setTextSize(11 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText("没有同名文件冲突", dx, rc.top + 142 * d, p);
+            c.drawText(L.t("没有同名文件冲突"), dx, rc.top + 142 * d, p);
         }
         p.setTypeface(Ui.FB);
         p.setTextSize(12.5f * d);
         p.setColor(Ui.MARK);
-        c.drawText(Ui.fit(p, "下屏选文件夹 · X " + (tMove ? "移动到这里" : "复制到这里") + " · B 取消", drw), dx, rc.bottom - 16 * d, p);
+        c.drawText(Ui.fit(p, L.t("下屏选文件夹 · X ") + (tMove ? L.t("移动到这里") : L.t("复制到这里")) + L.t(" · B 取消"), drw), dx, rc.bottom - 16 * d, p);
 
         // 底部三步指引
         card(c, pad, stripY, w - pad, bot, 14 * d, d);
-        String[] steps = {"下屏选目标文件夹", "X/点按钮 → 摘要确认", "同名文件再选处理"};
+        String[] steps = {L.t("下屏选目标文件夹"), L.t("X/点按钮 → 摘要确认"), L.t("同名文件再选处理")};
         float sw3 = fullW / 3f;
         for (int i = 0; i < 3; i++) {
             float sx = pad + i * sw3;
@@ -3000,8 +3000,8 @@ final class ShowView extends View {
                 : Math.min(1f, prDone / (float) prTotal));
 
         String head;
-        if (op) head = prKind == 2 ? (scan ? "正在统计…" : "正在删除…") : "正在撤销…";
-        else head = prMove ? "正在移动…" : "正在复制…";
+        if (op) head = prKind == 2 ? (scan ? L.t("正在统计…") : L.t("正在删除…")) : L.t("正在撤销…");
+        else head = prMove ? L.t("正在移动…") : L.t("正在复制…");
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Ui.FB);
         p.setTextSize(26 * d);
@@ -3010,15 +3010,15 @@ final class ShowView extends View {
         p.setTextAlign(Paint.Align.RIGHT);
         p.setTextSize(24 * d);
         p.setColor(Ui.ACCENT);
-        c.drawText(scan ? "统计中" : Math.round(frac * 100) + "%", w - pad, top + 30 * d, p);
+        c.drawText(scan ? L.t("统计中") : Math.round(frac * 100) + "%", w - pad, top + 30 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
 
         p.setTypeface(Ui.F);
         p.setTextSize(12 * d);
         p.setColor(Ui.TXT_SUB);
         String subName;
-        if (!prName.isEmpty()) subName = "当前：" + prName;
-        else subName = scan ? "正在统计要处理的项目…" : "准备中…";
+        if (!prName.isEmpty()) subName = L.t("当前：") + prName;
+        else subName = scan ? L.t("正在统计要处理的项目…") : L.t("准备中…");
         c.drawText(Ui.fit(p, subName, fullW), pad, top + 54 * d, p);
 
         float barY = top + 66 * d, bh = 34 * d;
@@ -3038,32 +3038,32 @@ final class ShowView extends View {
         String[] vals;
         int[] cols = {0xFF1A56C4, 0xFF00796B, 0xFFEF6C00, 0xFF6A1B9A};
         if (op) {
-            String doneV = scan ? (prDone + " 项") : (prDone + " 项");
-            String totalV = scan ? "统计中…" : (prTotal + " 项");
-            String speedV = prSpeed > 0 ? prSpeed + " 项/秒" : (prDone > 0 ? "计算中…" : "准备中…");
-            String etaV = "计算中…";
+            String doneV = scan ? (prDone + L.t(" 项")) : (prDone + L.t(" 项"));
+            String totalV = scan ? L.t("统计中…") : (prTotal + L.t(" 项"));
+            String speedV = prSpeed > 0 ? prSpeed + L.t(" 项/秒") : (prDone > 0 ? L.t("计算中…") : L.t("准备中…"));
+            String etaV = L.t("计算中…");
             if (scan) {
-                etaV = "扫描完成后估算";
+                etaV = L.t("扫描完成后估算");
             } else if (prSpeed > 0 && prTotal > prDone) {
                 long sec = Math.max(1, (prTotal - prDone + prSpeed - 1) / prSpeed);
-                etaV = sec < 60 ? "约 " + sec + " 秒" : "约 " + (sec / 60) + " 分 " + (sec % 60) + " 秒";
+                etaV = sec < 60 ? L.t("约 ") + sec + L.t(" 秒") : L.t("约 ") + (sec / 60) + L.t(" 分 ") + (sec % 60) + L.t(" 秒");
             } else if (prTotal > 0 && prDone >= prTotal) {
-                etaV = "即将完成";
+                etaV = L.t("即将完成");
             }
-            labs = new String[]{prKind == 2 ? "已删除" : "已完成", "总数", "速度", "预计剩余"};
+            labs = new String[]{prKind == 2 ? L.t("已删除") : L.t("已完成"), L.t("总数"), L.t("速度"), L.t("预计剩余")};
             vals = new String[]{doneV, totalV, speedV, etaV};
         } else {
             String doneV = prDone + " / " + prTotal;
             String bytesV = prTotalBytes > 0 ? FileOps.sizeText(prBytes) + " / " + FileOps.sizeText(prTotalBytes) : FileOps.sizeText(prBytes);
-            String speedV = prSpeed > 0 ? FileOps.sizeText(prSpeed) + "/s" : "计算中…";
-            String etaV = "计算中…";
+            String speedV = prSpeed > 0 ? FileOps.sizeText(prSpeed) + "/s" : L.t("计算中…");
+            String etaV = L.t("计算中…");
             if (prSpeed > 0 && prTotalBytes > prBytes) {
                 long sec = Math.max(1, (prTotalBytes - prBytes + prSpeed - 1) / prSpeed);
-                etaV = sec < 60 ? "约 " + sec + " 秒" : "约 " + (sec / 60) + " 分 " + (sec % 60) + " 秒";
+                etaV = sec < 60 ? L.t("约 ") + sec + L.t(" 秒") : L.t("约 ") + (sec / 60) + L.t(" 分 ") + (sec % 60) + L.t(" 秒");
             } else if (prTotalBytes > 0 && prBytes >= prTotalBytes) {
-                etaV = "即将完成";
+                etaV = L.t("即将完成");
             }
-            labs = new String[]{"已完成", "已传输", "速度", "预计剩余"};
+            labs = new String[]{L.t("已完成"), L.t("已传输"), L.t("速度"), L.t("预计剩余")};
             vals = new String[]{doneV, bytesV, speedV, etaV};
         }
         for (int i = 0; i < 4; i++) {
@@ -3081,22 +3081,22 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(12 * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText("本次任务", cx, y0 + 12 * d, p);
+        c.drawText(L.t("本次任务"), cx, y0 + 12 * d, p);
         float ry = y0 + 40 * d, rowH = 32 * d;
         String[][] rows;
         if (op) {
             rows = new String[][]{
-                    {"操作类型", prKind == 2 ? "删除（不可恢复）" : "撤销上次复制/移动"},
-                    {prKind == 2 ? "当前删除" : "当前处理", prName.isEmpty() ? (scan ? "正在统计…" : "准备中…") : prName},
-                    {"所在目录", prDest == null ? "-" : prDest.getAbsolutePath()},
-                    {"完成后", "上屏显示结果"},
+                    {L.t("操作类型"), prKind == 2 ? L.t("删除（不可恢复）") : L.t("撤销上次复制/移动")},
+                    {prKind == 2 ? L.t("当前删除") : L.t("当前处理"), prName.isEmpty() ? (scan ? L.t("正在统计…") : L.t("准备中…")) : prName},
+                    {L.t("所在目录"), prDest == null ? "-" : prDest.getAbsolutePath()},
+                    {L.t("完成后"), L.t("上屏显示结果")},
             };
         } else {
             rows = new String[][]{
-                    {"操作类型", prMove ? "移动（源文件会被移除）" : "复制（源文件保留）"},
-                    {"当前文件", prName.isEmpty() ? "准备中…" : prName},
-                    {"目标目录", prDest == null ? "-" : prDest.getAbsolutePath()},
-                    {"完成后", "上屏显示结果 · 可按 SELECT 撤销"},
+                    {L.t("操作类型"), prMove ? L.t("移动（源文件会被移除）") : L.t("复制（源文件保留）")},
+                    {L.t("当前文件"), prName.isEmpty() ? L.t("准备中…") : prName},
+                    {L.t("目标目录"), prDest == null ? "-" : prDest.getAbsolutePath()},
+                    {L.t("完成后"), L.t("上屏显示结果 · 可按 SELECT 撤销")},
             };
         }
         for (int i = 0; i < rows.length; i++) {
@@ -3194,26 +3194,26 @@ final class ShowView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(24 * d);
         p.setColor(Ui.TXT);
-        c.drawText(Ui.fit(p, "手机当文件服务器", tw), lx, top + 62 * d, p);
+        c.drawText(Ui.fit(p, L.t("手机当文件服务器"), tw), lx, top + 62 * d, p);
         p.setTypeface(Ui.F);
         p.setTextSize(12.5f * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText(Ui.fit(p, "双匣内嵌 HTTP 文件服务 · 移植自群友开源项目（MIT）", tw),
+        c.drawText(Ui.fit(p, L.t("双匣内嵌 HTTP 文件服务 · 移植自群友开源项目（MIT）"), tw),
                 lx, top + 90 * d, p);
 
         // 状态胶囊
         String st;
         int bg, fg;
         if (on) {
-            st = "● 运行中";
+            st = L.t("● 运行中");
             bg = Ui.OK_BG;
             fg = Ui.OK;
         } else if (err != null && !err.isEmpty()) {
-            st = "● 启动失败";
+            st = L.t("● 启动失败");
             bg = Ui.SOFT_RED;
             fg = Ui.BTN_DANGER;
         } else {
-            st = "● 未启动";
+            st = L.t("● 未启动");
             bg = SOFT;
             fg = Ui.TXT_SUB;
         }
@@ -3248,44 +3248,44 @@ final class ShowView extends View {
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
             String pn = WebShare.pin();
-            c.drawText(Ui.fit(p, "同一 WiFi：打开地址 → 输入 PIN " + (pn.isEmpty() ? "" : pn + " ") + "（下屏可见）", tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("同一 WiFi：打开地址 → 输入 PIN ") + (pn.isEmpty() ? "" : pn + " ") + L.t("（下屏可见）"), tw), lx, base + 46 * d, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, "可浏览 / 上传 / 下载 / 打包 ZIP / 搜索；退出应用即停", tw),
+            c.drawText(Ui.fit(p, L.t("可浏览 / 上传 / 下载 / 打包 ZIP / 搜索；退出应用即停"), tw),
                     lx, base + 74 * d, p);
         } else if (on) {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.BTN_DANGER);
-            autoText(c, "已启动，但本机未连接局域网 WiFi", lx, base, tw, 21, 14, d);
+            autoText(c, L.t("已启动，但本机未连接局域网 WiFi"), lx, base, tw, 21, 14, d);
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, "请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务", tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务"), tw), lx, base + 46 * d, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, "服务已在端口 " + WebShare.PORT + " 等待，连上 WiFi 后即可被局域网访问", tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("服务已在端口 ") + WebShare.PORT + L.t(" 等待，连上 WiFi 后即可被局域网访问"), tw), lx, base + 74 * d, p);
         } else if (err != null && !err.isEmpty()) {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.BTN_DANGER);
-            autoText(c, "启动失败：" + err, lx, base, tw, 18, 12, d);
+            autoText(c, L.t("启动失败：") + err, lx, base, tw, 18, 12, d);
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, "回到下屏「局域网网页共享」面板重试；常见原因是 8080 端口被占用", tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("回到下屏「局域网网页共享」面板重试；常见原因是 8080 端口被占用"), tw), lx, base + 46 * d, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, "在面板按 A 或点击「重试启动」即可再次尝试", tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("在面板按 A 或点击「重试启动」即可再次尝试"), tw), lx, base + 74 * d, p);
         } else {
             p.setTypeface(Ui.FB);
             p.setColor(Ui.TXT_SUB);
-            autoText(c, "服务未启动", lx, base, tw, 24, 15, d);
+            autoText(c, L.t("服务未启动"), lx, base, tw, 24, 15, d);
             p.setTypeface(Ui.F);
             p.setTextSize(14 * d);
             p.setColor(Ui.TXT_SUB);
-            c.drawText(Ui.fit(p, "在下屏「局域网网页共享」面板按 A 或点击「启动服务」", tw), lx, base + 46 * d, p);
+            c.drawText(Ui.fit(p, L.t("在下屏「局域网网页共享」面板按 A 或点击「启动服务」"), tw), lx, base + 46 * d, p);
             p.setTextSize(12.5f * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, "启动后这里会显示访问地址与二维码，同一 WiFi 下的设备可直接访问", tw), lx, base + 74 * d, p);
+            c.drawText(Ui.fit(p, L.t("启动后这里会显示访问地址与二维码，同一 WiFi 下的设备可直接访问"), tw), lx, base + 74 * d, p);
         }
 
         // 最近日志一行
@@ -3294,7 +3294,7 @@ final class ShowView extends View {
             p.setTypeface(Ui.F);
             p.setTextSize(12 * d);
             p.setColor(Ui.TXT_FAINT);
-            c.drawText(Ui.fit(p, "最近：" + lg.get(0), tw), lx, base + 112 * d, p);
+            c.drawText(Ui.fit(p, L.t("最近：") + lg.get(0), tw), lx, base + 112 * d, p);
         }
 
         // v1.25：浏览器上传时在上屏也显示进度条（下屏面板可暂停 / 继续 / 取消）
@@ -3312,7 +3312,7 @@ final class ShowView extends View {
             p.setTextSize(12.5f * d);
             p.setColor(paused ? Ui.MARK : (active ? Ui.ACCENT : Ui.OK));
             String pctS = (pct >= 100f) ? "100%" : (Math.round(pct * 10f) / 10f + "%");
-            String head = (active ? (paused ? "已暂停：" : "上传中：") : "传输完成：") + (nm == null ? "" : nm) + "  " + pctS;
+            String head = (active ? (paused ? L.t("已暂停：") : L.t("上传中：")) : L.t("传输完成：")) + (nm == null ? "" : nm) + "  " + pctS;
             c.drawText(Ui.fit(p, head, tw), lx, py, p);
             // 进度条
             float bx0 = lx, bx1 = lx + tw;
@@ -3332,12 +3332,12 @@ final class ShowView extends View {
             p.setStyle(Paint.Style.FILL);
             // 元信息行：已传 / 总大小 · 速度 · 剩余时间
             StringBuilder mb = new StringBuilder();
-            mb.append("已传 ").append(shareBytes(have)).append(" / ").append(shareBytes(size));
+            mb.append(L.t("已传 ")).append(shareBytes(have)).append(" / ").append(shareBytes(size));
             if (active && !paused) {
                 if (hud.speed > 0) mb.append("  ·  ").append(shareBytes((long) hud.speed)).append("/s");
-                if (hud.eta >= 0) mb.append("  ·  剩 ").append(shareEta(hud.eta));
+                if (hud.eta >= 0) mb.append(L.t("  ·  剩 ")).append(shareEta(hud.eta));
             } else if (paused) {
-                mb.append("  ·  下屏可选「继续传输」或「取消传输并删除」");
+                mb.append(L.t("  ·  下屏可选「继续传输」或「取消传输并删除」"));
             }
             p.setTypeface(Ui.F);
             p.setTextSize(11.5f * d);
@@ -3378,7 +3378,7 @@ final class ShowView extends View {
             p.setTextSize(15 * d);
             p.setColor(Ui.TXT_FAINT);
             p.setTextAlign(Paint.Align.CENTER);
-            String tip = on ? "未连接 WiFi" : ((err != null && !err.isEmpty()) ? "启动失败" : "未启动");
+            String tip = on ? L.t("未连接 WiFi") : ((err != null && !err.isEmpty()) ? L.t("启动失败") : L.t("未启动"));
             c.drawText(tip, qx + qrSize / 2f, qy + qrSize / 2f, p);
             p.setTextAlign(Paint.Align.LEFT);
         }
@@ -3392,7 +3392,7 @@ final class ShowView extends View {
         p.setTextSize(12 * d);
         p.setColor(Ui.TXT_FAINT);
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText("扫码打开后输入 PIN", qx + qrSize / 2f, qrR.bottom + 24 * d, p);
+        c.drawText(L.t("扫码打开后输入 PIN"), qx + qrSize / 2f, qrR.bottom + 24 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
     }
 
@@ -3414,10 +3414,10 @@ final class ShowView extends View {
 
     private static String shareEta(double s) {
         int sec = (int) Math.max(1, Math.round(s));
-        if (sec < 60) return sec + " 秒";
+        if (sec < 60) return sec + L.t(" 秒");
         int m = sec / 60, ss = sec % 60;
-        if (m < 60) return ss > 0 ? (m + " 分 " + ss + " 秒") : (m + " 分");
-        return (m / 60) + " 小时 " + (m % 60) + " 分";
+        if (m < 60) return ss > 0 ? (m + L.t(" 分 ") + ss + L.t(" 秒")) : (m + L.t(" 分"));
+        return (m / 60) + L.t(" 小时 ") + (m % 60) + L.t(" 分");
     }
 
     private void drawMessage(Canvas c, int w, int h, float d) {

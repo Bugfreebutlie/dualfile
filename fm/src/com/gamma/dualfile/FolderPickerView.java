@@ -90,8 +90,8 @@ final class FolderPickerView extends View {
     }
 
     private String rootLabel(File r, int i) {
-        if (i == 0) return "内部存储";
-        return i == 1 ? "TF卡" : "TF卡" + (i + 1);
+        if (i == 0) return L.t("内部存储");
+        return i == 1 ? L.t("TF卡") : L.t("TF卡") + (i + 1);
     }
 
     private void computeTabs(int w) {
@@ -138,10 +138,10 @@ final class FolderPickerView extends View {
         sel = 0;
         topIndex = 0;
         error = null;
-        if (dir == null) { error = "没有可浏览的目录"; invalidate(); return; }
+        if (dir == null) { error = L.t("没有可浏览的目录"); invalidate(); return; }
         File[] fs = dir.listFiles();
         if (fs == null) {
-            error = "无法读取此文件夹";
+            error = L.t("无法读取此文件夹");
             invalidate();
             return;
         }
@@ -260,17 +260,17 @@ final class FolderPickerView extends View {
         px.tile(c, 14 * d, (topH - ts) / 2f, ts, 0xFFFFFFFF, Ui.ACCENT, "▤");
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(17.5f * d);
-        String title = "选择要收藏的文件夹";
+        String title = L.t("选择要收藏的文件夹");
         float titleX = 14 * d + ts + 10 * d;
         float badgeW = 0;
         {
             px.p.setTypeface(Ui.F);
             px.p.setTextSize(11.5f * d);
-            badgeW = px.p.measureText("已收藏 " + favCount + "/" + favMax) + 16 * d;
+            badgeW = px.p.measureText(L.t("已收藏 ") + favCount + "/" + favMax) + 16 * d;
         }
         px.text(c, Ui.fit(px.p, title, w - titleX - badgeW - 44 * d), titleX, topH * 0.5f,
                 17.5f * d, Ui.ON_ACCENT, Paint.Align.LEFT);
-        px.tagRight(c, "已收藏 " + favCount + "/" + favMax, w - 14 * d, topH * 0.5f,
+        px.tagRight(c, L.t("已收藏 ") + favCount + "/" + favMax, w - 14 * d, topH * 0.5f,
                 160 * d, 0xFFFFFFFF, Ui.ACCENT);
 
         // 路径条：白底 + 墨线
@@ -303,7 +303,7 @@ final class FolderPickerView extends View {
         if (tabN > 1) {
             px.p.setTypeface(Ui.F);
             px.p.setTextSize(11.5f * d);
-            px.text(c, "←→ 切换存储", w - 14 * d, topH + pathH + storeH * 0.5f,
+            px.text(c, L.t("←→ 切换存储"), w - 14 * d, topH + pathH + storeH * 0.5f,
                     11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
         }
         px.p.setColor(Ui.DIVIDER);
@@ -324,7 +324,7 @@ final class FolderPickerView extends View {
             px.fillBox(c, cardL, ct, cardR, cb, Ui.CARD, Ui.INK, on ? 3f : 2.5f);
             if (on) Ui.focusInside(c, px.p, cardL, ct, cardR, cb, px.d);
             float cy = (ct + cb) / 2f;
-            float tagW = px.tagAt(c, "目录", cardL + 12 * d, cy, 90 * d, Ui.ACCENT, Ui.ON_ACCENT);
+            float tagW = px.tagAt(c, L.t("目录"), cardL + 12 * d, cy, 90 * d, Ui.ACCENT, Ui.ON_ACCENT);
             float nameX = cardL + 12 * d + tagW + 9 * d;
             float arrowW = 22 * d;
             px.p.setTypeface(Ui.F);
@@ -339,16 +339,16 @@ final class FolderPickerView extends View {
             if (error != null) {
                 px.text(c, error, midX, listTop + 46 * d, 14 * d, Ui.BTN_DANGER, Paint.Align.CENTER);
             } else {
-                px.text(c, "此文件夹里没有子文件夹", midX, listTop + 42 * d, 14 * d, Ui.TXT_SUB, Paint.Align.CENTER);
-                px.text(c, "要收藏它：按 X 或点下方「收藏此文件夹」", midX, listTop + 64 * d,
+                px.text(c, L.t("此文件夹里没有子文件夹"), midX, listTop + 42 * d, 14 * d, Ui.TXT_SUB, Paint.Align.CENTER);
+                px.text(c, L.t("要收藏它：按 X 或点下方「收藏此文件夹」"), midX, listTop + 64 * d,
                         12 * d, Ui.TXT_FAINT, Paint.Align.CENTER);
             }
         }
 
         // 底部两张大按钮卡片
-        drawActionBtn(c, pickL, btnTopY, pickR, btnBotY, "★", "收藏此文件夹", "X",
+        drawActionBtn(c, pickL, btnTopY, pickR, btnBotY, "★", L.t("收藏此文件夹"), "X",
                 Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, Ui.ACCENT, 0xFFFFFFFF, Ui.ACCENT);
-        drawActionBtn(c, cancelL, btnTopY, cancelR, btnBotY, "", "取消", "B",
+        drawActionBtn(c, cancelL, btnTopY, cancelR, btnBotY, "", L.t("取消"), "B",
                 Ui.CARD, Ui.TXT, false, Ui.SHADOW, Ui.CARD_DIM, Ui.TXT_SUB);
 
         // 底栏提示
@@ -357,8 +357,8 @@ final class FolderPickerView extends View {
         c.drawRect(0, fy, w, h, px.p);
         px.p.setColor(Ui.INK);
         c.drawRect(0, fy, w, fy + 3.5f * d, px.p);
-        String tip = "↑↓ 选择 · A 进入 · X 收藏当前 · ←→ 切存储 · B "
-                + (isRoot(dir) ? "取消回设置" : "返回上一级");
+        String tip = L.t("↑↓ 选择 · A 进入 · X 收藏当前 · ←→ 切存储 · B ")
+                + (isRoot(dir) ? L.t("取消回设置") : L.t("返回上一级"));
         px.p.setTypeface(Ui.F);
         px.p.setTextSize(11.5f * d);
         px.text(c, Ui.fit(px.p, tip, w - 32 * d), 16 * d, fy + (tipH + 2 * d) * 0.5f,

@@ -90,10 +90,10 @@ final class WebShareView extends View {
         if (xferMode && sel < nCards) {
             boolean paused = hud != null && "paused".equals(hud.state);
             if (sel == 0) {                         // 暂停传输
-                if (paused) note("当前已是暂停状态，选「继续传输」接着传");
+                if (paused) note(L.t("当前已是暂停状态，选「继续传输」接着传"));
                 else noteCtl(WebShare.hudControl("pause"));
             } else if (sel == 1) {                  // 继续传输
-                if (!paused) note("当前正在上传中，无需点「继续传输」");
+                if (!paused) note(L.t("当前正在上传中，无需点「继续传输」"));
                 else noteCtl(WebShare.hudControl("resume"));
             } else if (sel == 2) {                  // 取消传输并删除（两下确认）
                 if (!cancelArm || now - cancelArmAt > 3600) {
@@ -130,11 +130,11 @@ final class WebShareView extends View {
             return;
         }
         String msg;
-        if ("no_browser".equals(res)) msg = "浏览器页面已断开：先在电脑 / 手机重新打开网页再继续";
-        else if ("running".equals(res)) msg = "当前没有已暂停的任务";
-        else if ("paused".equals(res)) msg = "当前没有正在上传的任务";
-        else if ("idle".equals(res)) msg = "当前没有传输任务";
-        else msg = "操作没有生效（" + res + "）";
+        if ("no_browser".equals(res)) msg = L.t("浏览器页面已断开：先在电脑 / 手机重新打开网页再继续");
+        else if ("running".equals(res)) msg = L.t("当前没有已暂停的任务");
+        else if ("paused".equals(res)) msg = L.t("当前没有正在上传的任务");
+        else if ("idle".equals(res)) msg = L.t("当前没有传输任务");
+        else msg = L.t("操作没有生效（") + res + "）";
         note(msg);
     }
 
@@ -297,10 +297,10 @@ final class WebShareView extends View {
 
     private static String etaText(double s) {
         int sec = (int) Math.max(1, Math.round(s));
-        if (sec < 60) return sec + " 秒";
+        if (sec < 60) return sec + L.t(" 秒");
         int m = sec / 60, ss = sec % 60;
-        if (m < 60) return ss > 0 ? (m + " 分 " + ss + " 秒") : (m + " 分");
-        return (m / 60) + " 小时 " + (m % 60) + " 分";
+        if (m < 60) return ss > 0 ? (m + L.t(" 分 ") + ss + L.t(" 秒")) : (m + L.t(" 分"));
+        return (m / 60) + L.t(" 小时 ") + (m % 60) + L.t(" 分");
     }
 
     private static String pctText(float pct) {
@@ -332,7 +332,7 @@ final class WebShareView extends View {
         c.drawRect(x0 + 4, y0 + 4, x0 + bw - 4, y0 + gTopH, p);
         float tt = 21 * d;
         tile(c, x0 + 16 * d, y0 + (gTopH - tt) / 2f, tt, 0xFFFFFFFF, Ui.ACCENT, "↗");
-        text(c, "局域网网页共享", x0 + 16 * d + tt + 10 * d, y0 + gTopH * 0.5f,
+        text(c, L.t("局域网网页共享"), x0 + 16 * d + tt + 10 * d, y0 + gTopH * 0.5f,
                 18 * d, Ui.ON_ACCENT, Paint.Align.LEFT);
         p.setColor(Ui.INK);
         c.drawRect(x0 + 4, y0 + gTopH - 2 * d, x0 + bw - 4, y0 + gTopH, p);
@@ -358,9 +358,9 @@ final class WebShareView extends View {
         fillBox(c, x0, fy, x0 + bw, y0 + bh, Ui.BAR, 0, 0);
         p.setColor(Ui.INK);
         c.drawRect(x0 + 4, fy, x0 + bw - 4, fy + 3.5f, p);
-        text(c, "↑↓ 选择    A / 点击：执行    B：关闭面板", x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("↑↓ 选择    A / 点击：执行    B：关闭面板"), x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
-        text(c, "共 " + nCards + " 项", x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("共 ") + nCards + L.t(" 项"), x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
@@ -383,15 +383,15 @@ final class WebShareView extends View {
         String st;
         int bg, fg;
         if (on) {
-            st = "运行中";
+            st = L.t("运行中");
             bg = Ui.OK_BG;
             fg = Ui.OK;
         } else if (err != null && !err.isEmpty()) {
-            st = "启动失败";
+            st = L.t("启动失败");
             bg = Ui.SOFT_RED;
             fg = Ui.BTN_DANGER;
         } else {
-            st = "未启动";
+            st = L.t("未启动");
             bg = Ui.CARD_DIM;
             fg = Ui.TXT_SUB;
         }
@@ -409,34 +409,34 @@ final class WebShareView extends View {
             if (url != null) {
                 autoText(c, url, tx, yMain, tw, 17, 11, Ui.ACCENT);
             } else {
-                autoText(c, "未连接局域网 WiFi", tx, yMain, tw, 15, 11, Ui.BTN_DANGER);
+                autoText(c, L.t("未连接局域网 WiFi"), tx, yMain, tw, 15, 11, Ui.BTN_DANGER);
             }
         } else if (err != null && !err.isEmpty()) {
-            autoText(c, "启动失败：" + err, tx, yMain, tw, 13, 10, Ui.BTN_DANGER);
+            autoText(c, L.t("启动失败：") + err, tx, yMain, tw, 13, 10, Ui.BTN_DANGER);
         } else {
-            autoText(c, "服务未启动", tx, yMain, tw, 16, 11, Ui.TXT_SUB);
+            autoText(c, L.t("服务未启动"), tx, yMain, tw, 16, 11, Ui.TXT_SUB);
         }
 
         // 说明行
         String h1, h2, h3 = "";
         if (on) {
             if (url != null) {
-                h1 = "同一 WiFi：浏览器打开地址 → 输入 PIN " + (pn.isEmpty() ? "" : pn + " ") + "，或扫二维码后输入";
-                h2 = "支持浏览 / 上传 / 下载 / 打包 ZIP / 重命名 / 删除 / 搜索";
+                h1 = L.t("同一 WiFi：浏览器打开地址 → 输入 PIN ") + (pn.isEmpty() ? "" : pn + " ") + L.t("，或扫二维码后输入");
+                h2 = L.t("支持浏览 / 上传 / 下载 / 打包 ZIP / 重命名 / 删除 / 搜索");
             } else {
-                h1 = "请先让本机连上 WiFi，这里会自动显示访问地址";
-                h2 = "连上后不需要重启服务；仍不可用时可停止再启动";
+                h1 = L.t("请先让本机连上 WiFi，这里会自动显示访问地址");
+                h2 = L.t("连上后不需要重启服务；仍不可用时可停止再启动");
             }
             List<String> lg = WebShare.logs();
-            if (!lg.isEmpty()) h3 = "最近：" + lg.get(0);
+            if (!lg.isEmpty()) h3 = L.t("最近：") + lg.get(0);
         } else if (err != null && !err.isEmpty()) {
-            h1 = "检查 8080 端口是否被占用，或稍后重试";
-            h2 = "按 A / 点击下方「重试启动」";
+            h1 = L.t("检查 8080 端口是否被占用，或稍后重试");
+            h2 = L.t("按 A / 点击下方「重试启动」");
             List<String> lg = WebShare.logs();
-            if (!lg.isEmpty()) h3 = "最近：" + lg.get(0);
+            if (!lg.isEmpty()) h3 = L.t("最近：") + lg.get(0);
         } else {
-            h1 = "按 A / 点击下方「启动服务」";
-            h2 = "启动后这里显示访问地址与二维码";
+            h1 = L.t("按 A / 点击下方「启动服务」");
+            h2 = L.t("启动后这里显示访问地址与二维码");
         }
         autoText(c, h1, tx, t + 94 * sc * d, tw, 12, 9.5f, Ui.TXT_SUB);
         autoText(c, h2, tx, t + 116 * sc * d, tw, 12, 9.5f, Ui.TXT_FAINT);
@@ -461,7 +461,7 @@ final class WebShareView extends View {
         } else {
             p.setColor(Ui.CARD_DIM);
             c.drawRect(qx + 5 * d, qy + 5 * d, qx + qrs - 5 * d, qy + qrs - 5 * d, p);
-            String tip = on ? "暂无地址" : "启动后显示";
+            String tip = on ? L.t("暂无地址") : L.t("启动后显示");
             text(c, tip, qx + qrs / 2f, qy + qrs / 2f, 12 * d, Ui.TXT_FAINT, Paint.Align.CENTER);
         }
         frame(c, qx, qy, qx + qrs, qy + qrs, Ui.INK, 2.5f);
@@ -494,7 +494,7 @@ final class WebShareView extends View {
 
         // 第 1 行：状态标签 + 文件名 + 百分比
         float cy1 = t + 23 * d * sc;
-        String st = active ? (paused ? "已暂停" : "上传中") : "传输完成";
+        String st = active ? (paused ? L.t("已暂停") : L.t("上传中")) : L.t("传输完成");
         int sbg = active ? (paused ? 0xFFFFE8C4 : Ui.OK_BG) : Ui.OK_BG;
         int sfg = active ? (paused ? 0xFFB45309 : Ui.OK) : Ui.OK;
         String fitSt = st;
@@ -535,22 +535,22 @@ final class WebShareView extends View {
         String meta;
         if (active) {
             StringBuilder sb = new StringBuilder();
-            sb.append("已传 ").append(fmtBytes(have)).append(" / ").append(fmtBytes(size));
+            sb.append(L.t("已传 ")).append(fmtBytes(have)).append(" / ").append(fmtBytes(size));
             if (!paused) {
                 if (h.speed > 0) sb.append("  ·  ").append(fmtBytes((long) h.speed)).append("/s");
-                if (h.eta >= 0) sb.append("  ·  剩 ").append(etaText(h.eta));
-                else if (h.have > 0 && h.speed <= 0) sb.append("  ·  计算速度中");
+                if (h.eta >= 0) sb.append(L.t("  ·  剩 ")).append(etaText(h.eta));
+                else if (h.have > 0 && h.speed <= 0) sb.append(L.t("  ·  计算速度中"));
             } else {
-                sb.append("  ·  已暂停");
+                sb.append(L.t("  ·  已暂停"));
             }
             meta = sb.toString();
         } else {
-            meta = "已保存 " + fmtBytes(have) + " / " + fmtBytes(size) + "  ·  目标目录已刷新";
+            meta = L.t("已保存 ") + fmtBytes(have) + " / " + fmtBytes(size) + L.t("  ·  目标目录已刷新");
         }
         float metaMax = bx1 - bx0;
         String cnt = "";
         if (active && (h.runs + h.paused) > 1) {
-            cnt = "多任务：" + h.runs + " 上传中 / " + h.paused + " 已暂停";
+            cnt = L.t("多任务：") + h.runs + L.t(" 上传中 / ") + h.paused + L.t(" 已暂停");
             p.setTypeface(Ui.F);
             p.setTextSize(11 * d);
             float cw = p.measureText(cnt);
@@ -567,12 +567,12 @@ final class WebShareView extends View {
         } else {
             String hint;
             if (active && paused) {
-                hint = h.browser ? "下屏选「继续传输」接着传；「取消传输并删除」清掉未传完的断点"
-                        : "浏览器页面已断开：断点还在，重开网页可继续；也可取消并删除断点";
+                hint = h.browser ? L.t("下屏选「继续传输」接着传；「取消传输并删除」清掉未传完的断点")
+                        : L.t("浏览器页面已断开：断点还在，重开网页可继续；也可取消并删除断点");
             } else if (active) {
-                hint = "上传中可继续浏览别的目录；下屏可「暂停传输 / 继续传输 / 取消传输并删除」";
+                hint = L.t("上传中可继续浏览别的目录；下屏可「暂停传输 / 继续传输 / 取消传输并删除」");
             } else {
-                hint = "传输完成：文件已保存到目标目录";
+                hint = L.t("传输完成：文件已保存到目标目录");
             }
             autoText(c, hint, bx0, hintY, bx1 - bx0, 11.5f, 9.5f, Ui.TXT_FAINT);
         }
@@ -602,26 +602,26 @@ final class WebShareView extends View {
         if (xferMode && hud != null) {
             boolean paused = "paused".equals(hud.state);
             if (i == 0) {                          // 暂停传输
-                title = "暂停传输";
-                hint = paused ? "已暂停 · 用下一项继续" : "保留断点，可继续";
+                title = L.t("暂停传输");
+                hint = paused ? L.t("已暂停 · 用下一项继续") : L.t("保留断点，可继续");
                 icon = "||";
                 tileColor = 0xFFF08C00;
                 danger = false;
             } else if (i == 1) {                   // 继续传输
-                title = "继续传输";
-                hint = paused ? (hud.browser ? "从断点接着传" : "浏览器需仍开着") : "上传中 · 无需点继续";
+                title = L.t("继续传输");
+                hint = paused ? (hud.browser ? L.t("从断点接着传") : L.t("浏览器需仍开着")) : L.t("上传中 · 无需点继续");
                 icon = "▶";
                 tileColor = 0xFF00897B;
                 danger = false;
             } else if (i == 2) {                   // 取消传输并删除
-                title = cancelArm ? "再按一次确认取消并删除" : "取消传输并删除";
-                hint = cancelArm ? "删断点缓存和空目录" : "删断点·空目录 · 点两下";
+                title = cancelArm ? L.t("再按一次确认取消并删除") : L.t("取消传输并删除");
+                hint = cancelArm ? L.t("删断点缓存和空目录") : L.t("删断点·空目录 · 点两下");
                 icon = "×";
                 tileColor = 0xFFE5484D;
                 danger = true;
             } else {
-                title = "关闭面板";
-                hint = on ? "服务保持运行" : "返回文件列表";
+                title = L.t("关闭面板");
+                hint = on ? L.t("服务保持运行") : L.t("返回文件列表");
                 icon = "×";
                 tileColor = 0xFF4A5568;
                 danger = false;
@@ -630,19 +630,19 @@ final class WebShareView extends View {
             danger = on && i == 0;
             if (i == 0) {
                 if (on) {
-                    title = "停止服务";
-                    hint = "停止后网页断开";
+                    title = L.t("停止服务");
+                    hint = L.t("停止后网页断开");
                     icon = "■";
                     tileColor = 0xFFF08C00;
                 } else {
-                    title = (err != null && !err.isEmpty()) ? "重试启动" : "启动服务";
-                    hint = "端口 " + WebShare.PORT + " · 局域网可访问";
+                    title = (err != null && !err.isEmpty()) ? L.t("重试启动") : L.t("启动服务");
+                    hint = L.t("端口 ") + WebShare.PORT + L.t(" · 局域网可访问");
                     icon = "▶";
                     tileColor = 0xFF00897B;
                 }
             } else {
-                title = "关闭面板";
-                hint = on ? "服务保持运行" : "返回文件列表";
+                title = L.t("关闭面板");
+                hint = on ? L.t("服务保持运行") : L.t("返回文件列表");
                 icon = "×";
                 tileColor = 0xFF4A5568;
             }
