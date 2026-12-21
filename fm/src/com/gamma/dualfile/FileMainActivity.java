@@ -316,6 +316,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (targetMode || transferring) return;
         if (overviewMode) return;
         if (deleteConfirm || undoConfirm) return;
+        // v1.56：下屏传输控制面板（WebShareView）盖在最前时，列表目录自动刷新触发的 onSelect 不能把上屏从
+        // 「网页共享」页顶回文件预览（否则中雕等机型目录一有变动，上屏进度条/二维码就消失）。
+        FileBottomActivity wb = FileBottomActivity.inst;
+        if (wb != null && wb.isWebShareOpen()) return;
         show.showPreview(f);
     }
 
@@ -849,7 +853,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.55 (56)";
+            return "1.56 (57)";
         }
     }
 

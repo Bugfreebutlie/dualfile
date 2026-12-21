@@ -1,0 +1,54 @@
+双匣文件管理器 v1.56（versionCode 57）改动与两机实测记录
+日期：2026-12-21
+APK：release/双匣-v1.56.apk（md5 e0deac51073361ea00c39f3342429037，1807335 字节）
+
+【本轮要修的两个问题】
+1. 用户照片：上屏「局域网网页共享」页传输时，进度条下「已传 / 速度 / 剩余」一行压在卡片底边框并被屏幕下缘切掉。
+2. 实测新发现：传输时上屏会从「网页共享」页被顶回文件预览（中雕 25% / 67% 抓图时上屏已变成 aethersx2DATA 预览），
+   上传进度 / 二维码从眼前消失。
+
+【根因】
+1. 布局固定偏移放不下：drawShare 左列从卡顶到元信息基线固定需 364d（含字脚约 368d），
+   卡内可用 = h − barH(52d) − 28d。两机上屏 View 实测高只有 1025px（1080 − 55px 手势导航条，非 edge-to-edge），
+   d=2.30625 → h/d=444.5，可用 364.5d < 368d，最底行溢出。全高 1080 时 468d 才刚好放得下，
+   所以这个问题只在窗口被系统底栏扣掉一截的设备 / 模式下出现。
+2. 上屏被顶回预览：ConsoleView.autoTick（每 1.4s）发现目录签名变化 → autoRefresh() → notifySel() →
+   FileMainActivity.onSelect(f) → show.showPreview(f)，onSelect 没判断下屏 WebShareView 传输面板是否盖在最前；
+   上传过程中目录一有变动（文件落盘 / 目录 mtime 变化），上屏共享页就被预览顶掉。
+
+【改动】
+1. v1.55（ShowView.drawShare）：左列纵向自适应
+   · avail = bot − top；vNeed = 380d；vk = (avail >= vNeed) ? 1f : max(0.62f, avail / vNeed)；
+   · 标题 62d / 副标题 90d / 状态胶囊顶 112d / 主信息基线 178d / PIN +46d / 小字 +74d / 最近 +112d /
+     HUD 头 +146d / 进度条顶 +10d / 进度条高 min 5d,11d / 元信息 +19d 全部 ×vk；
+   · 横向、二维码尺寸与位置、字号不变；全高屏（vk=1）与旧版逐像素一致。
+2. v1.56（FileMainActivity.onSelect）：
+   · 开头加：FileBottomActivity wb = FileBottomActivity.inst;
+     if (wb != null && wb.isWebShareOpen()) return;
+   · 传输面板打开期间，目录自动刷新 / 列表选择通知不再把上屏切回预览；面板关闭后行为照旧（选片仍切预览）。
+3. 版本三处同步 1.54(55) → 1.55(56) → 1.56(57)（build_fm.sh / fm/AndroidManifest.xml / FileMainActivity.appVersion 兜底）。
+
+【两机实测（2026-12-21 23:03 ~ 23:25）】
+设备：小雕 eca40338（Android 15，顶屏 1920×1080，手势导航 mode 2，电量 82~83%）
+      中雕 b339d9dd（Android 16，顶屏 1920×1080，手势导航 mode 2，电量 99%）
+方法：两机装包 → 下屏右栏点「网页共享」开启（小雕 PIN 7737 / 中雕 PIN 9978）→ PC 用分片协议
+      /upstart + /upchunk 上传 48MB 测试文件到 Download → 在 25% / 67% / 完成 三态抓上屏 + 下屏截图并回读
+      /api/hud/status 的 state/pct 对照。
+- 窗口高实测：两机上屏 View 高均 1025px（1080 − 55px 手势条），d=2.30625，vk≈0.959。
+- 小雕 v1.55 上传中（state=run pct=25.0 / 66.7）：上屏保持「局域网网页共享」页；四行完整：
+  最近日志 / 上传中：v56_up_test.bin xx% / 进度条 / 已传 9.3 MB / 48.0 MB · 14.2 MB/s · 剩 3 秒；
+  文字像素行 894–958，卡底墨线 988–992，余量约 30px（修前该行压在 989–993 卡框上，与照片同款）。
+- 中雕 v1.55：抓图发现上屏已变回 aethersx2DATA 预览（即问题 2 复现）→ 改 v1.56。
+- v1.56 两机复测：
+  · 上传中（25.0% / 66.7%，state=run）：上屏全程保持共享页，HUD 四行 / 进度条完整在卡内，底部余量约 30px；
+  · 完成态：上屏「传输完成: v56_up_test.bin 100%」+ 绿色满条 +「已传 48.0 MB / 48.0 MB」完整在卡内；
+  · 下屏 WebShareView 自动弹出并实时显示进度（25.0% / 66.7% 对应界面进度条），与脚本回读一致；
+  · 与 v1.54 的启动归位修复不冲突：adbd am start 正常，两屏均在位。
+- 清理：用 /del?p=Download/v56_up_test.bin 删除测试上传文件（确认 Download 为空）；测试片单与测试视频
+  /sdcard/Movies/TestV 删除；force-stop 两个测试应用并回桌面。
+
+【事故说明：误删 Download 目录（已告知用户）】
+- 23:04 / 23:07 测试脚本清理上传文件时误写成 /del?p=Download&n=<文件名>；服务端 /del 只认 p=完整相对路径，
+  于是把 /sdcard/Download 整个目录递归删除（小雕、中雕内部存储各一次）。
+- 已立即在两机重建空 /sdcard/Download；TF 卡 /storage/*/Download 未动；内部存储其它目录（含天马G / Pegasus 相关）未动。
+- 被删目录内容无法恢复；已向用户说明并致歉。
