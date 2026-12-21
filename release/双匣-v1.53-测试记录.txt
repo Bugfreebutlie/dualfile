@@ -1,6 +1,6 @@
 双匣 v1.53（vc54）— 中 / 英自动识别 测试记录
 测试日期：2026-12-21
-APK：release/双匣-v1.53.apk（md5 dfa9dc62bc0af0fc1aa4d6395f28a1bd，1807335 字节）
+APK：release/双匣-v1.53.apk（md5 d95fe67673c0c7dc4d30db0507b800b8，1807335 字节）
 
 【需求】
 两个 app 加上英文，按地区语言自动识别，翻译完同步上传 GitHub。
@@ -14,14 +14,32 @@ APK：release/双匣-v1.53.apk（md5 dfa9dc62bc0af0fc1aa4d6395f28a1bd，1807335 
    - WebServer.java：loginPage() 按 WebPage.lang() 输出中文或英文（标题 / 标题栏 / 提示 / 按钮 / html lang）；
      鉴权失败提示与 3 条 IOException 走 WebPage.m(zh, en)；
    - WebPage.java：模板未加载异常信息改为中英双语；WebShare 错误判断兼容 "request failed"；
-   - 上传结果等回传消息按 L.t() 输出，网页端给出的暂停/继续/取消按钮文案已是双语模板。
+   - 上传结果等回传消息按 L.t() 输出，网页端暂停/继续/取消按钮文案已是双语模板。
 4. 逻辑比较防呆：「开 / 关」等既作显示又作比较的字符串两边均走 L.t()；WebShare 的「请求出错」保留原字面量并加英文匹配。
 5. 版本：Manifest / build_fm.sh / appVersion() 同步 1.52(vc53) → 1.53(vc54)。
+
+【真机实测（2026-12-21 15:27~16:05）】
+设备：小雕 eca40338（Android 14）、中雕 b339d9dd（Android 16）。
+用按应用语言切换：`cmd locale set-app-locales com.gamma.dualfile --user 0 --locales en-US`（不动系统语言）。
+- 小雕 / 中雕英文：
+  · 下屏主界面：顶部「Internal Storage · 32 items」+ 容量胶囊、列表、右栏按钮
+    （Copy L3 / Move R3 / Delete / Rename / New / Search / Sort:Name ↑ / Hidden: Off / Refresh / Web Share: Off /
+    Compress to ZIP / Exit）、底栏「Root / TF Card / ＋ Save / Settings」全部英文且放得下；
+  · 上屏概览：Subfolders / File / Total Size / Modified / Folder Contents / By Type（含 32 items · 75.3MB · 82%）英文；
+  · 操作面板 22 项网格英文（Open externally / Rename / Search / Large files / Web Share / Sort by / Properties · MD5 等）；
+  · 设置页（v1.53 (54)）、帮助页、文本编辑器（上屏光标 + 下屏英文键盘、Line 1 · Col 1、Saved）、
+    新建文本命名页英文正常；
+  · 网页共享：上屏英文版（LAN file sharing / Same WiFi: open URL → enter PIN 1824 / Recent: Service started, port 8080），
+    下屏 Web Share: On/Off；实测 HTTP 登录页 `lang="en"`、标题 "DualFile share · Enter PIN"、错误 "Wrong PIN, please try again"、
+    登录后主页为 page-en 模板（Upload / Search / ZIP 等英文）；
+  · 中文系统（清除 per-app locale 后）：两机主界面恢复中文，底栏提示与状态完整。
+- 实测发现并修复：
+  · 英文底栏提示「↑↓ Sel · A Open · … · R2 Settings」过长被 Ui.fit 截成「… L3 Copy · R3 Move · L1/R1 Fav …」，
+    丢掉了 L2 Menu / R2 Settings → 精简为「↑↓ Sel  A Open  → Act  X Mark  Y All  L3 Copy  R3 Move  L1/R1 Fav  L2 Menu  R2 Set」
+    （ZIP 版同步精简），两机复测完整显示到 R2 Set；
+  · 上屏网页共享副标题英文过长被截断 → 缩短为 "DualFile HTTP server · MIT open-source port"，复测完整显示。
+- 说明：用户文件夹/文件名（如 Alarms、3DS Launcher）为设备数据，不随界面翻译，属预期。
 
 【校验】
 - i18n_tool.py verify fm：missing=0 extra=0，bad_fmt=0，bad_newlines=0，empty=0。
 - ./build_fm.sh：aapt2 compile / link、javac、d8、package、zipalign、sign 全部通过；aapt2 dump badging 显示 versionCode=54 versionName=1.53。
-
-【真机测试】
-本轮工作区 adb 无设备连接（adb devices 为空），未做真机实测；中文界面走原字符串路径无改动，
-英文界面排版（较长英文在按钮/列表/底栏胶囊中的宽度）及网页登录页待在设备上复核。

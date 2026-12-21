@@ -196,8 +196,8 @@ final class L {
         m.put("↑↓←→ 选择    A / 点击：执行    B：返回", "↑↓←→ Select    A / Tap: Run    B: Back");
         m.put("↑↓选  L1/R1移动  A移除  X改名  Y收藏当前  SELECT恢复默认  ←→切换  B返回", "↑↓ Select  L1/R1 Move  A Remove  X Rename  Y Save current  SELECT Defaults  ←→ Switch  B Back");
         m.put("↑↓选择  A跳转  X收藏所选  Y清空最近  ←→切换  B返回", "↑↓ Select  A Go  X Save  Y Clear recents  ←→ Switch  B Back");
-        m.put("↑↓选择·A解压ZIP·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置", "↑↓ Select · A Extract ZIP · → Actions · X Mark · Y Select all · L3 Copy · R3 Move · L1/R1 Favorites · L2 Menu · R2 Settings");
-        m.put("↑↓选择·A进入·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置", "↑↓ Select · A Open · → Actions · X Mark · Y Select all · L3 Copy · R3 Move · L1/R1 Favorites · L2 Menu · R2 Settings");
+        m.put("↑↓选择·A解压ZIP·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置", "↑↓ Sel  A Unzip  → Act  X Mark  Y All  L3 Copy  R3 Move  L1/R1 Fav  L2 Menu  R2 Set");
+        m.put("↑↓选择·A进入·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置", "↑↓ Sel  A Open  → Act  X Mark  Y All  L3 Copy  R3 Move  L1/R1 Fav  L2 Menu  R2 Set");
         m.put("→ 跳到右边按钮 · ↑↓←→ 选按钮 · A 执行 · B 回列表；删除：→ ↓ A 再按 A 确认，B 取消", "→ Jump to buttons · ↑↓←→ Select · A Run · B Back; Delete: → ↓ A then A again to confirm, B cancels");
         m.put("↓ 行", "↓ Line");
         m.put("↕  排序方式", "↕  Sort by");
@@ -366,7 +366,7 @@ final class L {
         m.put("压缩：同名压缩包已存在", "Compress: an archive with this name exists");
         m.put("原文件被替换", "Original replaced");
         m.put("双匣 v", "DualFile v");
-        m.put("双匣内嵌 HTTP 文件服务 · 移植自群友开源项目（MIT）", "DualFile built-in HTTP file server · ported from a community open-source project (MIT)");
+        m.put("双匣内嵌 HTTP 文件服务 · 移植自群友开源项目（MIT）", "DualFile HTTP server · MIT open-source port");
         m.put("取消", "Cancel");
         m.put("取消传输并删除", "Cancel & Delete");
         m.put("取消压缩", "Cancel Compression");
