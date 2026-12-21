@@ -1,0 +1,16 @@
+# build output
+fm/build/
+build/
+
+# local toolchains (large, not committed)
+tools/
+
+# local scratch / captures
+tmp/
+tmp_dbg/
+*.idsig
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
