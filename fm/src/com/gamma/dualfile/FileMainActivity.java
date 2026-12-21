@@ -14,6 +14,7 @@ import android.os.StrictMode;
 import android.provider.Settings;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.Display;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -37,6 +38,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private static final String TAG = "DualFile";
     public static FileMainActivity inst;
     private static final String PKG = "com.gamma.dualfile";
+    /** v1.54：主界面被从副屏（下屏桌面）拉起后搬到上屏重开时带的标记。 */
+    private static final String EXTRA_MOVED_TOP = "moved_top";
+    private boolean movedTop;
+    private boolean bottomAttached;
 
     private ShowView show;
     private FrameLayout container;
@@ -120,6 +125,9 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         super.onCreate(b);
         Ui.init(this);
         inst = this;
+        // v1.54：从下屏桌面（副屏）点图标启动时，系统会把主界面投到下屏，两屏就对不上了；
+        // 主界面（上屏展示）必须在默认屏（上屏），这里立刻搬到上屏重开，本实例退场。
+        if (b == null && fixDisplayIfNeeded()) return;
         Log.i(TAG, "main created on display " + getWindowManager().getDefaultDisplay().getDisplayId());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
@@ -174,7 +182,18 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     @Override protected void onResume() {
         super.onResume();
+        if (movedTop) return;
+        // v1.54：应用已经在跑时又从下屏桌面点图标，系统会把本任务（singleTop 复用）整条搬到下屏；
+        // 这里再兜一次，把主界面搬回上屏。
+        if (fixDisplayIfNeeded()) return;
         Nano.watch(this);
+        // v1.54：主界面被重新打开（例如从桌面再点图标、任务从下屏搬到上屏）时，下屏操作台还在的话直接补接，
+        // 否则上屏会一直停在「正在启动双屏…」；操作台不在了就重新拉起。
+        if (!bottomAttached) {
+            FileBottomActivity b = FileBottomActivity.inst;
+            if (b != null && !b.isFinishing() && !b.isDestroyed() && !b.isOnPrimary()) attachBottom();
+            else FileBottomActivity.ensureRunning(this);
+        }
         // v1.22：从「安装未知应用」设置页返回后，若之前有待装 APK 且权限已开，自动继续安装
         if (pendingInstallApk != null) {
             boolean ok = true;
@@ -201,15 +220,93 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     /* ---------- 下屏就绪 ---------- */
 
     public void onBottomCreated() {
+        attachBottom();
+        Log.i(TAG, "bottom console ready");
+    }
+
+    /** v1.54：下屏操作台已就绪时，把监听与上屏展示接过来（新建走 onBottomCreated，重开/补接走 onResume）。 */
+    private void attachBottom() {
         FileBottomActivity b = FileBottomActivity.inst;
-        if (b == null || b.console == null) return;
+        if (b == null || b.console == null || show == null || b.isOnPrimary()) return;
+        bottomAttached = true;
         b.console.setListener(this);
         if (b.console.dir == null) {
             b.console.setDir(FileOps.roots().get(0));
         }
         if (b.console.selectedFile() != null) show.showPreview(b.console.selectedFile());
         else show.showOverview();
-        Log.i(TAG, "bottom console ready");
+        if (!b.resumed) bringBottomToFront(b);
+    }
+
+    /** v1.54：如果主界面被系统挪到了下屏（副屏），立即搬回上屏。返回 true 表示正在搬。 */
+    private boolean fixDisplayIfNeeded() {
+        if (movedTop) return false;
+        if (getIntent().getBooleanExtra(EXTRA_MOVED_TOP, false)) return false;
+        try {
+            Display cur = getWindowManager().getDefaultDisplay();
+            if (cur != null && cur.getDisplayId() != Display.DEFAULT_DISPLAY) {
+                Log.i(TAG, "main on display " + cur.getDisplayId() + ", move to primary");
+                return moveToPrimaryDisplay();
+            }
+        } catch (Throwable ignored) {}
+        return false;
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        // singleTop 复用：从下屏桌面再点图标时，任务可能被整条搬到下屏且不经过 onResume
+        if (fixDisplayIfNeeded()) return;
+        if (!bottomAttached) attachBottom();
+    }
+
+    @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (fixDisplayIfNeeded()) return;
+        if (movedTop) return;
+        if (!bottomAttached) attachBottom();
+        else {
+            FileBottomActivity b = FileBottomActivity.inst;
+            if (b != null && !b.resumed) bringBottomToFront(b);
+        }
+    }
+
+    /** v1.54：下屏操作台被压到后台（比如下屏按了主页）时，主界面回来顺手把操作台重新提到下屏最前。 */
+    private void bringBottomToFront(FileBottomActivity b) {
+        if (b == null || b.isFinishing() || b.isDestroyed()) return;
+        try {
+            Intent i = new Intent(this, FileBottomActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+            o.setLaunchDisplayId(b.displayId());
+            startActivity(i, o.toBundle());
+        } catch (Throwable ignored) {}
+    }
+
+    /** v1.54：把主界面挪回上屏（默认显示）重开，避免与下屏操作台叠在同一块屏上。 */
+    private boolean moveToPrimaryDisplay() {
+        try {
+            Intent i = new Intent(this, FileMainActivity.class);
+            // 必须带 MULTIPLE_TASK：否则同任务里的 singleTop 会把请求送回本实例（result=3），搬不动
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+            i.putExtra(EXTRA_MOVED_TOP, true);
+            android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+            o.setLaunchDisplayId(Display.DEFAULT_DISPLAY);
+            startActivity(i, o.toBundle());
+            movedTop = true;
+            Log.i(TAG, "main moved to display 0");
+        } catch (Throwable t) {
+            Log.e(TAG, "move main to primary failed", t);
+            return false;
+        }
+        ui.postDelayed(new Runnable() { public void run() { finish(); } }, 300);
+        return true;
+    }
+
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        if (inst == this) inst = null;
     }
 
     /* ---------- ConsoleView.Listener ---------- */
@@ -752,7 +849,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.53 (54)";
+            return "1.54 (55)";
         }
     }
 

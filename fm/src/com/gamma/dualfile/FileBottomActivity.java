@@ -100,11 +100,11 @@ public class FileBottomActivity extends Activity {
         try { b.finishAndRemoveTask(); } catch (Throwable t) { try { b.finish(); } catch (Exception ignored) {} }
     }
 
-    private int displayId() {
+    int displayId() {
         Display d = getWindowManager().getDefaultDisplay();
         return d == null ? -1 : d.getDisplayId();
     }
-    private boolean isOnPrimary() { return displayId() == Display.DEFAULT_DISPLAY; }
+    boolean isOnPrimary() { return displayId() == Display.DEFAULT_DISPLAY; }
 
     private boolean moveToSecondaryIfNeeded() {
         if (getIntent().getBooleanExtra(EXTRA_MOVED, false)) return false;
@@ -145,12 +145,15 @@ public class FileBottomActivity extends Activity {
         if (FileMainActivity.inst != null) FileMainActivity.inst.onBottomCreated();
     }
 
+    boolean resumed;
+
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
         Nano.uiVisible(this);
         if (!moving && isOnPrimary()) moveToSecondaryIfNeeded();
     }
-    @Override protected void onPause() { super.onPause(); Nano.uiHidden(this); }
+    @Override protected void onPause() { super.onPause(); resumed = false; Nano.uiHidden(this); }
     @Override protected void onStart() { super.onStart(); Nano.watch(this); }
     @Override protected void onStop() { super.onStop(); Nano.watchStop(this); }
 

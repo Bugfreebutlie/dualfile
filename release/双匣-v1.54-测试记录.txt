@@ -1,0 +1,41 @@
+双匣 v1.54（vc55）— 修复从下屏桌面启动 / 再点上屏图标卡在「正在启动双屏…」 测试记录
+测试日期：2026-12-21
+APK：release/双匣-v1.54.apk（md5 eba08691db8a5f712c558d142c1b6e56，1807335 字节）
+
+【反馈】
+别人的中雕还原后装双匣，卡在启动页面上屏（白底「正在启动双屏… / 上屏展示 · 下屏操作台 / 请稍候」），
+下屏停在桌面没有软件界面；本人中雕复现：下屏点开软件后，再点上屏的双匣图标也会看到这个卡住的界面
+（但下屏还有界面）。
+
+【复现（中雕 b339d9dd，Android 16，RPDuoLitePlus_V1.0.0.175，v1.53）】
+全新卸载重装 v1.53，从下屏桌面（SecondaryDisplayLauncher）的应用抽屉点「双匣」：
+- 主界面 FileMainActivity 被系统投到下屏（display 2，因为启动它的桌面在下屏）→ 再 ensureRunning 时
+  pick() 又永远跳过默认屏 display 0，于是 FileBottomActivity 也落在 display 2，两屏都叠在下屏、上屏是桌面；
+- 再点上屏桌面里的「双匣」图标：桌面把已有任务（singleTop）整条搬到上屏，或新实例在 display 0 创建，
+  但新主界面只执行了 showMessage("正在启动双屏…") + onBottomCreated 回调只在下屏创建时触发一次，
+  没人再通知它 → 上屏永远停在「正在启动双屏…」，而旧的下屏操作台还活着（即用户看到的卡住界面）。
+
+【改动内容】
+1. FileMainActivity：
+   - 新增 fixDisplayIfNeeded() / moveToPrimaryDisplay()：主界面只要发现自己不在默认屏（上屏 display 0），
+     就用 ActivityOptions.setLaunchDisplayId(DEFAULT_DISPLAY) + FLAG_ACTIVITY_NEW_TASK|MULTIPLE_TASK
+     搬到上屏重开，旧实例 300ms 后 finish（MULTIPLE_TASK 必须带，否则会被 same-task singleTop 送回自己）；
+     用 EXTRA_MOVED_TOP 防止来回搬。onCreate / onResume / onNewIntent / onConfigurationChanged 都兜一次。
+   - 新增 attachBottom()：原来 onBottomCreated() 里的监听绑定 + 上屏预览/概览刷新抽出来；
+     新主界面 onResume/onNewIntent 时若下屏操作台还在就补接（不再卡「正在启动双屏…」），不在了就 ensureRunning 拉起。
+   - onDestroy 里按实例清 inst（避免旧实例误清 / 残留）。
+2. FileBottomActivity：
+   - 记录 resumed（onResume/onPause），displayId() 放开包内可见；
+   - 主界面 attach/onResume 发现下屏操作台被压到后台（如下屏按了主页）时，用
+     NEW_TASK|SINGLE_TOP|REORDER_TO_FRONT + setLaunchDisplayId(下屏) 把它重新提到下屏前台。
+3. 版本号：Manifest / build_fm.sh / appVersion() 同步 1.53(vc54) → 1.54(vc55)。
+
+【真机实测（2026-12-21 22:10~22:19，中雕 b339d9dd）】
+- 全新卸载重装 v1.54 → 下屏应用抽屉点「双匣」：上屏显示目录预览、下屏显示操作台，
+  任务分别在 display 0（主）/ display 2（下屏操作台），两屏 visible=true。
+- 下屏按主页 → 再点下屏「双匣」图标（singleTop 复用会把任务搬到下屏）：自动搬回上屏，
+  下屏操作台被重新提到前台，随后点下屏 DCIM 目录，上屏预览联动更新为 DCIM。
+- 上屏桌面点「双匣」图标（应用已运行时 singleTop 复用）：上屏正常显示当前预览，不卡启动页；下屏操作台保留。
+- `am start --display 0 -f 0x10008000`（CLEAR_TASK 强制重建上屏主界面）：新实例补接成功，上屏显示预览。
+- 常规 `am start -n com.gamma.dualfile/.FileMainActivity`：两屏正常，下屏点选联动上屏正常。
+- 小雕 eca40338 当时无线调试离线，未复测；此改动以默认屏=上屏为准，与小雕一致。
