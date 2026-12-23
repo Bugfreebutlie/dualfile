@@ -195,6 +195,11 @@ final class SidePaneView extends View {
 
     boolean isUsable() { return dir != null && dir.isDirectory(); }
 
+    /** v1.64：当前是否停在本卷根目录（跨屏 ↓ 只在卷根生效，进入子目录后边界只停住）。 */
+    boolean atRoot() {
+        return dir != null && root != null && dir.getAbsolutePath().equals(root.getAbsolutePath());
+    }
+
     /** 复制 / 移动 / 解压完成后重新读取当前目录，让新出现的条目立刻可见（保留选中的文件）。 */
     void refresh() {
         if (dir == null || !dir.isDirectory()) return;

@@ -560,8 +560,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                     if (c.panelFocus) c.panelVertical(-1);
                     else if (repeat == 0 && c.mode == ConsoleView.MODE_NORMAL && c.selected <= 0
                             && !c.entries.isEmpty() && !targetMode && !transferring
-                            && isSideActive() && !sideCollapsed) {
-                        enterSideFocus(true);   // v1.61：下屏第一行再按 ↑ → 跳到上屏对侧匣最后一行
+                            && isSideActive() && !sideCollapsed && isVolRoot(c.dir)) {
+                        enterSideFocus(true);   // v1.61：下屏第一行再按 ↑ → 跳到上屏对侧匣最后一行（v1.64：仅卷根）
                     } else c.move(repeat >= 14 ? -15 : (repeat >= 5 ? -5 : -1));
                 }
                 return true;
@@ -662,6 +662,16 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     /* ---------- v1.61：跨屏联动——焦点在上屏对侧匣 ---------- */
 
+    /** v1.64：当前目录是否为某个存储卷的根（跨屏跳转只在卷根生效，进入子目录后边界不再跨屏）。 */
+    private boolean isVolRoot(File d) {
+        if (d == null) return false;
+        String ap = d.getAbsolutePath();
+        for (File r : FileOps.roots()) {
+            if (ap.equals(r.getAbsolutePath())) return true;
+        }
+        return false;
+    }
+
     /** 焦点交给上屏对侧匣；last=true 从下屏第一行 ↑ 上来时落到侧栏最后一行。 */
     private void enterSideFocus(boolean last) {
         if (!isSideActive() || sideCollapsed || sidePane == null) return;
@@ -712,9 +722,9 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             case 19:   // UP：到顶停住
                 if (repeat == 0) sidePane.moveSel(-1);
                 return true;
-            case 20:   // DOWN：最后一行再按 ↓ → 回下屏第一行
+            case 20:   // DOWN：子目录内末行停住；卷根末行再按 ↓ → 回下屏第一行
                 if (repeat == 0) {
-                    if (!sidePane.moveSel(1)) exitSideFocus(true);
+                    if (!sidePane.moveSel(1) && sidePane.atRoot()) exitSideFocus(true);
                 }
                 return true;
             case 23:   // A：文件夹进入；文件给出键位提示
@@ -1031,7 +1041,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.63 (64)";
+            return "1.64 (65)";
         }
     }
 

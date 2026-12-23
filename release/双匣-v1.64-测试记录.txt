@@ -1,0 +1,51 @@
+双匣文件管理器 v1.64（versionCode 65）改动与校验记录
+日期：2026-12-23
+APK：release/双匣-v1.64.apk（md5 9a56835ee016704b73563dd9380f165a，1,823,719 字节）
+
+【问题（用户反馈）】
+"我在上屏进入二级目录之后，我一直往下按又会回到下屏了"
+——v1.61 的跨屏边缘跳转（下屏第一行 ↑ → 对侧匣末行；对侧匣末行 ↓ → 下屏第一行）
+   未判断目录层级：进入子目录后一直按 ↓ 扫到列表末尾，再按一下就会把焦点弹回下屏第一行，
+   右侧预览也从侧栏选中项切回下屏选中项，与"在子目录内浏览"的预期冲突。
+   同时下屏在任意层级第一行按 ↑ 都会跳到上屏对侧匣，同样没有层级限制。
+
+【改动】
+1. SidePaneView.java：新增 `atRoot()`（dir 路径 == 本卷 root 路径）。
+2. FileMainActivity.java `handleSideKey` 的 case 20（↓）：
+   `if (!sidePane.moveSel(1) && sidePane.atRoot()) exitSideFocus(true);`
+   ——子目录内到末行只停住，不再退回下屏；只有卷根目录末行 ↓ 才回下屏第一行（保留原跨屏出口）。
+3. FileMainActivity.java `handleKey` 的 case 19（↑）：
+   下屏 `enterSideFocus(true)` 的条件新增 `isVolRoot(c.dir)`；
+   新增 `isVolRoot(File d)`（与 `FileOps.roots()` 逐项比较绝对路径）。
+   ——只有下屏停在某个存储卷根目录时，第一行 ↑ 才跳上屏对侧匣末行；进入子目录后第一行 ↑ 走
+   `ConsoleView.move(-1)` 原有列表内回绕逻辑，不跨屏。
+4. B 行为不变：子目录内 B 返回上级，到卷根再 B 才把焦点交回下屏。
+5. 版本号三处同步：1.63 (64) → 1.64 (65)。无新文案，英文词表无需改动。
+
+【实测】
+小雕 eca40338（Retroid Pocket Duo Lite）：
+- 根目录跨屏保留：下屏第一行 ↑ → 上屏对侧匣最后一行（Azahar APK）；再按 ↓ → 焦点回下屏第一行，
+  下屏高亮恢复、信息卡恢复下屏选中项。
+- 上屏对侧匣进入子目录「字库文件」（3 项：ACG字库 / 初始字库 / 起航字库）后连续按 ↓ 5 次：
+  选中从第 1 项走到第 3 项「起航字库」后停住，焦点始终留在上屏（侧栏亮黄框、下屏列表变灰、
+  下屏底栏保持「上屏对侧匣 · ↑↓ 选择 · A 进入 · B 返回 · L3 复制 · R3 移动」），未回到下屏；
+  右侧预览停在 起航字库。
+- 下屏进入子目录 azahar（9 项）后第一行按 ↑：未跳上屏，列表内回绕到末项 cache（当前 9/9），
+  下屏仍聚焦并显示 cache 信息卡，上屏对侧匣不抢焦点。
+- 两层 B 返回根目录并退回下屏焦点正常，无崩溃。
+中雕 b339d9dd（Retroid Pocket Duo Lite Plus）：
+- 下屏根目录第一行 ↑ 进入上屏对侧匣末行，再按 ↓ 焦点回下屏第一行（根目录跨屏保留）。
+- 触摸上屏对侧匣进入空子目录 Pictures（空目录）后连按 ↓ 3 次：焦点仍留在上屏
+  （下屏列表保持灰态、底栏保持「上屏对侧匣」提示），不会因空列表 moveSel 返回 false 而弹出下屏。
+- 下屏进入子目录 Android（3 项：data / media / obb）后第一行按 ↑：回绕到末项 obb（当前 3/3），
+  未跳上屏；上屏对侧匣不抢焦点。
+- B 返回根目录并退回下屏焦点正常，无崩溃。
+两机均安装 v1.64（versionCode 65），logcat 无 FATAL EXCEPTION / AndroidRuntime 异常。
+
+【按键注入备注】
+本次两机方向键使用 `adb shell input keyevent 19/20/23/4`（不带 -d）注入，响应正常；
+上屏触摸仍用 `input -d 0 tap <x> <y>`。
+
+【归档】
+release/双匣-v1.64.apk（md5 9a56835ee016704b73563dd9380f165a，1,823,719 B）
+GitHub：github.com/Bugfreebutlie/dualfile（源码 + README + release 归档 + Release v1.64）
