@@ -371,6 +371,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         // 「网页共享」页顶回文件预览（否则中雕等机型目录一有变动，上屏进度条/二维码就消失）。
         FileBottomActivity wb = FileBottomActivity.inst;
         if (wb != null && wb.isWebShareOpen()) return;
+        // v1.63：焦点在上屏对侧匣时，下屏列表的选中通知不能把右侧预览从「侧栏选中项」顶回下屏选中项
+        if (sideFocus) return;
         show.showPreview(f);
     }
 
@@ -689,13 +691,18 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             c.setInfoOverride(null);
             if (bottomFirst && c.mode == ConsoleView.MODE_NORMAL) c.jumpTop();
         }
+        // v1.63：焦点回下屏后，右侧预览恢复显示下屏当前选中项
+        if (show != null && show.isSplitPreview()) show.showPreview(currentSel());
     }
 
-    /** 侧栏当前目录/选中变化时，把下屏信息卡里的「上屏选中项」刷新。 */
+    /** 侧栏当前目录/选中变化时，把下屏信息卡里的「上屏选中项」和右侧预览一起刷新。 */
     private void refreshSideInfo() {
         if (!sideFocus || sidePane == null) return;
+        File sf = sidePane.selectedFile();
         ConsoleView c = console();
-        if (c != null) c.setInfoOverride(sidePane.selectedFile());
+        if (c != null) c.setInfoOverride(sf);
+        // v1.63：焦点在对侧匣时，右侧预览跟随侧栏选中项（空目录时保留原预览）
+        if (sf != null && show != null && show.isSplitPreview()) show.showPreview(sf);
     }
 
     /** 焦点在上屏对侧匣时的按键：↑↓ 选择 / A 进入目录 / B 返回上级（到根回下屏）/ L3 复制 / R3 移动。 */
@@ -1024,7 +1031,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.62 (63)";
+            return "1.63 (64)";
         }
     }
 

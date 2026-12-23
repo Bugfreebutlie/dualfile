@@ -1,0 +1,39 @@
+双匣文件管理器 v1.63（versionCode 64）改动与校验记录
+日期：2026-12-23
+APK：release/双匣-v1.63.apk（md5 7f1b3bf922cb744e7fa760f407d853a6，1,823,719 字节）
+
+【问题（用户反馈）】
+"我在上屏文件夹动的时候右边预览还是没有变啊"
+——v1.61 跨屏联动只让下屏信息卡/底栏跟随上屏对侧匣选中项，上屏右侧预览仍停在下屏选中项，
+   在上屏对侧匣上下移动或触摸选择时，右侧预览不跟着变。
+
+【改动（FileMainActivity.java）】
+1. refreshSideInfo()：焦点在侧栏（sideFocus=true）且侧栏有选中项时，除更新下屏信息卡外，
+   同步 `show.showPreview(sidePane.selectedFile())`——右侧预览跟随侧栏选中项（文件夹显示目录预览，
+   文件显示对应预览）；空目录（选中项为 null）时保留原预览不覆盖。
+2. onSelect(File f)：开头增加 `if (sideFocus) return;`——下屏列表的选中通知在焦点位于上屏对侧匣时
+   不再把右侧预览顶回下屏选中项（与 v1.56 网页共享守卫同一思路）。
+3. exitSideFocus()：焦点回下屏（B 返回 / 侧栏末行 ↓ / 触摸下屏 / 收起 / 离开分屏预览）后，
+   若仍处于分屏预览态则 `show.showPreview(currentSel())`，右侧预览恢复显示下屏当前选中项。
+4. 侧栏进入目录 / 返回上级 / 刷新（load→notifySel→onSelChanged→refreshSideInfo）同样触发预览更新。
+5. 版本号三处同步：1.62 (63) → 1.63 (64)。无新文案，英文词表无需改动。
+
+【实测】
+小雕 eca40338（Retroid Pocket Duo Lite）：
+- 下屏按 ↑ 跳到上屏对侧匣最后一行「【3ds模拟器】Azahar…apk」→ 右侧预览立即显示 Azahar APK 信息卡；
+- 再按 ↑ 选中「RP工具箱1.7.0.apk」→ 右侧预览切换为 RP 工具箱 1.7.0（版本/大小/最低系统等随之变化）；
+- 继续按 ↑ 选中目录「字库文件」→ 右侧预览切换为该文件夹目录预览（子文件夹 3 / 文件 0 / 共 13.0MB，列 ACG字库等 3 项）；
+- 按 B 返回下屏 → 侧栏选中行变细灰线，右侧预览恢复为下屏选中项（M64PlusFZ 目录预览）；
+- 触摸侧栏「字库文件」（tap 上屏）→ 进入目录并聚焦首项「ACG字库」，右侧预览同步为 ACG字库 目录预览，下屏信息卡显示「ACG字库 · 上屏 · 文件夹」；
+- 触摸下屏（设备端 tap.sh 300 400）→ 焦点回下屏（黄框落到下屏 Ringtones），信息卡/底栏恢复下屏，右侧预览恢复显示 Ringtones；侧栏保持细灰线。
+中雕 b339d9dd（Retroid Pocket Duo Lite Plus）：
+- 按 ↑ 跳到对侧匣最后一行「System Volume Information」→ 右侧预览显示该目录；
+- 再按 ↑ 选中「Roms」→ 右侧预览标题立即切到 Roms（先显示「正在读取预览…」后出内容）。
+- 两机均安装 v1.63（versionCode 64）并确认 dumpsys versionName=1.63。
+
+【测试工具备注】
+小雕下屏触摸用 `input -d 1 tap` 本次未触发（无状态变化），改用设备端 `/data/local/tmp/tap.sh <x> <y>`（sendevent fts_ts 1280x960）即正常；上屏 `input -d 0 keyevent/tap` 正常。
+
+【归档】
+release/双匣-v1.63.apk（md5 7f1b3bf922cb744e7fa760f407d853a6，1,823,719 B）
+GitHub：github.com/Bugfreebutlie/dualfile（源码 + README + release 归档 + Release v1.63）
