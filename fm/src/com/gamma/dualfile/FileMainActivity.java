@@ -719,12 +719,13 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private boolean handleSideKey(int code, int repeat) {
         if (sidePane == null) return true;
         switch (code) {
-            case 19:   // UP：到顶停住
-                if (repeat == 0) sidePane.moveSel(-1);
+            case 19:   // UP：到顶停住；长按加速（与下屏一致：5 连发起 5 行、14 连发起 15 行）
+                sidePane.moveSel(repeat >= 14 ? -15 : (repeat >= 5 ? -5 : -1));
                 return true;
-            case 20:   // DOWN：子目录内末行停住；卷根末行再按 ↓ → 回下屏第一行
-                if (repeat == 0) {
-                    if (!sidePane.moveSel(1) && sidePane.atRoot()) exitSideFocus(true);
+            case 20:   // DOWN：子目录内末行停住；卷根末行再按 ↓ → 回下屏第一行；长按加速
+                {
+                    int step = repeat >= 14 ? 15 : (repeat >= 5 ? 5 : 1);
+                    if (!sidePane.moveSel(step) && repeat == 0 && sidePane.atRoot()) exitSideFocus(true);
                 }
                 return true;
             case 23:   // A：文件夹进入；文件给出键位提示
@@ -1041,7 +1042,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.64 (65)";
+            return "1.65 (66)";
         }
     }
 

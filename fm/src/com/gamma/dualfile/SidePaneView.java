@@ -135,12 +135,14 @@ final class SidePaneView extends View {
         notifySel();
     }
 
-    /** ↑↓ 移动选中：到顶/到底返回 false（由主界面决定回下屏）。 */
+    /** ↑↓ 移动选中：到顶/到底返回 false（由主界面决定回下屏）；v1.65 支持大步长并夹到两端。 */
     boolean moveSel(int delta) {
         if (entries.length == 0) return false;
         if (sel < 0) sel = 0;
         int ns = sel + delta;
-        if (ns < 0 || ns >= entries.length) { ensureSelVisible(); return false; }
+        if (ns < 0) ns = 0;
+        if (ns >= entries.length) ns = entries.length - 1;
+        if (ns == sel) { ensureSelVisible(); return false; }
         sel = ns;
         ensureSelVisible();
         invalidate();

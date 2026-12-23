@@ -1,0 +1,44 @@
+双匣文件管理器 v1.65（versionCode 66）改动与校验记录
+日期：2026-12-23
+APK：release/双匣-v1.65.apk（md5 9ad184af954c088cbcd0c1e3859d18dd，1,823,719 字节）
+
+【问题（用户反馈）】
+"下屏可以长按上下拨动快速，上屏幕不行"
+——下屏 `handleKey` 的 ↑/↓ 已支持长按加速（repeat >= 5 每次 5 行、repeat >= 14 每次 15 行），
+   而上屏对侧匣 `handleSideKey` 的 ↑/↓ 只在 `repeat == 0` 时调用一次 `moveSel(±1)`，
+   长按产生的重复按键事件（repeat > 0）被整段忽略，上屏长按只能动第一下。
+
+【改动】
+1. SidePaneView.java `moveSel(int delta)`：支持大步长并夹到两端（ns < 0 → 0，ns >= len → len-1），
+   返回 false 仅当目标位置等于当前位置（即已在边界且没有移动）。原单步 ±1 的边界行为不变。
+2. FileMainActivity.java `handleSideKey`：
+   - case 19（↑）：`sidePane.moveSel(repeat >= 14 ? -15 : (repeat >= 5 ? -5 : -1));`
+   - case 20（↓）：`step = repeat >= 14 ? 15 : (repeat >= 5 ? 5 : 1);`
+     `if (!sidePane.moveSel(step) && repeat == 0 && sidePane.atRoot()) exitSideFocus(true);`
+     长按重复事件到末行只夹在末行，不触发跨屏退出；只有独立短按（repeat == 0）到卷根末行才回下屏。
+   - 加速度档位与下屏完全一致（5 连发起 ×5、14 连发起 ×15）。
+3. 版本号三处同步：1.64 (65) → 1.65 (66)。无新文案，英文词表无需改动。
+
+【实测】
+小雕 eca40338（Retroid Pocket Duo Lite）：
+- 下屏根目录 ↑ 进入上屏对侧匣末行「【3ds模拟器】Azahar…apk」；用 `sendevent /dev/input/event8`
+  模拟手柄 DPAD 长按（BTN_DPAD_UP=544 / BTN_DPAD_DOWN=545，按下保持 1.2s 后抬起）：
+  - 长按 UP：选中从末行附近快速上移并停在首行「3DS Launcher」（1.2s 内跨越约 24 行）；
+  - 长按 DOWN：从首行快速下移并停在末行「【3ds模拟器】Azahar…apk」，未触发跨屏退回下屏；
+    下屏保持灰态、底栏提示「上屏对侧匣 · …」、信息卡显示「上屏 · Azahar」，焦点仍在上屏。
+- 单次短按 ↓ 的根目录跨屏出口未受影响（中雕实测见下）。
+中雕 b339d9dd（Retroid Pocket Duo Lite Plus）：
+- 下屏根目录 ↑ 进入上屏对侧匣末行后长按 UP 1.2s：快速上移并停在首行「Alarms」；
+- 长按 DOWN 1.2s：快速下移并停在末行「System Volume Information」，未退回下屏
+  （下屏保持灰态、底栏「上屏对侧匣」、信息卡显示「上屏 · System Volume Information」）；
+- 长按后单次短按 ↓（repeat == 0）：正常退出对侧匣焦点回到下屏第一行 aethersx2DATA，
+  下屏高亮/信息卡/底栏恢复。
+两机均安装 v1.65（versionCode 66），logcat 无 FATAL EXCEPTION / AndroidRuntime 异常。
+
+【按键注入备注】
+方向键短按用 `adb shell input keyevent 19/20/23/4`；长按重复本次用
+`sendevent /dev/input/event8 1 544/545 1` + 延时 + `... 0` 模拟手柄 DPAD 按住（输入核自动产生 repeat 事件）。
+
+【归档】
+release/双匣-v1.65.apk（md5 9ad184af954c088cbcd0c1e3859d18dd，1,823,719 B）
+GitHub：github.com/Bugfreebutlie/dualfile（源码 + README + release 归档 + Release v1.65）
