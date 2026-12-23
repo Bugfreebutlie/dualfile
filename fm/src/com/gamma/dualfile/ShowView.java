@@ -167,6 +167,8 @@ final class ShowView extends View {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService pool = Executors.newSingleThreadExecutor();
     private float dens;
+    private float densOverride = 0f;   // v1.57：上屏左右分屏后左窗变窄，仍沿用整块上屏的缩放系数
+    private Runnable modeListener;
 
     private int mode = MODE_PREVIEW;
     private int barH;
@@ -290,6 +292,24 @@ final class ShowView extends View {
 
     void setTapListener(TapListener l) { tapListener = l; }
 
+    /** v1.57：上屏分屏时固定用整屏基准算缩放，避免被 Ui.densPx 误判成 4:3 屏缩一圈。 */
+    void setDensOverride(float v) {
+        if (v > 0 && Math.abs(v - densOverride) > 0.0001f) {
+            densOverride = v;
+            dens = v;
+            barH = (int) (52 * dens);
+            touchSlop = Math.max(12f, 8f * dens);
+            invalidate();
+        }
+    }
+
+    void setModeListener(Runnable r) { modeListener = r; }
+
+    private void modeChanged() { if (modeListener != null) modeListener.run(); }
+
+    /** 当前是否处于「预览」模式（上屏左右分屏：左预览 + 右对侧匣）；图片全屏查看时不分屏。 */
+    boolean isSplitPreview() { return mode == MODE_PREVIEW && !imgFull; }
+
     void setLocation(File dir, int count) {
         locDir = dir;
         locCount = count;
@@ -302,6 +322,7 @@ final class ShowView extends View {
         imgFull = !imgFull;
         panX = 0f;
         panY = 0f;
+        modeChanged();
         invalidate();
         return true;
     }
@@ -311,12 +332,14 @@ final class ShowView extends View {
     void exitImageFull() {
         if (!imgFull) return;
         imgFull = false;
+        modeChanged();
         invalidate();
     }
 
     void showWebShare() {
         mode = MODE_SHARE;
         resetScroll();
+        modeChanged();
         invalidate();
     }
 
@@ -324,6 +347,7 @@ final class ShowView extends View {
         mode = MODE_PREVIEW;
         resetScroll();
         imgFull = false;
+        modeChanged();
         panX = 0f;
         panY = 0f;
         final int gen = ++pvGen;
@@ -360,6 +384,7 @@ final class ShowView extends View {
     void showOverview() {
         mode = MODE_OVERVIEW;
         resetScroll();
+        modeChanged();
         if (ov != null && ov.ready && System.currentTimeMillis() - ovAt < 15000) {
             invalidate();
             return;
@@ -391,6 +416,7 @@ final class ShowView extends View {
     void showTarget(boolean move, List<File> src, String sizeText, long bytes, boolean bytesReady, File dest) {
         mode = MODE_TARGET;
         resetScroll();
+        modeChanged();
         tMove = move;
         tSrc = src == null ? new ArrayList<File>() : src;
         tCount = tSrc.size();
@@ -405,6 +431,7 @@ final class ShowView extends View {
                       long doneBytes, long totalBytes, long speed, File dest) {
         mode = MODE_PROGRESS;
         resetScroll();
+        modeChanged();
         prKind = move ? 1 : 0;
         prMove = move;
         prDone = doneItems;
@@ -422,6 +449,7 @@ final class ShowView extends View {
                         long speedItems, File dest) {
         mode = MODE_PROGRESS;
         resetScroll();
+        modeChanged();
         prKind = kind;
         prMove = false;
         prDone = doneItems;
@@ -442,6 +470,7 @@ final class ShowView extends View {
                     String[] labels, String[] values, int[] colors) {
         mode = MODE_RESULT;
         resetScroll();
+        modeChanged();
         msgOk = ok;
         msgTitle = title == null ? "" : title;
         msgDetail = detail == null ? "" : detail;
@@ -455,6 +484,7 @@ final class ShowView extends View {
     void showMessage(String title, String detail, String hint, int color) {
         mode = MODE_MESSAGE;
         resetScroll();
+        modeChanged();
         msgTitle = title == null ? "" : title;
         msgDetail = detail == null ? "" : detail;
         msgHint = hint == null ? "" : hint;
@@ -1350,7 +1380,7 @@ final class ShowView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
-        if (w > 0 && h > 0) dens = Ui.densPx(w, h);   // 按 View 真实像素自适应
+        if (w > 0 && h > 0) dens = densOverride > 0 ? densOverride : Ui.densPx(w, h);   // 按 View 真实像素自适应（分屏时固定用整屏基准）
         barH = (int) (52 * dens);
         touchSlop = Math.max(12f, 8f * dens);
     }
@@ -1452,15 +1482,15 @@ final class ShowView extends View {
         Ui.rr(c, r, 12 * d, 12 * d, p);
         p.setStyle(Paint.Style.FILL);
         p.setColor(accent);
-        Ui.rr(c, new RectF(r.left, r.top + 16 * d, r.left + 4 * d, r.bottom - 16 * d), 2 * d, 2 * d, p);
+        Ui.rr(c, new RectF(r.left, r.top + 13 * d, r.left + 3.6f * d, r.bottom - 13 * d), 2 * d, 2 * d, p);
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Ui.F);
-        p.setTextSize(10.5f * d);
+        p.setTextSize(9.8f * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText(Ui.fit(p, label, r.width() - 30 * d), r.left + 14 * d, r.top + 22 * d, p);
+        c.drawText(Ui.fit(p, label, r.width() - 24 * d), r.left + 12 * d, r.top + 18 * d, p);
         p.setTypeface(Ui.FB);
         p.setColor(Ui.TXT);
-        autoText(c, value, r.left + 14 * d, r.bottom - 16 * d, r.width() - 30 * d, 18f, 11f, d);
+        autoText(c, value, r.left + 12 * d, r.bottom - 13 * d, r.width() - 24 * d, 15.5f, 9.5f, d);
     }
 
     /** 结果页 KPI：数值居中在上，标签在下，顶部色条 */
@@ -1743,7 +1773,8 @@ final class ShowView extends View {
             return;
         }
         float bodyTop = drawHeader(c, w, d, v);
-        float pad = 22 * d, bot = h - 14 * d, fullW = w - 2 * pad;
+        // v1.60：分屏后预览变窄，左右留白收窄、上下更紧凑
+        float pad = 16 * d, bot = h - 10 * d, fullW = w - 2 * pad;
         if (v.loading) {
             card(c, pad, bodyTop, w - pad, bot, 14 * d, d);
             p.setTextAlign(Paint.Align.CENTER);
@@ -1793,49 +1824,50 @@ final class ShowView extends View {
     }
 
     private float drawHeader(Canvas c, int w, float d, Pv v) {
-        float pad = 22 * d;
-        float y0 = barH + 14 * d;
-        float box = 84 * d;
+        // v1.60：页头压缩一档（图标 84→62dp、标题 23→18dp、chip 24→20dp），给下面的内容腾高度
+        float pad = 16 * d;
+        float y0 = barH + 10 * d;
+        float box = 62 * d;
         RectF badge = new RectF(pad, y0, pad + box, y0 + box);
         if (v.loading) {
             p.setColor(0xFFE9EEF5);
-            Ui.rr(c, badge, 16 * d, 16 * d, p);
+            Ui.rr(c, badge, 14 * d, 14 * d, p);
         } else {
             drawBadge(c, badge, v, d);
         }
-        float tx = pad + box + 16 * d;
+        float tx = pad + box + 12 * d;
         float tw = w - tx - pad;
         p.setTextAlign(Paint.Align.LEFT);
         p.setTypeface(Ui.FB);
-        p.setTextSize(23 * d);
+        p.setTextSize(18 * d);
         p.setColor(Ui.TXT);
-        c.drawText(Ui.fit(p, v.name, tw), tx, y0 + 28 * d, p);
+        c.drawText(Ui.fit(p, v.name, tw), tx, y0 + 21 * d, p);
 
-        float cx = tx, cy = y0 + 40 * d, ch = 24 * d;
+        float cx = tx, cy = y0 + 29 * d, ch = 20 * d;
         for (int i = 0; i < v.chipText.size(); i++) {
             String t = v.chipText.get(i);
             p.setTypeface(i == 0 ? Ui.FB : Ui.F);
-            p.setTextSize(11.5f * d);
-            float pw = p.measureText(t) + 18 * d;
+            p.setTextSize(10.2f * d);
+            float pw = p.measureText(t) + 15 * d;
             if (cx + pw > w - pad) break;
             RectF r = new RectF(cx, cy, cx + pw, cy + ch);
             p.setColor(v.chipBg.get(i));
             Ui.rr(c, r, ch / 2, ch / 2, p);
             p.setColor(v.chipFg.get(i));
             p.setTextAlign(Paint.Align.CENTER);
-            c.drawText(t, r.centerX(), r.centerY() + 4.1f * d, p);
+            c.drawText(t, r.centerX(), r.centerY() + 3.5f * d, p);
             p.setTextAlign(Paint.Align.LEFT);
-            cx += pw + 6 * d;
+            cx += pw + 5 * d;
         }
         p.setTypeface(Ui.F);
-        p.setTextSize(11.5f * d);
+        p.setTextSize(10.2f * d);
         p.setColor(Ui.TXT_FAINT);
-        c.drawText(Ui.fit(p, v.path, tw), tx, y0 + 80 * d, p);
-        return y0 + box + 12 * d;
+        c.drawText(Ui.fit(p, v.path, tw), tx, y0 + box - 4.5f * d, p);
+        return y0 + box + 8 * d;
     }
 
     private void drawBadge(Canvas c, RectF b, Pv v, float d) {
-        float rad = 16 * d;
+        float rad = 14 * d;
         if (v.kind == K_IMG || v.kind == K_VIDEO || (v.kind == K_AUDIO && v.bmp != null)) {
             p.setColor(SOFT);
             Ui.rr(c, b, rad, rad, p);
@@ -1843,21 +1875,21 @@ final class ShowView extends View {
             drawBitmapRounded(c, v.bmp, in, rad - 3 * d, true);
             if (v.kind == K_VIDEO) {
                 p.setColor(0xE6FFFFFF);
-                c.drawCircle(b.centerX(), b.centerY(), 15 * d, p);
+                c.drawCircle(b.centerX(), b.centerY(), 11.5f * d, p);
                 Path t = new Path();
-                t.moveTo(b.centerX() - 4 * d, b.centerY() - 7 * d);
-                t.lineTo(b.centerX() - 4 * d, b.centerY() + 7 * d);
-                t.lineTo(b.centerX() + 8 * d, b.centerY());
+                t.moveTo(b.centerX() - 3 * d, b.centerY() - 5.2f * d);
+                t.lineTo(b.centerX() - 3 * d, b.centerY() + 5.2f * d);
+                t.lineTo(b.centerX() + 6 * d, b.centerY());
                 t.close();
                 p.setColor(Ui.BTN_PRIMARY);
                 c.drawPath(t, p);
                 // 时长小条
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTypeface(Ui.FB);
-                p.setTextSize(9 * d);
+                p.setTextSize(8 * d);
                 String ds = v.durText;
-                float dw = p.measureText(ds) + 10 * d;
-                RectF dr = new RectF(b.centerX() - dw / 2, b.bottom - 19 * d, b.centerX() + dw / 2, b.bottom - 5 * d);
+                float dw = p.measureText(ds) + 8 * d;
+                RectF dr = new RectF(b.centerX() - dw / 2, b.bottom - 15 * d, b.centerX() + dw / 2, b.bottom - 3 * d);
                 p.setColor(0xCC111418);
                 Ui.rr(c, dr, 7 * d, 7 * d, p);
                 p.setColor(0xFFFFFFFF);
@@ -1869,7 +1901,7 @@ final class ShowView extends View {
         if (v.kind == K_APK && v.bmp != null) {
             p.setColor(Ui.OK_BG);
             Ui.rr(c, b, rad, rad, p);
-            RectF ib = new RectF(b.left + 10 * d, b.top + 10 * d, b.right - 10 * d, b.bottom - 10 * d);
+            RectF ib = new RectF(b.left + 8 * d, b.top + 8 * d, b.right - 8 * d, b.bottom - 8 * d);
             c.drawBitmap(v.bmp, null, ib, null);
             return;
         }
@@ -1891,29 +1923,57 @@ final class ShowView extends View {
         if (label.length() > 4) label = label.substring(0, 4);
         p.setColor(0xFFFFFFFF);
         p.setTypeface(Ui.FB);
-        p.setTextSize((label.length() <= 2 ? 24 : 16) * d);
+        p.setTextSize((label.length() <= 2 ? 19 : 12.5f) * d);
         p.setTextAlign(Paint.Align.CENTER);
-        c.drawText(label, b.centerX(), b.centerY() + (label.length() <= 2 ? 8.5f : 5.5f) * d, p);
+        c.drawText(label, b.centerX(), b.centerY() + (label.length() <= 2 ? 6.6f : 4.4f) * d, p);
         p.setTextAlign(Paint.Align.LEFT);
     }
 
     /* ---------- 文件夹 ---------- */
 
-    private void drawDir(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
-        float th = 48 * d, gap = 10 * d, tw4 = (fullW - 3 * gap) / 4f;
-        for (int i = 0; i < 4 && i < v.tiles.size(); i++) {
-            Kt t = v.tiles.get(i);
-            float x = pad + i * (tw4 + gap);
-            tile(c, new RectF(x, top, x + tw4, top + th), t.k, t.v, t.color, d);
-        }
-        float by = top + th + 10 * d;
-        float leftW = Math.round(fullW * 0.66f);
-        RectF lc = new RectF(pad, by, pad + leftW, bot);
-        RectF rc = new RectF(lc.right + 12 * d, by, pad + fullW, bot);
-        card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
-        card(c, rc.left, rc.top, rc.right, rc.bottom, 14 * d, d);
+    /** v1.60：一行小指标 chip（圆点 + 淡色标签 + 加粗数值），替代原来的 4 张大指标卡。 */
+    private float statChip(Canvas c, float x, float y, float h, String label, String value, int accent, float d, float maxRight) {
+        p.setTypeface(Ui.F);
+        p.setTextSize(10.5f * d);
+        float lw = p.measureText(label);
+        p.setTypeface(Ui.FB);
+        p.setTextSize(11.5f * d);
+        float vw = p.measureText(value);
+        float w = 11 * d + 6 * d + lw + 5 * d + Math.min(vw, 74 * d) + 11 * d;
+        if (x + w > maxRight) return x;
+        RectF r = new RectF(x, y, x + w, y + h);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFFFFFFFF);
+        Ui.rr(c, r, 6 * d, 6 * d, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(accent);
+        c.drawCircle(x + 11 * d, y + h / 2f, 3.4f * d, p);
+        p.setTextAlign(Paint.Align.LEFT);
+        p.setTypeface(Ui.F);
+        p.setTextSize(10.5f * d);
+        p.setColor(Ui.TXT_FAINT);
+        c.drawText(label, x + 18 * d, y + h * 0.66f, p);
+        p.setTypeface(Ui.FB);
+        p.setTextSize(11.5f * d);
+        p.setColor(Ui.TXT);
+        c.drawText(Ui.fit(p, value, 74 * d), x + 18 * d + lw + 5 * d, y + h * 0.66f, p);
+        p.setTypeface(Ui.F);
+        return x + w + 6 * d;
+    }
 
-        // v1.42：左卡「目录内容」网格支持触摸拖动滚动（3 行可见，超出可拖）
+    private void drawDir(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        // v1.60：去掉「类型分布」「最大项目」右卡与 4 张大指标卡 → 一行小 chip + 整宽目录内容卡
+        float chipH = 28 * d;
+        float cx = pad;
+        for (int i = 0; i < 3 && i < v.tiles.size(); i++) {
+            Kt t = v.tiles.get(i);
+            cx = statChip(c, cx, top, chipH, t.k, t.v, t.color, d, pad + fullW);
+        }
+        float by = top + chipH + 8 * d;
+        RectF lc = new RectF(pad, by, pad + fullW, bot);
+        card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
+
+        // 「目录内容」网格支持触摸拖动滚动（3 行可见，超出可拖）
         float gy = lc.top + 34 * d;
         float gBot = lc.bottom - 8 * d;
         int cols = 4;
@@ -1940,113 +2000,41 @@ final class ShowView extends View {
         sectionTitle(c, lc.left + 14 * d, lc.top + 22 * d, L.t("目录内容"), dirRight, lc.right - 14 * d, d);
         if (v.total == 0) {
             drawEmptyFolder(c, lc, d);
-        } else {
-            c.save();
-            c.clipRect(lc.left + 4 * d, gy, lc.right - 4 * d, gBot);
-            int r0 = Math.max(0, (int) (scrollY / chh));
-            int r1 = Math.min(nRows - 1, (int) ((scrollY + (gBot - gy)) / chh) + 1);
-            for (int row = r0; row <= r1; row++) {
-                for (int col = 0; col < cols; col++) {
-                    int i = row * cols + col;
-                    if (i >= v.rows.size()) break;
-                    float x = lc.left + 10 * d + col * cw;
-                    float y = gy + row * chh - scrollY;
-                    Row r = v.rows.get(i);
-                    float isz = 32 * d;
-                    float iy = y + (chh - isz) / 2f - 2 * d;
-                    RectF ib = new RectF(x + 2 * d, iy, x + 2 * d + isz, iy + isz);
-                    String lb = r.dir ? L.t("目录") : shortExt(Ui.ext(r.name));
-                    float fs = lb.length() <= 2 ? 10.5f * d : (lb.length() == 3 ? 8.5f * d : 7.5f * d);
-                    iconBox(c, ib, lb, r.color, fs, d);
-                    float ttx = ib.right + 6 * d, tmax = cw - (ttx - x) - 6 * d;
-                    p.setTypeface(Ui.FB);
-                    p.setTextSize(12 * d);
-                    p.setColor(Ui.TXT);
-                    c.drawText(Ui.fit(p, r.name, tmax), ttx, iy + 13 * d, p);
-                    p.setTypeface(Ui.F);
-                    p.setTextSize(10.5f * d);
-                    p.setColor(Ui.TXT_FAINT);
-                    c.drawText(Ui.fit(p, r.sub, tmax), ttx, iy + 28 * d, p);
-                }
-            }
-            c.restore();
-            drawVScroll(c, maxScrollY, scrollY, gy + 2 * d, gBot - 2 * d, lc.right - 8 * d, d);
-            p.setTextAlign(Paint.Align.LEFT);
-            p.setTypeface(Ui.F);
-            p.setTextSize(12 * d);
-        }
-
-        // 右卡：类型分布
-        float rx = rc.left + 14 * d, rw = rc.width() - 28 * d;
-        sectionTitle(c, rx, rc.top + 22 * d, L.t("类型分布"), "", rc.right - 14 * d, d);
-        if (v.catNames.length == 0) {
-            p.setTypeface(Ui.F);
-            p.setTextSize(12 * d);
-            p.setColor(Ui.TXT_FAINT);
-            c.drawText(L.t("暂无内容"), rx, rc.top + 60 * d, p);
             return;
         }
-        float barY = rc.top + 34 * d, bh = 14 * d;
-        long sum = 0;
-        for (long b : v.catBytes) sum += b;
-        p.setColor(SOFT);
-        Ui.rr(c, new RectF(rx, barY, rx + rw, barY + bh), bh / 2, bh / 2, p);
-        if (sum > 0) {
-            float x = rx;
-            for (int i = 0; i < v.catBytes.length; i++) {
-                if (v.catBytes[i] <= 0) continue;
-                float seg = rw * v.catBytes[i] / (float) sum;
-                float sw = Math.max(3 * d, seg - 2 * d);
-                p.setColor(v.catColors[i]);
-                Ui.rr(c, new RectF(x, barY, Math.min(rx + rw, x + sw), barY + bh), bh / 2, bh / 2, p);
-                x += seg;
-            }
-        }
-        float ly = barY + bh + 12 * d, rowH = 26 * d;
-        for (int i = 0; i < v.catNames.length && i < 6; i++) {
-            float y = ly + i * rowH;
-            p.setColor(v.catColors[i]);
-            c.drawCircle(rx + 5 * d, y + 12 * d, 4.5f * d, p);
-            p.setTypeface(Ui.F);
-            p.setTextSize(12 * d);
-            p.setColor(Ui.TXT);
-            c.drawText(v.catNames[i], rx + 16 * d, y + 16 * d, p);
-            p.setTextAlign(Paint.Align.RIGHT);
-            p.setTextSize(11 * d);
-            p.setColor(Ui.TXT_SUB);
-            long b = v.catBytes[i];
-            String s = v.catCounts[i] + L.t(" 项 · ") + FileOps.sizeText(b) + " · " + Math.round(b * 100f / Math.max(1, sum)) + "%";
-            c.drawText(Ui.fit(p, s, rw - 70 * d), rx + rw, y + 16 * d, p);
-            p.setTextAlign(Paint.Align.LEFT);
-        }
-
-        // 右下：最大项目 Top 3（分类条目较少、放得下时才画）
-        float nLy = ly + v.catNames.length * rowH;
-        float topY = rc.bottom - 92 * d;
-        if (!v.top.isEmpty() && nLy + 8 * d <= topY - 16 * d) {
-            p.setColor(LINE);
-            c.drawRect(rx, topY - 16 * d, rx + rw, topY - 15 * d, p);
-            p.setTypeface(Ui.FB);
-            p.setTextSize(11 * d);
-            p.setColor(Ui.TXT_FAINT);
-            p.setTextAlign(Paint.Align.LEFT);
-            c.drawText(L.t("最大项目"), rx, topY, p);
-            for (int i = 0; i < v.top.size(); i++) {
-                Row r = v.top.get(i);
-                float ty = topY + 14 * d + (i + 1) * 21 * d;
-                p.setColor(r.color);
-                c.drawCircle(rx + 4 * d, ty - 4 * d, 3.5f * d, p);
-                p.setTypeface(Ui.F);
-                p.setTextSize(11.5f * d);
+        c.save();
+        c.clipRect(lc.left + 4 * d, gy, lc.right - 4 * d, gBot);
+        int r0 = Math.max(0, (int) (scrollY / chh));
+        int r1 = Math.min(nRows - 1, (int) ((scrollY + (gBot - gy)) / chh) + 1);
+        for (int row = r0; row <= r1; row++) {
+            for (int col = 0; col < cols; col++) {
+                int i = row * cols + col;
+                if (i >= v.rows.size()) break;
+                float x = lc.left + 10 * d + col * cw;
+                float y = gy + row * chh - scrollY;
+                Row r = v.rows.get(i);
+                float isz = 32 * d;
+                float iy = y + (chh - isz) / 2f - 2 * d;
+                RectF ib = new RectF(x + 2 * d, iy, x + 2 * d + isz, iy + isz);
+                String lb = r.dir ? L.t("目录") : shortExt(Ui.ext(r.name));
+                float fs = lb.length() <= 2 ? 10.5f * d : (lb.length() == 3 ? 8.5f * d : 7.5f * d);
+                iconBox(c, ib, lb, r.color, fs, d);
+                float ttx = ib.right + 6 * d, tmax = cw - (ttx - x) - 6 * d;
+                p.setTypeface(Ui.FB);
+                p.setTextSize(12 * d);
                 p.setColor(Ui.TXT);
-                c.drawText(Ui.fit(p, r.name, rw - 86 * d), rx + 14 * d, ty, p);
-                p.setTextAlign(Paint.Align.RIGHT);
+                c.drawText(Ui.fit(p, r.name, tmax), ttx, iy + 13 * d, p);
+                p.setTypeface(Ui.F);
                 p.setTextSize(10.5f * d);
-                p.setColor(Ui.TXT_SUB);
-                c.drawText(FileOps.sizeText(r.bytes), rx + rw, ty, p);
-                p.setTextAlign(Paint.Align.LEFT);
+                p.setColor(Ui.TXT_FAINT);
+                c.drawText(Ui.fit(p, r.sub, tmax), ttx, iy + 28 * d, p);
             }
         }
+        c.restore();
+        drawVScroll(c, maxScrollY, scrollY, gy + 2 * d, gBot - 2 * d, lc.right - 8 * d, d);
+        p.setTextAlign(Paint.Align.LEFT);
+        p.setTypeface(Ui.F);
+        p.setTextSize(12 * d);
     }
 
     private void drawEmptyFolder(Canvas c, RectF lc, float d) {
@@ -2106,6 +2094,55 @@ final class ShowView extends View {
     /* ---------- 图片 ---------- */
 
     private void drawImage(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        if (narrowSplit(fullW, d)) {
+            // v1.60 窄预览：上图下信息（单卡），主色调横排在底部
+            RectF ic = new RectF(pad, top, pad + fullW, bot);
+            card(c, ic.left, ic.top, ic.right, ic.bottom, 14 * d, d);
+            float infoH = 118 * d;
+            RectF area = new RectF(ic.left + 12 * d, ic.top + 12 * d, ic.right - 12 * d, ic.bottom - infoH - 4 * d);
+            Bitmap b = v.bmp;
+            float sc = Math.min(area.width() / b.getWidth(), area.height() / b.getHeight());
+            float dw = b.getWidth() * sc, dh = b.getHeight() * sc;
+            float dx = area.left + (area.width() - dw) / 2f, dy = area.top + (area.height() - dh) / 2f;
+            RectF dst = new RectF(dx, dy, dx + dw, dy + dh);
+            imgRect.set(dst);
+            imgRectValid = true;
+            p.setColor(SOFT);
+            Ui.rr(c, new RectF(dst.left - 3 * d, dst.top - 3 * d, dst.right + 3 * d, dst.bottom + 3 * d), 10 * d, 10 * d, p);
+            drawBitmapRounded(c, b, dst, 8 * d, false);
+            float sy = ic.bottom - infoH;
+            p.setColor(Ui.DIVIDER);
+            c.drawRect(ic.left + 12 * d, sy, ic.right - 12 * d, sy + 1.5f * d, p);
+            kvGrid(c, v.kvs, ic.left + 14 * d, sy + 22 * d, ic.width() - 28 * d, d);
+            float py = ic.bottom - 19 * d;
+            p.setTypeface(Ui.FB);
+            p.setTextSize(10 * d);
+            p.setColor(Ui.TXT_FAINT);
+            String pal = L.t("主色调");
+            c.drawText(pal, ic.left + 14 * d, py, p);
+            float sx0 = ic.left + 14 * d + p.measureText(pal) + 10 * d;
+            float sz = 16 * d, gapS = 6 * d;
+            for (int i = 0; i < v.palette.length; i++) {
+                float sx = sx0 + i * (sz + gapS);
+                if (sx + sz > ic.right - 12 * d) break;
+                RectF sw = new RectF(sx, py - sz + 2 * d, sx + sz, py + 2 * d);
+                p.setColor(v.palette[i]);
+                Ui.rr(c, sw, 4 * d, 4 * d, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(1f * d);
+                p.setColor(LINE);
+                Ui.rr(c, sw, 4 * d, 4 * d, p);
+                p.setStyle(Paint.Style.FILL);
+            }
+            p.setTextAlign(Paint.Align.RIGHT);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(10 * d);
+            p.setColor(Ui.ACCENT);
+            c.drawText(L.t("点图全屏 ⤢"), ic.right - 14 * d, py, p);
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(Ui.F);
+            return;
+        }
         float leftW = Math.round(fullW * 0.655f);
         RectF lc = new RectF(pad, top, pad + leftW, bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);
@@ -2114,10 +2151,11 @@ final class ShowView extends View {
 
         Bitmap b = v.bmp;
         float capH = 22 * d;
-        float areaW = lc.width() - 24 * d, areaH = lc.height() - 24 * d - capH;
+        // v1.60：顶部让出 16dp 给「点图全屏 ⤢」提示，不再压在图片上
+        float areaW = lc.width() - 24 * d, areaH = lc.height() - 40 * d - capH;
         float sc = Math.min(areaW / b.getWidth(), areaH / b.getHeight());
         float dw = b.getWidth() * sc, dh = b.getHeight() * sc;
-        float dx = lc.left + 12 * d + (areaW - dw) / 2f, dy = lc.top + 12 * d + (areaH - dh) / 2f;
+        float dx = lc.left + 12 * d + (areaW - dw) / 2f, dy = lc.top + 28 * d + (areaH - dh) / 2f;
         RectF dst = new RectF(dx, dy, dx + dw, dy + dh);
         imgRect.set(dst);
         imgRectValid = true;
@@ -2168,6 +2206,32 @@ final class ShowView extends View {
                 p.setStyle(Paint.Style.FILL);
             }
         }
+    }
+
+    /** v1.60：分屏预览（上屏只剩约 56% 宽）时两栏并排会挤成一条缝 → 各类型改单栏上下排。 */
+    private boolean narrowSplit(float fullW, float d) { return fullW < 560 * d; }
+
+    /** v1.60：窄预览的两列键值网格（标签淡色左对齐 + 数值加粗右对齐），替代原来的竖排长列表。 */
+    private void kvGrid(Canvas c, List<Kt> kvs, float x, float y, float w, float d) {
+        float colW = w / 2f, rowH = 25 * d;
+        for (int i = 0; i < kvs.size(); i++) {
+            Kt k = kvs.get(i);
+            float cx = x + (i % 2) * colW;
+            float cy = y + (i / 2) * rowH;
+            p.setTypeface(Ui.F);
+            p.setTextSize(10.2f * d);
+            p.setColor(Ui.TXT_FAINT);
+            p.setTextAlign(Paint.Align.LEFT);
+            c.drawText(k.k, cx, cy, p);
+            float lw = p.measureText(k.k);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(11.2f * d);
+            p.setColor(Ui.TXT);
+            p.setTextAlign(Paint.Align.RIGHT);
+            c.drawText(Ui.fit(p, k.v, colW - lw - 16 * d), cx + colW - 12 * d, cy, p);
+            p.setTextAlign(Paint.Align.LEFT);
+        }
+        p.setTypeface(Ui.F);
     }
 
     private void drawKvList(Canvas c, List<Kt> kvs, float x, float y, float rw, float rowH, float labelW, float d) {
@@ -2222,6 +2286,49 @@ final class ShowView extends View {
     /* ---------- 视频 ---------- */
 
     private void drawVideo(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        if (narrowSplit(fullW, d)) {
+            // v1.60 窄预览：上缩略图卡 + 下信息卡（两列键值）
+            float infoH = 104 * d;
+            RectF tc = new RectF(pad, top, pad + fullW, bot - infoH - 10 * d);
+            card(c, tc.left, tc.top, tc.right, tc.bottom, 14 * d, d);
+            Bitmap b = v.bmp;
+            float capH = 24 * d;
+            float areaW = tc.width() - 24 * d, areaH = tc.height() - 20 * d - capH;
+            float sc = Math.min(areaW / b.getWidth(), areaH / b.getHeight());
+            float dw = b.getWidth() * sc, dh = b.getHeight() * sc;
+            float dx = tc.left + 12 * d + (areaW - dw) / 2f, dy = tc.top + 10 * d + (areaH - dh) / 2f;
+            RectF fr = new RectF(dx, dy, dx + dw, dy + dh);
+            p.setColor(0xFF111418);
+            Ui.rr(c, fr, 10 * d, 10 * d, p);
+            drawBitmapRounded(c, b, fr, 10 * d, false);
+            p.setColor(0xD9FFFFFF);
+            c.drawCircle(fr.centerX(), fr.centerY(), 15 * d, p);
+            Path tri = new Path();
+            tri.moveTo(fr.centerX() - 4.5f * d, fr.centerY() - 7.5f * d);
+            tri.lineTo(fr.centerX() - 4.5f * d, fr.centerY() + 7.5f * d);
+            tri.lineTo(fr.centerX() + 8 * d, fr.centerY());
+            tri.close();
+            p.setColor(Ui.BTN_PRIMARY);
+            c.drawPath(tri, p);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(9.5f * d);
+            float pw = p.measureText(v.durText) + 12 * d;
+            RectF dr = new RectF(fr.right - pw - 6 * d, fr.bottom - 23 * d, fr.right - 6 * d, fr.bottom - 6 * d);
+            p.setColor(0xCC111418);
+            Ui.rr(c, dr, 8 * d, 8 * d, p);
+            p.setColor(0xFFFFFFFF);
+            p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(v.durText, dr.centerX(), dr.centerY() + 3.4f * d, p);
+            p.setTypeface(Ui.F);
+            p.setTextSize(10.5f * d);
+            p.setColor(Ui.TXT_SUB);
+            c.drawText(Ui.fit(p, v.caption + L.t(" · A 播放"), tc.width() - 24 * d), tc.centerX(), tc.bottom - 7 * d, p);
+            p.setTextAlign(Paint.Align.LEFT);
+            RectF ic = new RectF(pad, tc.bottom + 10 * d, pad + fullW, bot);
+            card(c, ic.left, ic.top, ic.right, ic.bottom, 14 * d, d);
+            kvGrid(c, v.kvs, ic.left + 14 * d, ic.top + 22 * d, ic.width() - 28 * d, d);
+            return;
+        }
         float leftW = Math.round(fullW * 0.655f);
         RectF lc = new RectF(pad, top, pad + leftW, bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);
@@ -2299,6 +2406,66 @@ final class ShowView extends View {
     /* ---------- 音频 ---------- */
 
     private void drawAudio(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        if (narrowSplit(fullW, d)) {
+            // v1.60 窄预览：单卡——左上封面 + 标题，中间两列键值，底部音质条
+            RectF lc = new RectF(pad, top, pad + fullW, bot);
+            card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
+            float asz = 66 * d;
+            float ax = lc.left + 14 * d, ay = lc.top + 14 * d;
+            if (v.bmp != null) {
+                p.setColor(SOFT);
+                Ui.rr(c, new RectF(ax - 5 * d, ay - 5 * d, ax + asz + 5 * d, ay + asz + 5 * d), 12 * d, 12 * d, p);
+                drawBitmapRounded(c, v.bmp, new RectF(ax, ay, ax + asz, ay + asz), 10 * d, true);
+            } else {
+                float ccx = ax + asz / 2f, ccy = ay + asz / 2f;
+                p.setColor(0xFFF8E3EC);
+                c.drawCircle(ccx, ccy, asz / 2f, p);
+                p.setColor(0xFFF0C3D6);
+                c.drawCircle(ccx, ccy, asz / 2f - 8 * d, p);
+                p.setColor(CAT_COLORS[2]);
+                c.drawCircle(ccx, ccy, asz / 2f - 18 * d, p);
+                p.setColor(0xFFFFFFFF);
+                c.drawCircle(ccx, ccy, 4.5f * d, p);
+            }
+            float tx = ax + asz + 12 * d, tw = lc.right - 14 * d - tx;
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(15 * d);
+            p.setColor(Ui.TXT);
+            c.drawText(Ui.fit(p, v.audioTitle, tw), tx, ay + 26 * d, p);
+            p.setTypeface(Ui.F);
+            p.setTextSize(10.5f * d);
+            p.setColor(Ui.TXT_SUB);
+            c.drawText(Ui.fit(p, v.audioSub, tw), tx, ay + 46 * d, p);
+
+            float rx = lc.left + 14 * d, rw = lc.width() - 28 * d;
+            float pbBot = lc.bottom - 10 * d, pbTop = pbBot - 48 * d;
+            RectF pb = new RectF(rx, pbTop, rx + rw, pbBot);
+            p.setColor(SOFT);
+            Ui.rr(c, pb, 10 * d, 10 * d, p);
+            p.setColor(v.aqColor);
+            c.drawCircle(pb.left + 14 * d, pbTop + 17 * d, 4.2f * d, p);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(12 * d);
+            p.setColor(Ui.TXT);
+            c.drawText(v.aqLabel, pb.left + 25 * d, pbTop + 21 * d, p);
+            if (!v.aqBit.isEmpty()) {
+                p.setTypeface(Ui.F);
+                p.setTextSize(10 * d);
+                p.setColor(Ui.TXT_SUB);
+                p.setTextAlign(Paint.Align.RIGHT);
+                c.drawText(v.aqBit, pb.right - 10 * d, pbTop + 20 * d, p);
+                p.setTextAlign(Paint.Align.LEFT);
+            }
+            p.setTypeface(Ui.F);
+            p.setTextSize(9.8f * d);
+            p.setColor(Ui.TXT_SUB);
+            c.drawText(Ui.fit(p, v.aqDesc, rw - 20 * d), pb.left + 10 * d, pbTop + 38 * d, p);
+
+            float y0 = ay + asz + 18 * d;
+            kvGrid(c, v.kvs, lc.left + 14 * d, y0 + 8 * d, lc.width() - 28 * d, d);
+            return;
+        }
         float leftW = Math.round(fullW * 0.50f);
         RectF lc = new RectF(pad, top, pad + leftW, bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);
@@ -2464,14 +2631,59 @@ final class ShowView extends View {
     /* ---------- APK ---------- */
 
     private void drawApk(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        if (narrowSplit(fullW, d)) {
+            // v1.60 窄预览：单卡——左图标 + 右名称/包名/安装状态，下面 3×2 小指标卡
+            RectF lc = new RectF(pad, top, pad + fullW, bot);
+            card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
+            float isz = 56 * d, ix = lc.left + 14 * d, iy = lc.top + 14 * d;
+            if (v.bmp != null) {
+                c.drawBitmap(v.bmp, null, new RectF(ix, iy, ix + isz, iy + isz), null);
+            } else {
+                p.setColor(Ui.OK_BG);
+                Ui.rr(c, new RectF(ix, iy, ix + isz, iy + isz), 12 * d, 12 * d, p);
+            }
+            float tx = ix + isz + 12 * d, tw = lc.right - 14 * d - tx;
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(16 * d);
+            p.setColor(Ui.TXT);
+            c.drawText(Ui.fit(p, v.appLabel, tw), tx, iy + 18 * d, p);
+            p.setTypeface(Ui.F);
+            p.setTextSize(10.2f * d);
+            p.setColor(Ui.TXT_SUB);
+            c.drawText(Ui.fit(p, v.appPkg, tw), tx, iy + 34 * d, p);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(10.5f * d);
+            float pw = p.measureText(v.installState) + 20 * d;
+            float ph = 21 * d;
+            RectF pr = new RectF(tx, iy + 42 * d, tx + pw, iy + 42 * d + ph);
+            p.setColor(v.installBg);
+            Ui.rr(c, pr, ph / 2, ph / 2, p);
+            p.setColor(v.installFg);
+            p.setTextAlign(Paint.Align.CENTER);
+            c.drawText(v.installState, pr.centerX(), pr.centerY() + 3.7f * d, p);
+            p.setTextAlign(Paint.Align.LEFT);
+            float my = iy + isz + 14 * d;
+            float gap = 8 * d;
+            float mw = (lc.width() - 28 * d - 2 * gap) / 3f;
+            float mh = Math.min(56 * d, (lc.bottom - 12 * d - my - gap) / 2f);
+            for (int i = 0; i < 6 && i < v.tiles.size(); i++) {
+                int col = i % 3, row = i / 3;
+                float x = lc.left + 14 * d + col * (mw + gap);
+                float y = my + row * (mh + gap);
+                Kt t = v.tiles.get(i);
+                tile(c, new RectF(x, y, x + mw, y + mh), t.k, t.v, t.color, d);
+            }
+            return;
+        }
         float leftW = Math.round(fullW * 0.555f);
         RectF lc = new RectF(pad, top, pad + leftW, bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);
         card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
 
         float cx = lc.centerX();
-        float isz = 96 * d;
-        float iy = lc.top + 44 * d;
+        float isz = 70 * d;
+        float iy = lc.top + 26 * d;
         if (v.bmp != null) {
             c.drawBitmap(v.bmp, null, new RectF(cx - isz / 2, iy, cx + isz / 2, iy + isz), null);
         } else {
@@ -2480,19 +2692,19 @@ final class ShowView extends View {
         }
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Ui.FB);
-        p.setTextSize(20 * d);
+        p.setTextSize(17 * d);
         p.setColor(Ui.TXT);
-        c.drawText(Ui.fit(p, v.appLabel, lc.width() - 30 * d), cx, iy + isz + 34 * d, p);
+        c.drawText(Ui.fit(p, v.appLabel, lc.width() - 24 * d), cx, iy + isz + 26 * d, p);
         p.setTypeface(Ui.F);
-        p.setTextSize(11.5f * d);
+        p.setTextSize(10.5f * d);
         p.setColor(Ui.TXT_SUB);
-        c.drawText(Ui.fit(p, v.appPkg, lc.width() - 30 * d), cx, iy + isz + 56 * d, p);
+        c.drawText(Ui.fit(p, v.appPkg, lc.width() - 24 * d), cx, iy + isz + 44 * d, p);
 
         p.setTypeface(Ui.FB);
-        p.setTextSize(12 * d);
-        float pw = p.measureText(v.installState) + 28 * d;
-        float ph = 26 * d;
-        float py = iy + isz + 70 * d;
+        p.setTextSize(11 * d);
+        float pw = p.measureText(v.installState) + 24 * d;
+        float ph = 23 * d;
+        float py = iy + isz + 54 * d;
         RectF pr = new RectF(cx - pw / 2, py, cx + pw / 2, py + ph);
         p.setColor(v.installBg);
         Ui.rr(c, pr, ph / 2, ph / 2, p);
@@ -2515,8 +2727,10 @@ final class ShowView extends View {
     /* ---------- 压缩包 ---------- */
 
     private void drawZip(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
-        float leftW = Math.round(fullW * 0.615f);
-        RectF lc = new RectF(pad, top, pad + leftW, bot);
+        boolean nar = narrowSplit(fullW, d);
+        float chipH = 32 * d;
+        float leftW = nar ? fullW : Math.round(fullW * 0.615f);
+        RectF lc = new RectF(pad, top, pad + leftW, nar ? bot - (2 * chipH + 10 * d) : bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);
         card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
 
@@ -2579,6 +2793,17 @@ final class ShowView extends View {
             c.drawText(Ui.fit(p, foot, lrw), lx, lc.bottom - 9 * d, p);
         }
 
+        if (nar) {
+            // v1.60 窄预览：列表卡占满上方，底部 2×2 小指标 chip（条目数 / 压缩后 / 解压后 / 压缩率）
+            float half = fullW / 2f;
+            for (int i = 0; i < v.tiles.size() && i < 4; i++) {
+                Kt t = v.tiles.get(i);
+                float x = pad + (i % 2) * half;
+                float y = i / 2 == 0 ? bot - 2 * chipH - 4 * d : bot - chipH;
+                statChip(c, x, y, chipH, t.k, t.v, t.color, d, x + half - 6 * d);
+            }
+            return;
+        }
         // 右侧：2×2 指标 + 体积对比
         float gap = 10 * d;
         float tw = (rc.width() - gap) / 2f, th = 56 * d;
@@ -2617,6 +2842,52 @@ final class ShowView extends View {
     /* ---------- 未知文件 ---------- */
 
     private void drawId(Canvas c, Pv v, float pad, float top, float bot, float fullW, float d) {
+        if (narrowSplit(fullW, d)) {
+            // v1.60 窄预览：单卡——左上类型徽标 + 名称/大小，下面两列键值 + 文件头
+            RectF lc = new RectF(pad, top, pad + fullW, bot);
+            card(c, lc.left, lc.top, lc.right, lc.bottom, 14 * d, d);
+            float bs = 54 * d;
+            RectF badge = new RectF(lc.left + 14 * d, lc.top + 14 * d, lc.left + 14 * d + bs, lc.top + 14 * d + bs);
+            drawBadge(c, badge, v, d);
+            float tx = badge.right + 12 * d, tw = lc.right - 14 * d - tx;
+            String tn = v.ext.isEmpty() ? L.t("未知类型文件") : v.ext.toUpperCase(Locale.ROOT) + L.t(" 文件");
+            p.setTextAlign(Paint.Align.LEFT);
+            p.setTypeface(Ui.FB);
+            p.setTextSize(15 * d);
+            p.setColor(Ui.TXT);
+            c.drawText(Ui.fit(p, tn, tw), tx, badge.top + 21 * d, p);
+            p.setTextSize(19 * d);
+            c.drawText(FileOps.sizeText(v.size), tx, badge.top + 44 * d, p);
+            p.setTypeface(Ui.F);
+            p.setTextSize(10 * d);
+            p.setColor(Ui.TXT_FAINT);
+            c.drawText(v.size + L.t(" 字节"), tx, badge.top + 59 * d, p);
+
+            float y0 = badge.bottom + 22 * d;
+            kvGrid(c, v.kvs, lc.left + 14 * d, y0, lc.width() - 28 * d, d);
+            float hy = y0 + ((v.kvs.size() + 1) / 2) * 25 * d + 6 * d;
+            p.setTypeface(Ui.FB);
+            p.setTextSize(10.5f * d);
+            p.setColor(Ui.TXT_FAINT);
+            c.drawText(L.t("文件头（前 48 字节）"), lc.left + 14 * d, hy, p);
+            if (!v.hex.isEmpty()) {
+                RectF hb = new RectF(lc.left + 14 * d, hy + 8 * d, lc.right - 14 * d, lc.bottom - 12 * d);
+                p.setColor(SOFT);
+                Ui.rr(c, hb, 8 * d, 8 * d, p);
+                p.setTypeface(Ui.FM);
+                p.setTextSize(10 * d);
+                p.setColor(Ui.TXT);
+                String[] lines = v.hex.split("\n");
+                float lh = 17 * d;
+                for (int i = 0; i < lines.length; i++) {
+                    float ly = hb.top + 15 * d + i * lh;
+                    if (ly > hb.bottom - 4 * d) break;
+                    c.drawText(Ui.fit(p, lines[i], hb.width() - 20 * d), hb.left + 10 * d, ly, p);
+                }
+                p.setTypeface(Ui.F);
+            }
+            return;
+        }
         float leftW = Math.round(fullW * 0.40f);
         RectF lc = new RectF(pad, top, pad + leftW, bot);
         RectF rc = new RectF(lc.right + 12 * d, top, pad + fullW, bot);

@@ -75,6 +75,10 @@ final class ConsoleView extends View {
     int mode = MODE_NORMAL;
     boolean panelFocus = false;   // false = 焦点在左侧列表；true = 焦点在右侧按钮区
     int panelIdx = 0;
+    // v1.61：跨屏联动——焦点在上屏对侧匣时，下屏列表选中行只留细灰线、信息卡改显示上屏选中项
+    boolean dimFocus;
+    File infoOverride;
+    private Runnable touchHook;
 
     private File preSearchDir;
     private String searchQuery, searchTitle, searchScope;
@@ -154,6 +158,23 @@ final class ConsoleView extends View {
     }
 
     void setListener(Listener l) { listener = l; }
+
+    /** v1.61：焦点离开下屏（在上屏对侧匣）时，下屏选中行改成细灰线。 */
+    void setDimFocus(boolean v) {
+        if (dimFocus != v) { dimFocus = v; invalidate(); }
+    }
+
+    /** v1.61：信息卡临时显示上屏选中项（null = 恢复显示下屏选中项）。 */
+    void setInfoOverride(File f) {
+        String a = f == null ? null : f.getAbsolutePath();
+        String b = infoOverride == null ? null : infoOverride.getAbsolutePath();
+        if (a == null ? b == null : a.equals(b)) return;
+        infoOverride = f;
+        invalidate();
+    }
+
+    /** v1.61：用户触摸下屏时回调（主界面把焦点从上屏收回下屏）。 */
+    void setTouchHook(Runnable r) { touchHook = r; }
 
     private void computeDims(int w, int h) {
         d = Ui.densPx(w, h);   // 按 View 真实像素自适应
@@ -1010,7 +1031,7 @@ final class ConsoleView extends View {
             }
             if (idx == selected) {
                 // v1.34：选中不改底色，只沿行内侧套同款亮黄框；焦点在右栏时只留细灰线，不抢焦点
-                if (panelFocus) {
+                if (panelFocus || dimFocus) {
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(2.5f * d);
                     p.setColor(0xFFB4BFCC);
@@ -1115,6 +1136,11 @@ final class ConsoleView extends View {
         } else if (mode == MODE_SEARCH) {
             l1 = searchTitle == null ? L.t("搜索") : searchTitle;
             l2 = searching ? L.t("搜索中…") : (L.t("结果 ") + entries.size() + L.t(" 项"));
+        } else if (infoOverride != null) {
+            // v1.61：焦点在上屏对侧匣时，信息卡显示上屏选中项
+            l1 = infoOverride.getName();
+            l2 = L.t("上屏 · ") + (infoOverride.isDirectory() ? L.t("文件夹") : FileOps.sizeText(infoOverride))
+                    + " · " + FileOps.timeText(infoOverride.lastModified());
         } else if (!marked.isEmpty()) {
             l1 = L.t("已标记 ") + marked.size() + L.t(" 项");
             long ms = 0;
@@ -1372,10 +1398,11 @@ final class ConsoleView extends View {
                 else if ("zip".equals(cur)) right = L.t("▶ 压缩为 ZIP · 把选中项（未标记则当前项）打成压缩包存到当前目录 · ↑↓←→ 换按钮 · B 回列表");
                 else if ("quit".equals(cur)) right = L.t("▶ 退出软件 · A 需按两次确认 · ↑↓←→ 换按钮 · B 回列表");
                 else right = "▶ " + nm + L.t(" · ↑↓←→ 换按钮 · A 执行 · B 回列表");
-            } else if (mode == MODE_TARGET) right = L.t("↑↓ 选择 · A 进目录 · → 右侧操作 · X ") + confirmWord() + L.t(" · B 取消");
-            else if (mode == MODE_SEARCH) right = L.t("↑↓ 选择 · A 进入 · → 右侧操作 · B 退出搜索 · L2 菜单");
-            else if (openIsZip) right = L.t("↑↓选择·A解压ZIP·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置");
-            else right = L.t("↑↓选择·A进入·→右侧操作·X标记·Y全选·L3复制·R3移动·L1/R1收藏·L2菜单·R2设置");
+            } else if (dimFocus) right = L.t("上屏对侧匣 · ↑↓ 选择 · A 进入 · B 返回 · L3 复制 · R3 移动");
+            else if (mode == MODE_TARGET) right = L.t("↑↓ 选择 · A 进目录 · X ") + confirmWord() + L.t(" · B 取消");
+            else if (mode == MODE_SEARCH) right = L.t("↑↓ 选择 · A 进入 · → 操作 · B 退出");
+            else if (openIsZip) right = L.t("↑↓ 选择 · A 解压 · → 操作 · L2 更多");
+            else right = L.t("↑↓ 选择 · A 进入 · → 操作 · L2 更多");
             p.setTypeface(Ui.F);
             p.setTextSize(11.5f * d);
             p.setColor(Ui.TXT_SUB);
@@ -1468,6 +1495,7 @@ final class ConsoleView extends View {
                     if (!flung) settleSelection();
                     return true;
                 }
+                if (!dragging && touchHook != null) touchHook.run();   // v1.61：触摸下屏 → 焦点收回下屏
                 dragCandidate = false;
                 activePointer = -1;
                 for (int i = hits.size() - 1; i >= 0; i--) {

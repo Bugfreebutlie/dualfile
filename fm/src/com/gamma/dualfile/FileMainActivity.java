@@ -15,7 +15,9 @@ import android.provider.Settings;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
+import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
@@ -45,6 +47,15 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     private ShowView show;
     private FrameLayout container;
+    // v1.57：上屏左右分屏 —— 左预览 + 右对侧匣（第二个目录，可点进 / 返回上级 / 切换存储根）
+    private SidePaneView sidePane;
+    private boolean splitNow;
+    private int splitLw, splitRw, splitShowX;
+    private boolean sideLeft, splitLeft;   // v1.58：对侧匣换到左侧（⇄ 换边，持久化 side_left；v1.59 默认左侧）
+    private boolean sideCollapsed, splitCollapsed;   // v1.59：收起为侧边细把手（预览临时全屏，临时态不持久化）
+    private boolean sideFocus;                       // v1.61：键盘焦点在上屏对侧匣（跨屏联动）
+    private boolean quickSplitReturn, quickSplitFromSide;   // v1.62：分屏内直达对侧目录的快速搬运完成后自动回到分屏预览
+    private int lastContainerW, lastContainerH;
     private HelpView helpView;
     private boolean helpOpen;
     private boolean helpFromSettings;
@@ -60,6 +71,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private boolean targetMode, targetMove, transferring;
     // v1.36 ZIP 解压 / 压缩
     private boolean zipMenuOpen, zipBusy;
+    private String[] zipMenuKinds;   // v1.57：ZIP 二级菜单当前选项对应的动作（随「对侧匣」可用性动态增减）
     private File zipSrc;
     private String zipCharset = "UTF-8";
     private int zipEntries;
@@ -154,10 +166,45 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 }
             }
         });
+        sidePane = new SidePaneView(this);
+        // v1.58：读取上次的换边状态 + 接「⇄ 换边」回调
+        try {
+            // v1.60：默认布局改为「对侧匣在左 + 预览在右」；老版本（side_ver<2）升级后一次性重置到默认左侧
+            android.content.SharedPreferences sp = getSharedPreferences("dualfile", MODE_PRIVATE);
+            if (sp.getInt("side_ver", 0) < 2) {
+                sideLeft = true;
+                sp.edit().putBoolean("side_left", true).putInt("side_ver", 2).apply();
+            } else {
+                sideLeft = sp.getBoolean("side_left", true);
+            }
+        } catch (Throwable ignored) {}
+        sidePane.setSideLeft(sideLeft);
+        sidePane.setListener(new SidePaneView.Listener() {
+            public void onDirChanged(File dir) { refreshSideInfo(); }
+            public void onSwapSide() { toggleSplitSide(); }
+            public void onCollapseSide() { setSideCollapsed(true); }
+            public void onExpandSide() { setSideCollapsed(false); }
+            public void onSelChanged(File f) { refreshSideInfo(); }
+            public void onSideTouched() { enterSideFocus(false); }
+        });
         container = new FrameLayout(this);
         container.addView(show, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(container);
+        // v1.57：预览模式自动左右分屏（左预览 56% + 右对侧匣 44%）；其它全屏页自动收起右栏
+        show.setModeListener(new Runnable() {
+            public void run() { syncSplit(); }
+        });
+        container.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                int cw = r - l, ch = b - t;
+                if (cw != lastContainerW || ch != lastContainerH) {
+                    lastContainerW = cw;
+                    lastContainerH = ch;
+                    syncSplit();
+                }
+            }
+        });
 
         File start = FileOps.roots().get(0);
         show.showMessage(L.t("正在启动双屏…"), L.t("上屏展示 · 下屏操作台"), L.t("请稍候"), Ui.ACCENT);
@@ -230,6 +277,10 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (b == null || b.console == null || show == null || b.isOnPrimary()) return;
         bottomAttached = true;
         b.console.setListener(this);
+        // v1.61：触摸下屏任意处 → 焦点从上屏对侧匣收回下屏
+        b.console.setTouchHook(new Runnable() {
+            public void run() { exitSideFocus(false); }
+        });
         if (b.console.dir == null) {
             b.console.setDir(FileOps.roots().get(0));
         }
@@ -494,12 +545,22 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         lastKeyAt = now;
         lastKeyCode = code;
 
+        // v1.61：焦点在上屏对侧匣时，按键全部用于操作侧栏（↑↓ 选择 / A 进入 / B 返回 / L3 复制 / R3 移动）
+        if (sideFocus) {
+            if (isSideActive() && !sideCollapsed) return handleSideKey(code, repeat);
+            exitSideFocus(false);
+        }
+
         final ConsoleView c = console();
         switch (code) {
             case 19:  // UP
                 if (c != null) {
                     if (c.panelFocus) c.panelVertical(-1);
-                    else c.move(repeat >= 14 ? -15 : (repeat >= 5 ? -5 : -1));
+                    else if (repeat == 0 && c.mode == ConsoleView.MODE_NORMAL && c.selected <= 0
+                            && !c.entries.isEmpty() && !targetMode && !transferring
+                            && isSideActive() && !sideCollapsed) {
+                        enterSideFocus(true);   // v1.61：下屏第一行再按 ↑ → 跳到上屏对侧匣最后一行
+                    } else c.move(repeat >= 14 ? -15 : (repeat >= 5 ? -5 : -1));
                 }
                 return true;
             case 20:  // DOWN
@@ -595,6 +656,116 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 return true;
         }
         return false;
+    }
+
+    /* ---------- v1.61：跨屏联动——焦点在上屏对侧匣 ---------- */
+
+    /** 焦点交给上屏对侧匣；last=true 从下屏第一行 ↑ 上来时落到侧栏最后一行。 */
+    private void enterSideFocus(boolean last) {
+        if (!isSideActive() || sideCollapsed || sidePane == null) return;
+        ConsoleView c = console();
+        if (c == null) return;
+        if (!sideFocus) {
+            sideFocus = true;
+            sidePane.setFocused(true);
+            c.setDimFocus(true);
+            if (last) sidePane.focusLast();
+            else if (sidePane.hasEntries() && sidePane.selIndex() < 0) sidePane.focusFirst();
+            c.setInfoOverride(sidePane.selectedFile());
+        } else if (last) {
+            sidePane.focusLast();
+            c.setInfoOverride(sidePane.selectedFile());
+        }
+    }
+
+    /** 焦点收回下屏；bottomFirst=true 时把下屏选中落到第一行（侧栏最后一行 ↓ 下来）。 */
+    private void exitSideFocus(boolean bottomFirst) {
+        if (!sideFocus) return;
+        sideFocus = false;
+        if (sidePane != null) sidePane.setFocused(false);
+        ConsoleView c = console();
+        if (c != null) {
+            c.setDimFocus(false);
+            c.setInfoOverride(null);
+            if (bottomFirst && c.mode == ConsoleView.MODE_NORMAL) c.jumpTop();
+        }
+    }
+
+    /** 侧栏当前目录/选中变化时，把下屏信息卡里的「上屏选中项」刷新。 */
+    private void refreshSideInfo() {
+        if (!sideFocus || sidePane == null) return;
+        ConsoleView c = console();
+        if (c != null) c.setInfoOverride(sidePane.selectedFile());
+    }
+
+    /** 焦点在上屏对侧匣时的按键：↑↓ 选择 / A 进入目录 / B 返回上级（到根回下屏）/ L3 复制 / R3 移动。 */
+    private boolean handleSideKey(int code, int repeat) {
+        if (sidePane == null) return true;
+        switch (code) {
+            case 19:   // UP：到顶停住
+                if (repeat == 0) sidePane.moveSel(-1);
+                return true;
+            case 20:   // DOWN：最后一行再按 ↓ → 回下屏第一行
+                if (repeat == 0) {
+                    if (!sidePane.moveSel(1)) exitSideFocus(true);
+                }
+                return true;
+            case 23:   // A：文件夹进入；文件给出键位提示
+                if (!sidePane.enterSel()) flash(L.t("选中文件夹按 A 进入 · L3 复制 · R3 移动"));
+                return true;
+            case 4:    // B：返回上级；已在根目录 → 焦点回下屏
+                if (repeat == 0) {
+                    if (!sidePane.backSel()) exitSideFocus(false);
+                }
+                return true;
+            case 106:  // L3 复制：源=上屏侧栏选中项，目标=下屏当前目录
+                if (!transferring && !targetMode) startTransferFromSide(false);
+                return true;
+            case 107:  // R3 移动
+                if (!transferring && !targetMode) startTransferFromSide(true);
+                return true;
+            case 82:   // MENU 说明
+                openHelp();
+                return true;
+            default:
+                return true;   // 焦点在上屏时其余键不作用于下屏，避免误操作
+        }
+    }
+
+    /** 焦点在上屏时按 L3/R3：源取侧栏选中项，目标默认下屏当前目录（可「换个位置…」进选目录层）。 */
+    private void startTransferFromSide(final boolean move) {
+        final ConsoleView c = console();
+        final FileBottomActivity b = FileBottomActivity.inst;
+        if (c == null || b == null || sidePane == null || transferring || targetMode) return;
+        final File f = sidePane.selectedFile();
+        if (f == null) { flash(L.t("没有选中项")); return; }
+        final File sideDir = sidePane.currentDir();
+        if (sideDir == null || !sideDir.isDirectory()) { flash(L.t("当前目录无效")); return; }
+        final File dest = c.dir;
+        if (dest == null || !dest.isDirectory()) { flash(L.t("当前目录无效")); return; }
+        final ArrayList<File> picks = new ArrayList<File>();
+        picks.add(f);
+        String[] labels = {
+                (move ? L.t("移动到下屏目录：") : L.t("复制到下屏目录：")) + shortDir(dest),
+                L.t("换个位置…")
+        };
+        String[] subs = {
+                dest.getAbsolutePath() + L.t("  ·  直接开始"),
+                L.t("自己选一个文件夹（内部存储 / TF 卡）")
+        };
+        b.showChoice(move ? L.t("移动到哪里？") : L.t("复制到哪里？"), labels, subs, 0, new ChoiceView.Listener() {
+            public void onPick(int index) {
+                FileBottomActivity bb = FileBottomActivity.inst;
+                if (bb != null) bb.hideChoice();
+                if (index == 0) quickTransferToSide(move, picks, sideDir, dest);
+                else startTransferPickerSrc(move, picks, sideDir, dest);
+            }
+            public void onCancel() {
+                FileBottomActivity bb = FileBottomActivity.inst;
+                if (bb != null) bb.hideChoice();
+            }
+        });
+        Log.i(TAG, "transfer from side " + f.getAbsolutePath() + " -> " + dest.getAbsolutePath() + " move=" + move);
     }
 
     /* ---------- 说明页（上屏） ---------- */
@@ -853,7 +1024,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.56 (57)";
+            return "1.62 (63)";
         }
     }
 
@@ -1385,28 +1556,194 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         });
     }
 
+    /* ---------- v1.57：上屏左右分屏（左预览 + 右对侧匣） ---------- */
+
+    private void syncSplit() {
+        if (container == null || show == null || sidePane == null) return;
+        int cw = container.getWidth(), ch = container.getHeight();
+        if (cw <= 0 || ch <= 0) return;
+        float dd = Ui.densPx(cw, ch);
+        show.setDensOverride(dd);
+        sidePane.setDens(dd);
+        boolean want = show.isSplitPreview();
+        if (want) {
+            ConsoleView c = console();
+            sidePane.ensureInit(c == null ? null : c.dir);
+        }
+        // v1.58/1.59：默认对侧匣在左 44% + 预览在右 56%；换边后对调；
+        // 收起（全屏）时预览占满整屏，对侧匣缩成贴边细把手（约 26dp），点把手恢复分屏。
+        int pw = Math.round(cw * 0.56f), sw = cw - pw;
+        int hw = Math.max(44, Math.round(26 * dd));
+        int showW, showL, sideW, sideLm;
+        if (!want) {
+            showW = cw; showL = 0; sideW = 0; sideLm = 0;
+        } else if (sideCollapsed) {
+            // 收起：预览尽量铺满（让出细把手宽度，避免把手盖住预览内容），把手贴原侧边
+            showW = cw - hw;
+            showL = sideLeft ? hw : 0;
+            sideW = hw;
+            sideLm = sideLeft ? 0 : cw - hw;
+        } else {
+            // 预览恒占 56%（pw），对侧匣占 44%（sw）；换边只是左右对调：
+            // 侧匣在左 → 侧匣 [0,sw) + 预览 [sw,cw)；侧匣在右 → 预览 [0,pw) + 侧匣 [pw,cw)
+            showW = pw;
+            showL = sideLeft ? sw : 0;
+            sideW = sw;
+            sideLm = sideLeft ? 0 : pw;
+        }
+        if (splitNow == want && splitLw == showW && splitRw == sideW && splitShowX == showL
+                && splitLeft == sideLeft && splitCollapsed == sideCollapsed) return;
+        splitNow = want;
+        splitLw = showW;
+        splitRw = sideW;
+        splitShowX = showL;
+        splitLeft = sideLeft;
+        splitCollapsed = sideCollapsed;
+        FrameLayout.LayoutParams slp = (FrameLayout.LayoutParams) show.getLayoutParams();
+        if (slp == null) slp = new FrameLayout.LayoutParams(showW, FrameLayout.LayoutParams.MATCH_PARENT);
+        slp.gravity = Gravity.TOP | Gravity.LEFT;
+        slp.width = showW;
+        slp.height = FrameLayout.LayoutParams.MATCH_PARENT;
+        slp.leftMargin = showL;
+        slp.rightMargin = 0;
+        show.setLayoutParams(slp);
+        if (want) {
+            FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(sideW, FrameLayout.LayoutParams.MATCH_PARENT);
+            plp.gravity = Gravity.TOP | Gravity.LEFT;
+            plp.leftMargin = sideLm;
+            if (sidePane.getParent() == null) container.addView(sidePane, plp);
+            else sidePane.setLayoutParams(plp);
+            sidePane.setVisibility(View.VISIBLE);
+        } else {
+            if (sidePane.getVisibility() != View.GONE) sidePane.setVisibility(View.GONE);
+        }
+        // v1.61：离开分屏预览 / 收起侧栏 / 侧栏不可用时，焦点自动回下屏
+        if (sideFocus && (!want || sideCollapsed || !sidePane.isUsable())) exitSideFocus(false);
+    }
+
+    /** v1.59：「⤢ 全屏」/ 点细把手 —— 收起或恢复对侧匣（临时态，不写 prefs）。 */
+    private void setSideCollapsed(boolean v) {
+        if (sideCollapsed == v) return;
+        sideCollapsed = v;
+        if (v && sideFocus) exitSideFocus(false);
+        if (sidePane != null) sidePane.setCollapsed(v);
+        syncSplit();
+        Log.i(TAG, "split collapsed=" + v);
+    }
+
+    /** v1.58：「⇄ 换边」——预览与对侧匣左右互换（记住选择，下次启动保持）。 */
+    private void toggleSplitSide() {
+        sideLeft = !sideLeft;
+        try {
+            getSharedPreferences("dualfile", MODE_PRIVATE).edit().putBoolean("side_left", sideLeft).apply();
+        } catch (Throwable ignored) {}
+        if (sidePane != null) sidePane.setSideLeft(sideLeft);
+        syncSplit();
+        Log.i(TAG, "split side left=" + sideLeft);
+    }
+
+    /** 右侧对侧匣当前是否可见可用（分屏预览中）。 */
+    private boolean isSideActive() {
+        return splitNow && sidePane != null && sidePane.getVisibility() == View.VISIBLE && sidePane.isUsable();
+    }
+
+    /** 目标目录短名：存储根用「内部存储 / TF卡」，普通目录用文件夹名。 */
+    private String shortDir(File d) {
+        if (d == null) return "";
+        List<File> rs = FileOps.roots();
+        for (File r : rs) if (r.getAbsolutePath().equals(d.getAbsolutePath())) return FileOps.volLabel(rs, r);
+        String n = d.getName();
+        return n == null || n.isEmpty() ? d.getAbsolutePath() : n;
+    }
+
+    /** 搬运目标校验：无效 / 源目录本身 / 自身或子目录 → 返回提示文案；可搬运返回 null。 */
+    private String destProblem(File dest, List<File> src, File srcDir) {
+        if (dest == null || !dest.isDirectory()) return L.t("目标目录无效");
+        String dp = dest.getAbsolutePath();
+        if (srcDir != null && dp.equals(srcDir.getAbsolutePath())) return L.t("不能选源目录本身，请换个文件夹");
+        if (src != null) {
+            for (File s : src) {
+                if (s != null && s.isDirectory()) {
+                    String sp = s.getAbsolutePath();
+                    if (dp.equals(sp) || dp.startsWith(sp + "/")) return L.t("不能复制/移动到自身或其子目录");
+                }
+            }
+        }
+        return null;
+    }
+
     /* ---------- 搬运：选目标 → 冲突 → 进度 → 结果 → 撤销 ---------- */
 
-    /** v1.35：按 L3(复制)/R3(移动) 或右栏复制/移动 → 下屏弹出「复制到…/移动到…」选目标文件夹层。 */
-    private void startTransferFlow(boolean move) {
+    /**
+     * v1.35：按 L3(复制)/R3(移动) 或右栏复制/移动 → 选目标。
+     * v1.57：上屏分屏预览时，右侧对侧匣当前目录就是默认目标，先弹小卡「复制/移动到对侧匣：xxx」（A 一步直达），
+     * 第二项「换个位置…」回原来的选目录层；不在分屏预览（没有对侧匣）时直接进选目录层。
+     */
+    private void startTransferFlow(final boolean move) {
         final ConsoleView c = console();
         final FileBottomActivity b = FileBottomActivity.inst;
         if (c == null || b == null || transferring || targetMode) return;
-        List<File> picks = c.markedFiles();
+        final List<File> picks = c.markedFiles();
         if (picks.isEmpty()) { flash(L.t("没有选中项")); return; }
         if (c.dir == null || !c.dir.isDirectory()) { flash(L.t("当前目录无效")); return; }
+        final File srcDir = c.dir;
+        if (isSideActive()) {
+            final File sideDir = sidePane.currentDir();
+            String[] labels = {
+                    (move ? L.t("移动到对侧匣：") : L.t("复制到对侧匣：")) + shortDir(sideDir),
+                    L.t("换个位置…")
+            };
+            String[] subs = {
+                    sideDir.getAbsolutePath() + L.t("  ·  直接开始"),
+                    L.t("自己选一个文件夹（内部存储 / TF 卡）")
+            };
+            b.showChoice(move ? L.t("移动到哪里？") : L.t("复制到哪里？"), labels, subs, 0, new ChoiceView.Listener() {
+                public void onPick(int index) {
+                    FileBottomActivity bb = FileBottomActivity.inst;
+                    if (bb != null) bb.hideChoice();
+                    if (index == 0) quickTransferToSide(move, picks, srcDir, sideDir);
+                    else startTransferPicker(move);
+                }
+                public void onCancel() {
+                    FileBottomActivity bb = FileBottomActivity.inst;
+                    if (bb != null) bb.hideChoice();
+                }
+            });
+            Log.i(TAG, "transfer choose side=" + sideDir.getAbsolutePath() + " move=" + move);
+            return;
+        }
+        startTransferPicker(move);
+    }
+
+    /** 原选目录层流程（下屏全屏 TransferView + 上屏搬运确认页）。 */
+    private void startTransferPicker(final boolean move) {
+        final ConsoleView c = console();
+        if (c == null) return;
+        startTransferPickerSrc(move, c.markedFiles(), c.dir, c.dir);
+    }
+
+    /** v1.61：通用选目录层流程——源可以是下屏选中项，也可以是上屏对侧匣选中项；startDir 为选目录层起点。 */
+    private void startTransferPickerSrc(final boolean move, final List<File> picks, final File srcDir, File startDir) {
+        final ConsoleView c = console();
+        final FileBottomActivity b = FileBottomActivity.inst;
+        if (c == null || b == null || transferring || targetMode) return;
+        if (picks == null || picks.isEmpty()) { flash(L.t("没有选中项")); return; }
+        if (srcDir == null || !srcDir.isDirectory()) { flash(L.t("当前目录无效")); return; }
+        final File sd = (startDir != null && startDir.isDirectory()) ? startDir : srcDir;
+        quickSplitReturn = false;
+        quickSplitFromSide = false;
         targetMode = true;
         targetMove = move;
         pendingSrc = picks;
-        pendingSrcDir = c.dir;
+        pendingSrcDir = srcDir;
         pendingDest = null;
-        targetPreviewDir = c.dir;
+        targetPreviewDir = sd;
         pendingBytes = 0;
         pendingBytesReady = false;
         overviewMode = false;
         c.setDeleteArmed(false);
         final List<File> src = picks;
-        b.showTransfer(move, new ArrayList<>(picks), c.dir, new TransferView.Listener() {
+        b.showTransfer(move, new ArrayList<>(picks), sd, new TransferView.Listener() {
             public void onNavigate(File dir) {
                 if (!targetMode || dir == null) return;
                 targetPreviewDir = dir;
@@ -1439,6 +1776,66 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         Log.i(TAG, "transfer flow start move=" + move + " items=" + picks.size());
     }
 
+    /** v1.57：一步搬到对侧匣当前目录（校验 → 同名冲突才询问 → 进度 / 结果 / 撤销全走原流程）。 */
+    private void quickTransferToSide(final boolean move, final List<File> picks, final File srcDir, final File dest) {
+        if (transferring || targetMode) return;
+        final ConsoleView c = console();
+        if (c == null) return;
+        String bad = destProblem(dest, picks, srcDir);
+        if (bad != null) { flash(bad); Log.i(TAG, "quick transfer reject: " + bad); return; }
+        boolean splitPrev = isSideActive() && !sideCollapsed;
+        quickSplitReturn = splitPrev;
+        quickSplitFromSide = splitPrev && sideFocus;
+        targetMode = true;
+        targetMove = move;
+        pendingSrc = picks;
+        pendingSrcDir = srcDir;
+        pendingDest = dest;
+        targetPreviewDir = dest;
+        pendingBytes = 0;
+        pendingBytesReady = false;
+        overviewMode = false;
+        c.setDeleteArmed(false);
+        final List<File> srcRef = picks;
+        new Thread(new Runnable() {
+            public void run() {
+                final long bytes = FileOps.totalSize(srcRef);
+                ui.post(new Runnable() {
+                    public void run() {
+                        if (targetMode && pendingSrc == srcRef) pendingBytes = bytes;
+                    }
+                });
+            }
+        }, "fm-size").start();
+        final int conflicts = FileOps.conflicts(picks, dest);
+        Log.i(TAG, "quick transfer dest=" + dest.getAbsolutePath() + " move=" + move + " conflicts=" + conflicts);
+        if (conflicts > 0) {
+            String sample = "";
+            for (File s : picks) {
+                if (new File(dest, s.getName()).exists()) { sample = s.getName(); break; }
+            }
+            show.showMessage(L.t("目标已有同名文件"), L.t("共 ") + conflicts + L.t(" 项同名，例如：") + sample,
+                    L.t("请在下屏选择处理方式"), Ui.MARK);
+            final FileBottomActivity b = FileBottomActivity.inst;
+            if (b != null) {
+                b.showConflict(conflicts, sample, new ConflictView.Listener() {
+                    public void onChoose(int policy) {
+                        FileBottomActivity bb = FileBottomActivity.inst;
+                        if (bb != null) bb.hideConflict();
+                        if (targetMode && pendingDest != null) startTransferTo(pendingDest, policy);
+                    }
+                    public void onCancel() {
+                        FileBottomActivity bb = FileBottomActivity.inst;
+                        if (bb != null) bb.hideConflict();
+                        if (targetMode) cancelTarget();
+                    }
+                });
+            }
+        } else {
+            startTransferTo(dest, FileOps.POLICY_RENAME);
+        }
+    }
+
     private void updateTargetShow() {
         if (!targetMode) return;
         File dest = targetPreviewDir != null ? targetPreviewDir : pendingSrcDir;
@@ -1450,6 +1847,8 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         targetMode = false;
         pendingDest = null;
         targetPreviewDir = null;
+        quickSplitReturn = false;
+        quickSplitFromSide = false;
         FileBottomActivity b = FileBottomActivity.inst;
         if (b != null) b.hideTransfer();
         ConsoleView c = console();
@@ -1462,21 +1861,11 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
     private void confirmTarget(final File dest) {
         if (transferring || !targetMode) return;
         final ConsoleView c = console();
-        if (c == null || dest == null || !dest.isDirectory()) { flash(L.t("目标目录无效")); return; }
+        if (c == null) return;
+        if (dest == null || !dest.isDirectory()) { flash(L.t("目标目录无效")); return; }
         String destPath = dest.getAbsolutePath();
-        if (pendingSrcDir != null && destPath.equals(pendingSrcDir.getAbsolutePath())) {
-            flash(L.t("不能选源目录本身，请换个文件夹"));
-            return;
-        }
-        for (File s : pendingSrc) {
-            if (s.isDirectory()) {
-                String sp = s.getAbsolutePath();
-                if (destPath.equals(sp) || destPath.startsWith(sp + "/")) {
-                    flash(L.t("不能复制/移动到自身或其子目录"));
-                    return;
-                }
-            }
-        }
+        String bad = destProblem(dest, pendingSrc, pendingSrcDir);
+        if (bad != null) { flash(bad); return; }
         pendingDest = dest;
         final int conflicts = FileOps.conflicts(pendingSrc, dest);
         Log.i(TAG, "confirm target " + destPath + " conflicts=" + conflicts);
@@ -1563,6 +1952,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     private void onTransferDone(boolean move, List<File> src, File dest, FileOps.Result r, long costMs, long bytes) {
         transferring = false;
+        if (sidePane != null) sidePane.refresh();
         final ConsoleView c = console();
         if (c != null) {
             c.clearMarks();
@@ -1576,6 +1966,20 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             pushUndo(op);
         }
         boolean ok = r.fail == 0 && r.ok > 0;
+        // v1.62：分屏预览下的快速搬运成功完成后自动回到「对侧匣 + 预览」分屏，不再停留在全屏结果页
+        if (quickSplitReturn && ok) {
+            boolean fromSide = quickSplitFromSide;
+            quickSplitReturn = false;
+            quickSplitFromSide = false;
+            overviewMode = false;
+            show.showPreview(currentSel());
+            if (fromSide && isSideActive() && !sideCollapsed && sidePane.hasEntries()) enterSideFocus(false);
+            flash((move ? L.t("移动") : L.t("复制")) + " " + r.ok + "/" + src.size() + L.t(" 项"));
+            Log.i(TAG, "transfer done (split return) move=" + move + " ok=" + r.ok + " skip=" + r.skipped + " fail=" + r.fail);
+            return;
+        }
+        quickSplitReturn = false;
+        quickSplitFromSide = false;
         String title = (move ? L.t("移动") : L.t("复制")) + (ok ? L.t("完成") : (r.ok > 0 ? L.t("部分完成") : L.t("失败")));
         String detail = L.t("共 ") + src.size() + L.t(" 项") + (!r.pairs.isEmpty() ? L.t(" · 可按 SELECT 撤销") : "");
         String hint = L.t("目标：") + dest.getAbsolutePath();
@@ -1665,23 +2069,36 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         }, "fm-zip-inspect").start();
     }
 
-    /** 弹出（或重弹）ZIP 二级菜单；选项名称仿 Windows 右键菜单，好理解。 */
+    /** 弹出（或重弹）ZIP 二级菜单；选项名称仿 Windows 右键菜单，好理解。v1.57：分屏时多一项「解压到对侧匣」。 */
     private void showZipMenuOverlay() {
         final FileBottomActivity b = FileBottomActivity.inst;
         if (b == null || zipSrc == null || zipBaseDir == null) return;
         String folder = ZipOps.folderNameOf(zipSrc.getName());
-        String[] labels = {
-                L.t("解压到当前文件夹"),
-                L.t("解压到「") + folder + "」",
-                L.t("解压到…"),
-                L.t("用其它应用打开…")
-        };
-        String[] subs = {
-                L.t("不新建文件夹，直接散开放进当前目录"),
-                L.t("新建同名文件夹，解压内容都在里面（推荐）"),
-                L.t("自己选一个文件夹（内部存储 / TF 卡）"),
-                L.t("交给手机里已安装的应用处理")
-        };
+        final File sideDir = isSideActive() ? sidePane.currentDir() : null;
+        boolean hasSide = sideDir != null && sideDir.isDirectory();
+        List<String> kinds = new ArrayList<String>();
+        List<String> labelList = new ArrayList<String>();
+        List<String> subList = new ArrayList<String>();
+        kinds.add("here");
+        labelList.add(L.t("解压到当前文件夹"));
+        subList.add(L.t("不新建文件夹，直接散开放进当前目录"));
+        kinds.add("folder");
+        labelList.add(L.t("解压到「") + folder + "」");
+        subList.add(L.t("新建同名文件夹，解压内容都在里面（推荐）"));
+        if (hasSide) {
+            kinds.add("side");
+            labelList.add(L.t("解压到对侧匣：") + shortDir(sideDir));
+            subList.add(sideDir.getAbsolutePath());
+        }
+        kinds.add("pick");
+        labelList.add(L.t("解压到…"));
+        subList.add(L.t("自己选一个文件夹（内部存储 / TF 卡）"));
+        kinds.add("open");
+        labelList.add(L.t("用其它应用打开…"));
+        subList.add(L.t("交给手机里已安装的应用处理"));
+        zipMenuKinds = kinds.toArray(new String[0]);
+        String[] labels = labelList.toArray(new String[0]);
+        String[] subs = subList.toArray(new String[0]);
         zipMenuOpen = true;
         b.showZipMenu(zipSrc.getName(), zipEntries + L.t(" 项 · ") + FileOps.sizeText(zipUnpacked),
                 labels, subs, new ZipMenuView.Listener() {
@@ -1703,21 +2120,28 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         flash(L.t("已取消解压"));
     }
 
-    /** 二级菜单选项：0 当前文件夹 / 1 同名文件夹 / 2 解压到…（选目录）/ 3 用其它应用打开。 */
+    /** 二级菜单选项：here 当前文件夹 / folder 同名文件夹 / side 对侧匣 / pick 解压到…（选目录）/ open 用其它应用打开。 */
     private void onZipMenuPick(int idx) {
         if (!zipMenuOpen || zipSrc == null || zipBaseDir == null) return;
-        if (idx == 0) {
+        String kind = (zipMenuKinds != null && idx >= 0 && idx < zipMenuKinds.length) ? zipMenuKinds[idx] : "";
+        if ("here".equals(kind)) {
             final File dir = zipBaseDir;
             hideZipMenuOverlay();
             beginZipExtractTo(dir);
-        } else if (idx == 1) {
+        } else if ("folder".equals(kind)) {
             final File dir = new File(zipBaseDir, ZipOps.folderNameOf(zipSrc.getName()));
             hideZipMenuOverlay();
             beginZipExtractTo(dir);
-        } else if (idx == 2) {
+        } else if ("side".equals(kind)) {
+            File dir = sidePane == null ? null : sidePane.currentDir();
+            hideZipMenuOverlay();
+            if (dir == null || !dir.isDirectory()) { zipFail(L.t("对侧匣目录不可用")); return; }
+            Log.i(TAG, "unzip side -> " + dir.getAbsolutePath());
+            beginZipExtractTo(dir);
+        } else if ("pick".equals(kind)) {
             hideZipMenuOverlay();
             pickZipOtherDir();
-        } else if (idx == 3) {
+        } else if ("open".equals(kind)) {
             final File f = zipSrc;
             hideZipMenuOverlay();
             openExternal(f);
@@ -1996,6 +2420,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
 
     private void onZipDone(boolean compress, File src, File dest, ZipOps.Result r, long costMs) {
         zipBusy = false;
+        if (sidePane != null) sidePane.refresh();
         zipMenuOpen = false;
         zipCancelFlag = false;
         FileBottomActivity b = FileBottomActivity.inst;

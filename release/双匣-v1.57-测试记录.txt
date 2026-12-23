@@ -1,0 +1,71 @@
+双匣 v1.57 (versionCode 58) 测试记录
+APK: release/双匣-v1.57.apk  (1,815,527 字节, md5 4c38c68dd1538c8258baea77d63f873a)
+日期: 2026-12-23 12:34–12:44
+设备: 小雕 eca40338 (TF 卡 /storage/3024-04FC) + 中雕 b339d9dd (TF 卡 /storage/7B9F-E5FE)
+
+一、本轮需求（用户 2026-12-23 消息）
+1. 复制 / 移动 / 解压像 MT 管理器那样直接给“对侧目标”，不要再跳全屏选目录层自己翻；
+   拖拽投放方案经用户确认不做。
+2. 上屏再切一刀：一边保持原来的预览，一边是第二个目录（对侧匣）。
+3. （评估后待做）网友需求：设置里可自定义隐藏用不到的按钮 / 面板项 —— 本轮未开工。
+
+二、实现要点
+1. SidePaneView.java（新增）：上屏右侧“对侧匣”目录浏览窗（宽 44%）。
+   - 顶栏 52dp：绿色「对侧匣」胶囊 + 「目标目录」+ 右侧存储根胶囊（⇄ TF卡 / 内部存储，点击切换根）。
+   - 路径行：路径（左侧截断保尾）+「↑ 上级」+「⌂ 根」。
+   - 列表：文件夹在前（橙色文件夹图标 + ›）、文件在后（纸页图标 + 大小），52dp 行高，触摸拖动滚动 + 滚动条；
+     点文件夹进入；初始根 = 下屏所在根之外的另一个存储根；隐藏点文件。
+   - 底栏提示：复制 / 移动 / 解压可直达此目录 · 点文件夹进入。
+   - refresh() 供搬运/解压完成后刷新当前目录。
+2. ShowView.java：modeListener 回调（各 show* 切模式时通知宿主）、isSplitPreview()（MODE_PREVIEW && !imgFull）、
+   densOverride（分屏左窗变窄后仍沿用整屏 d≈2.306，不按 4:3 误缩）。
+3. FileMainActivity.java：
+   - syncSplit()：预览模式 show 占左 56%（1920→1075px）、sidePane 占右 44%（845px）；其它模式（概览 / 搬运确认 /
+     进度 / 结果 / 提示 / 局域网共享 / 图片全屏）自动隐藏对侧匣、ShowView 恢复全宽。container layout 变化时重算。
+   - startTransferFlow()：分屏预览时先弹下屏 ChoiceView「复制到哪里？ / 移动到哪里？」：
+       第 1 项「复制/移动到对侧匣：<目录名或TF卡>」副标题 完整路径 · 直接开始（A 默认）；
+       第 2 项「换个位置…」→ 原 startTransferPicker（TransferView 全屏选目录层 + 上屏搬运确认页）。
+     不在分屏预览时直接走原选目录层。
+   - quickTransferToSide()：校验（destProblem：无效/源目录本身/自身或子目录）→ 同名冲突才弹原有冲突框
+     → startTransferTo（进度 / 结果 / SELECT 撤销全走原流程）。取消冲突回 cancelTarget。
+   - 解压菜单（showZipMenuOverlay / onZipMenuPick）：动作改用 zipMenuKinds 数组，分屏时插入
+     「解压到对侧匣：<目录名或TF卡>」（副标题目标路径）→ beginZipExtractTo(对侧匣当前目录)。
+   - onTransferDone / onZipDone 末尾 sidePane.refresh()。
+4. 版本：versionCode 58 / versionName 1.57（Manifest + build_fm.sh + 版本兜底串）；
+   i18n：新增 i18n/fm_en_extra.json 12 条 → gen fm（L.java 915 条 / 8 chunks），verify missing=0。
+
+三、真机验证
+【小雕 eca40338】
+1. 启动：下屏焦点 M64PlusFZ → 上屏自动左右分屏。左 56% 为原目录预览（排版正常），右 44% 对侧匣显示 TF 卡根
+   （3DS Launcher / Alarms / Android …），顶栏「⇄ TF卡」、路径「/」、「↑ 上级」灰、「⌂ 根」。
+2. 上屏触摸：`input -d 0 tap` 点右栏进入 /3DS Launcher（路径 /3DS Launcher、列出 主题包/两个 apk 及大小）；
+   点「↑ 上级」回 /；自下而上滑右栏列表可滚动到 DCIM…M64PlusFZ（滚动条可见）。
+3. 复制：下屏 X 标记 M64PlusFZ → L3(106) → ChoiceView「复制到哪里？」第 1 项
+   「复制到对侧匣：TF卡 /storage/3024-04FC · 直接开始」，第 2 项「换个位置…」→ A 确认：
+   上屏结果页「复制完成 · 共 1 项 · 目标 /storage/3024-04FC · 279KB · 0.1s」，TF 卡出现 M64PlusFZ；
+   B 返回预览恢复分屏，右栏可见新复制的 M64PlusFZ。
+4. 解压：Download/testzip.zip（2 条目）按 A → 5 项菜单（当前文件夹 / 同名文件夹 / 解压到对侧匣：TF卡 /
+   解压到… / 用其它应用打开…）→ 选第 3 项 → 结果页「解压完成 成功 2 项 · 目标 /storage/3024-04FC」，
+   TF 卡出现 hello_unzip.txt 与 sub/inner.txt；B 返回分屏正常。
+5. 移动：Download 焦点 testzip.zip → R3(107) → 「移动到哪里？移动到对侧匣：TF卡」→ A → 结果成功：
+   TF 根出现 testzip.zip，/sdcard/Download 清空。
+6. 「换个位置…」：R3 → ↓ 到第 2 项 → A → 原全屏选目录层（下屏「移动到…」内部存储/TF卡 + 文件夹列表）
+   + 上屏「搬运确认」全屏页（右栏隐藏）；B 取消 → 回预览分屏，下屏底栏「已取消搬运」。
+7. 冲突路径：对侧匣目标已有同名 M64PlusFZ 时（再次 R3 选快速目标）正确弹「目标已有同名文件」
+   + 下屏保留两者/跳过/覆盖；B 取消 → 回分屏预览（底栏「已取消搬运」）。
+
+【中雕 b339d9dd】
+1. 覆盖安装启动：上屏分屏正常（左 aethersx2DATA 预览 + 右对侧匣 TF 卡根，顶栏「⇄ TF卡」）。
+2. R3 → 「移动到哪里？移动到对侧匣：TF卡 /storage/7B9F-E5FE」弹层正常；B 取消回分屏。
+3. 上屏触摸点右栏 Alarms → /Alarms，空目录居中提示「此文件夹为空」；点「⌂ 根」回 TF 卡根。
+4. 未在中雕做实际复制/解压（只冒烟界面与弹层；核心搬运路径与小雕同一套代码）。
+
+四、测试注意
+- 双 display 下 `input keyevent` 的注入目标不稳定（DOWN 20 未送达到下屏弹层），按键统一用
+  `input -d 0 keyevent N`（物理键 display 0 路由到本应用键分发）；上屏触摸 `input -d 0 tap`；
+  下屏触摸用设备上的 /data/local/tmp/tap.sh。
+- 测试结束后已清理：
+  小雕：TF 卡根删除测试产生的 M64PlusFZ 副本、hello_unzip.txt、sub/、testzip.zip（TF 根恢复 25 项）；
+        /sdcard/Download 清空（testzip.zip 已移走并删除）；内部 /storage/emulated/0/M64PlusFZ 原目录保留。
+  中雕：未产生文件（只进 /Alarms 查看后回根）。
+- 未做：自定义按钮（右栏 12 项 + L2 操作面板 22 项可隐藏）——评估可行，待下轮实现。

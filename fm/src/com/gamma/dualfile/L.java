@@ -40,7 +40,7 @@ final class L {
     }
 
     private static Map<String, String> build() {
-        Map<String, String> m = new HashMap<String, String>(1822);
+        Map<String, String> m = new HashMap<String, String>(1870);
         fill0(m);
         fill1(m);
         fill2(m);
@@ -57,10 +57,12 @@ final class L {
         m.put("  ·  剩 ", "  ·  ");
         m.put("  ·  已暂停", "  ·  Paused");
         m.put("  ·  目标目录已刷新", "  ·  Target folder refreshed");
+        m.put("  ·  直接开始", "  ·  start now");
         m.put("  ·  计算速度中", "  ·  Measuring speed");
         m.put(" / 共 ", " / ");
         m.put(" > 512KB），仅支持预览", " > 512KB), preview only");
         m.put(" · A 执行 · ↓ 选取消 · X 直达 · B 取消搬运", " · A Run · ↓ Pick Cancel · X Jump · B Cancel transfer");
+        m.put(" · A 播放", " · A Play");
         m.put(" · A进 X确认 B取消", " · A Enter  X Confirm  B Cancel");
         m.put(" · B 取消", " · B Cancel");
         m.put(" · SELECT 可撤销", " · SELECT to undo");
@@ -171,11 +173,11 @@ final class L {
         m.put("×  退出软件", "×  Exit App");
         m.put("—（文件夹不计算）", "— (folders not counted)");
         m.put("—（文件夹）", "— (folder)");
-        m.put("… 还有 ", "… +");
-        m.put("← 删", "← Delete");
     }
 
     private static void fill1(Map<String, String> m) {
+        m.put("… 还有 ", "… +");
+        m.put("← 删", "← Delete");
         m.put("← 字", "← Char");
         m.put("←→ 切换存储", "←→ Switch Storage");
         m.put("←→ 移光标 · A 切键盘 · X 删一位 · Y 确定 · B 取消", "←→ Move cursor · A Keyboard · X Delete · Y OK · B Cancel");
@@ -188,9 +190,13 @@ final class L {
         m.put("↑↓ 选择    A / 点击：用这个应用打开    B：取消", "↑↓ Select    A / Tap: Open with this app    B: Cancel");
         m.put("↑↓ 选择    A / 点击：确定    B：取消", "↑↓ Select    A / Tap: OK    B: Cancel");
         m.put("↑↓ 选择 · A 执行 · B 返回选目录", "↑↓ Select · A Run · B Back to folder picker");
+        m.put("↑↓ 选择 · A 解压 · → 操作 · L2 更多", "↑↓ Select · A Unzip · → Actions · L2 More");
         m.put("↑↓ 选择 · A 进入 · X 收藏当前 · ←→ 切存储 · B ", "↑↓ Select · A Open · X Save current · ←→ Storage · B ");
         m.put("↑↓ 选择 · A 进入 · ←→ 切存储", "↑↓ Select · A Open · ←→ Storage");
         m.put("↑↓ 选择 · A 进入 · → 右侧操作 · B 退出搜索 · L2 菜单", "↑↓ Select · A Open · → Actions · B Exit search · L2 Menu");
+        m.put("↑↓ 选择 · A 进入 · → 操作 · B 退出", "↑↓ Select · A Open · → Actions · B Exit");
+        m.put("↑↓ 选择 · A 进入 · → 操作 · L2 更多", "↑↓ Select · A Open · → Actions · L2 More");
+        m.put("↑↓ 选择 · A 进目录 · X ", "↑↓ Select · A Enter · X ");
         m.put("↑↓ 选择 · A 进目录 · → 右侧操作 · X ", "↑↓ Select · A Open · → Actions · X ");
         m.put("↑↓ 选文件（到顶/到底回绕）· 触摸上下拖动列表 · A 进目录 · B 返回 · X 标记 · Y 全选 · L1/R1 收藏", "↑↓ Select (wraps) · Drag list · A Open · B Back · X Mark · Y Select all · L1/R1 Favorites");
         m.put("↑↓←→ 选择    A / 点击：执行    B：返回", "↑↓←→ Select    A / Tap: Run    B: Back");
@@ -243,13 +249,16 @@ final class L {
         m.put("上传中 · 无需点继续", "Uploading · no need to resume");
         m.put("上传中可继续浏览别的目录；下屏可「暂停传输 / 继续传输 / 取消传输并删除」", "You can browse other folders while uploading; bottom screen: “Pause / Resume / Cancel & delete”");
         m.put("上传中：", "Uploading: ");
+        m.put("上屏 · ", "Top · ");
         m.put("上屏 · 展示", "Top · View");
+        m.put("上屏对侧匣 · ↑↓ 选择 · A 进入 · B 返回 · L3 复制 · R3 移动", "Top pane · ↑↓ Select · A Open · B Back · L3 Copy · R3 Move");
         m.put("上屏展示 · 下屏操作台", "Top: view · Bottom: controls");
         m.put("上屏待命", "Top on standby");
         m.put("上屏显示", "Top view");
         m.put("上屏显示结果", "Results on top");
         m.put("上屏显示结果 · 可按 SELECT 撤销", "Results on top · SELECT to undo");
         m.put("上屏画布 + 下屏键盘", "Top canvas + bottom keyboard");
+        m.put("上级", "Up");
         m.put("下屏 · 列表操作", "Bottom · List");
         m.put("下屏尚未就绪", "Bottom screen not ready");
         m.put("下屏显示进度，B 可取消", "Progress on bottom screen, B to cancel");
@@ -287,6 +296,9 @@ final class L {
         m.put("保存失败", "Save failed");
         m.put("保存失败：找不到所在目录", "Save failed: parent folder not found");
         m.put("保存失败：无法替换原文件", "Save failed: cannot replace original");
+    }
+
+    private static void fill2(Map<String, String> m) {
         m.put("保存并退出", "Save & Exit");
         m.put("保存并退出 = 写回原文件　·　放弃修改 = 丢失本次编辑", "Save & Exit = write to original  ·  Discard = lose this edit");
         m.put("保留两者", "Keep Both");
@@ -296,10 +308,8 @@ final class L {
         m.put("停止后网页断开", "Web page disconnects when stopped");
         m.put("停止服务", "Stop Service");
         m.put("像素", "px");
-    }
-
-    private static void fill2(Map<String, String> m) {
         m.put("先用 X 标记要批量改名的项（Y 全选）", "Mark items with X first (Y selects all)");
+        m.put("全屏", "Full");
         m.put("全屏 ", "Fullscreen ");
         m.put("全选", "Select All");
         m.put("全部存储", "All Storage");
@@ -409,6 +419,9 @@ final class L {
         m.put("图片 / 视频 / 音频 / 文本 / 安装包 / 压缩包 / 文件夹", "Images / Videos / Audio / Text / APKs / Archives / Folders");
         m.put("图片信息", "Image Info");
         m.put("图片还在加载，请稍候", "Image still loading, please wait");
+    }
+
+    private static void fill3(Map<String, String> m) {
         m.put("在上屏展示", "View on top");
         m.put("在下屏「局域网网页共享」面板按 A 或点击「启动服务」", "In bottom “LAN Web Share” panel press A or tap “Start Service”");
         m.put("在下屏进入别的目录，或把文件复制 / 移动到这里", "Open another folder below, or copy / move files here");
@@ -419,10 +432,11 @@ final class L {
         m.put("复制", "Copy");
         m.put("复制 ", "Copy ");
         m.put("复制  ", "Copy  ");
-    }
-
-    private static void fill3(Map<String, String> m) {
+        m.put("复制 / 移动 / 解压可直达此目录 · 点文件夹进入", "Copy / Move / Unzip targets here · tap a folder to open");
         m.put("复制到…", "Copy to…");
+        m.put("复制到下屏目录：", "Copy to bottom-screen folder: ");
+        m.put("复制到哪里？", "Copy where?");
+        m.put("复制到对侧匣：", "Copy to Side Pane: ");
         m.put("复制到这里", "Copy here");
         m.put("复制后预计剩余 ", "Est. remaining after copy ");
         m.put("复制（源文件保留）", "Copy (keep source)");
@@ -447,6 +461,8 @@ final class L {
         m.put("完成", "Done");
         m.put("完成后", "On finish");
         m.put("宽高比", "Aspect Ratio");
+        m.put("对侧匣", "Side Pane");
+        m.put("对侧匣目录不可用", "Side pane folder unavailable");
         m.put("局域网传文件 · PIN 鉴权", "LAN file transfer · PIN protected");
         m.put("局域网共享", "LAN Share");
         m.put("局域网共享仍在运行（L2 → 局域网网页共享 可停止）", "LAN sharing still running (L2 → LAN Web Share to stop)");
@@ -526,6 +542,9 @@ final class L {
         m.put("当前没有已暂停的任务", "No paused tasks");
         m.put("当前没有正在上传的任务", "No uploading tasks");
         m.put("当前目录内递归查找", "Search recursively in current folder");
+    }
+
+    private static void fill4(Map<String, String> m) {
         m.put("当前目录已在快捷跳转里", "Current folder is already in Shortcuts");
         m.put("当前目录已在快捷跳转里：", "Current folder is already in Shortcuts: ");
         m.put("当前目录无效", "Current directory is invalid");
@@ -542,9 +561,6 @@ final class L {
         m.put("成功 ", "OK ");
         m.put("所在目录", "Folder");
         m.put("手机当文件服务器", "Phone as file server");
-    }
-
-    private static void fill4(Map<String, String> m) {
         m.put("打开 / 安装", "Open / Install");
         m.put("打开失败：", "Open failed: ");
         m.put("打开方式", "Open with");
@@ -574,6 +590,7 @@ final class L {
         m.put("按两次", "Press twice");
         m.put("按键与操作说明", "Button Guide");
         m.put("换个位置…", "Change location…");
+        m.put("换边", "Flip");
         m.put("排序", "Sort");
         m.put("排序 → ", "Sort → ");
         m.put("排序:", "Sort:");
@@ -648,6 +665,9 @@ final class L {
         m.put("新建文本文件", "New Text File");
         m.put("新文件夹名", "New folder name");
         m.put("方向键选键 · ↑ 到文本框 · A 输入 · X 删一位 · Y 确定 · B 取消", "D-pad picks keys · ↑ to text box · A Enter · X Delete · Y OK · B Cancel");
+    }
+
+    private static void fill5(Map<String, String> m) {
         m.put("无损编码，保留完整细节", "Lossless, full detail");
         m.put("无损音质", "Lossless");
         m.put("无法写入目标目录", "Cannot write to target folder");
@@ -665,9 +685,6 @@ final class L {
         m.put("显示隐藏文件", "Show hidden files");
         m.put("显示隐藏文件（点文件）", "Show hidden files (tap file)");
         m.put("暂停传输", "Pause");
-    }
-
-    private static void fill5(Map<String, String> m) {
         m.put("暂无内容", "No content");
         m.put("暂无地址", "No address yet");
         m.put("暂无记录", "No records");
@@ -704,6 +721,7 @@ final class L {
         m.put("标准音质", "Standard");
         m.put("标记多项 · 模板 {n}", "Multi-mark · template {n}");
         m.put("校验值只读计算，不改动文件", "Checksums are read-only");
+        m.put("根", "Root");
         m.put("根目录", "Root");
         m.put("格式", "Format");
         m.put("检查 8080 端口是否被占用，或稍后重试", "Check if port 8080 is in use, or retry later");
@@ -739,6 +757,7 @@ final class L {
         m.put("正在读取压缩包…", "Reading archive…");
         m.put("正在读取预览…", "Loading preview…");
         m.put("正在重做（", "Redoing (");
+        m.put("此文件夹为空", "This folder is empty");
         m.put("此文件夹里没有子文件夹", "No subfolders here");
         m.put("此类型暂不支持内容预览", "Preview not supported for this type");
         m.put("比特率", "Bitrate");
@@ -769,6 +788,9 @@ final class L {
         m.put("点图全屏 ⤢", "Tap image for fullscreen ⤢");
         m.put("点文件只显示点开头", "Show only dotfiles");
         m.put("点键输入 · 光标条 / 方向键移光标(可按住) · A 换行 · X 退格 · L1/R1 撤销重做 · Y 保存 · B 退出", "Tap keys · Cursor bar / D-pad moves (hold) · A Newline · X Backspace · L1/R1 Undo/Redo · Y Save · B Exit");
+    }
+
+    private static void fill6(Map<String, String> m) {
         m.put("照片 / 视频", "Photos / Videos");
         m.put("版本", "Version");
         m.put("版本信息", "About");
@@ -788,9 +810,6 @@ final class L {
         m.put("目标文件夹", "Target Folder");
         m.put("目标没有同名文件", "No name conflict in target");
         m.put("目标目录", "Target Directory");
-    }
-
-    private static void fill6(Map<String, String> m) {
         m.put("目标目录 · 下屏实时选择", "Target · live from bottom screen");
         m.put("目标目录无效", "Target directory invalid");
         m.put("目标系统", "Target System");
@@ -806,6 +825,9 @@ final class L {
         m.put("移动 ", "Move ");
         m.put("移动  ", "Move  ");
         m.put("移动到…", "Move to…");
+        m.put("移动到下屏目录：", "Move to bottom-screen folder: ");
+        m.put("移动到哪里？", "Move where?");
+        m.put("移动到对侧匣：", "Move to Side Pane: ");
         m.put("移动到这里", "Move here");
         m.put("移动后预计剩余 ", "Est. remaining after move ");
         m.put("移动（源文件会被移除）", "Move (source removed)");
@@ -868,6 +890,7 @@ final class L {
         m.put("解压出 ", "Extracted ");
         m.put("解压到…", "Extract to…");
         m.put("解压到「", "Extract to “");
+        m.put("解压到对侧匣：", "Unzip to Side Pane: ");
         m.put("解压到当前文件夹", "Extract to current folder");
         m.put("解压到这里", "Extract here");
         m.put("解压后", "After unzip");
@@ -888,6 +911,9 @@ final class L {
         m.put("请先让本机连上 WiFi，这里会自动显示访问地址", "Connect this device to WiFi; the URL will appear here");
         m.put("请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务", "Connect this device to WiFi; the URL appears here automatically, no restart needed");
         m.put("请在下屏弹层里选择目标文件夹", "Pick target folder in the bottom dialog");
+    }
+
+    private static void fill7(Map<String, String> m) {
         m.put("请在下屏选择处理方式", "Choose how to handle it on the bottom screen");
         m.put("请在下屏选择处理方式（对全部同名生效）", "Choose a method below (applies to all conflicts)");
         m.put("请稍候", "Please wait");
@@ -911,9 +937,6 @@ final class L {
         m.put("还没有收藏的目录", "No saved folders yet");
         m.put("还没有收藏目录：点底栏「＋ 收藏」或 R2 设置 → 收藏当前目录", "No favorites: tap bottom “＋ Save” or R2 Settings → Save Current Folder");
         m.put("还没有最近访问记录", "No recent history yet");
-    }
-
-    private static void fill7(Map<String, String> m) {
         m.put("这个存储现在读不到", "This storage is unreadable");
         m.put("这种文件类型不支持外部打开", "This file type cannot be opened externally");
         m.put("这里没有子文件夹", "No subfolders here");
@@ -929,6 +952,7 @@ final class L {
         m.put("适合音乐欣赏与收藏", "Great for music");
         m.put("选中即展示：图片点图或按 A 全屏（1.55× 触摸拖动平移）；文本自动识别 UTF-8/GBK/UTF-16，底部分页“继续加载”；点目录网格可直接进入", "Select to view: tap image or A for fullscreen (1.55× drag to pan); text auto-detects UTF-8/GBK/UTF-16, “Load more” pages at bottom; tap a folder in grid to open");
         m.put("选中当前文件夹", "Select current folder");
+        m.put("选中文件夹按 A 进入 · L3 复制 · R3 移动", "Select a folder, A to open · L3 Copy · R3 Move");
         m.put("选中文本 →「编辑文本」：下屏键盘 + 光标条（←字/字→/↑行/↓行）；Y 保存 · B 退出 · A 换行 · X 退格", "Select text → “Edit Text”: bottom keyboard + cursor bar (←/→ char, ↑/↓ line); Y Save · B Exit · A Newline · X Backspace");
         m.put("选中视频 → A 直接播放，或 → 选「▶ 播放视频」跳转本机播放器（多个可选）；音频/图片等也能外部打开", "Select video → A plays directly, or → “▶ Play video” to open local player (choose if multiple); audio/images also open externally");
         m.put("选择文件夹", "Select Folder");
