@@ -40,7 +40,7 @@ final class L {
     }
 
     private static Map<String, String> build() {
-        Map<String, String> m = new HashMap<String, String>(1870);
+        Map<String, String> m = new HashMap<String, String>(1898);
         fill0(m);
         fill1(m);
         fill2(m);
@@ -155,11 +155,13 @@ final class L {
         m.put(" 项改回原名", " items restored to original name");
         m.put(" 项？", " items?");
         m.put("<目录>", "<Folder>");
+        m.put("A 显隐 · X 上移 · Y 下移 · L1/R1 换页 · B 返回", "A Show/Hide · X Up · Y Down · L1/R1 Tab · B Back");
         m.put("APK 安装 / 其它外开", "APK install / Open externally");
         m.put("B / 点击面板外：关闭", "B / Tap outside: Close");
         m.put("B 取消 · 后台处理中", "B Cancel · Running in background");
         m.put("B 取消任务 · 已解出的文件保留，当前临时文件会清理", "B Cancel · extracted files kept, current temp file removed");
         m.put("L2 操作面板（22 项）：编辑/新建/批量改名/搜索/找大文件/排序/解压压缩/撤销重做/属性与 MD5；R2 设置：收藏/最近访问/隐藏/退出；共享带 PIN", "L2 Actions (22): edit/new/batch rename/search/large files/sort/zip/unzip/undo-redo/properties & MD5; R2 Settings: favorites/recents/hidden/exit; sharing uses a PIN");
+        m.put("L2 面板", "L2 Panel");
         m.put("L3 复制 · R3 移动 → 下屏选目标文件夹 → 摘要页 A 确认 · B 取消；SELECT 多步撤销（最多 20 步），面板「重做操作」恢复", "L3 Copy · R3 Move → pick target on bottom screen → A confirm · B cancel; SELECT multi-step undo (up to 20), Actions “Redo” to restore");
         m.put("MENU 打开 / 关闭本说明    ·    任意键或点一下关闭", "MENU open / close this help    ·    any key or tap to close");
         m.put("SELECT 可撤销 · 面板还可重做 ", "SELECT to undo · Actions can redo ");
@@ -171,11 +173,11 @@ final class L {
         m.put("Y 同名文件夹:", "Y Same-name folder:");
         m.put("i  版本信息", "i  About");
         m.put("×  退出软件", "×  Exit App");
-        m.put("—（文件夹不计算）", "— (folders not counted)");
-        m.put("—（文件夹）", "— (folder)");
     }
 
     private static void fill1(Map<String, String> m) {
+        m.put("—（文件夹不计算）", "— (folders not counted)");
+        m.put("—（文件夹）", "— (folder)");
         m.put("… 还有 ", "… +");
         m.put("← 删", "← Delete");
         m.put("← 字", "← Char");
@@ -212,6 +214,7 @@ final class L {
         m.put("⇪ 锁定", "⇪ Lock");
         m.put("▤  按键与操作说明", "▤  Button Guide");
         m.put("▤  解压 ZIP…", "▤  Extract ZIP…");
+        m.put("▦  自定义按钮", "▦  Custom buttons");
         m.put("▶  播放视频（跳转播放器）", "▶  Play video (open player)");
         m.put("▶  播放音频（跳转播放器）", "▶  Play audio (open player)");
         m.put("▶ 刷新目录 · A 立即重读当前目录 · ↑↓←→ 换按钮 · B 回列表", "▶ Refresh · A Reload current folder · ↑↓←→ Switch · B Back");
@@ -293,12 +296,12 @@ final class L {
         m.put("使用率", "Usage");
         m.put("保存 Y", "Save Y");
         m.put("保存到当前目录，可改包名", "Save to current folder; name editable");
-        m.put("保存失败", "Save failed");
-        m.put("保存失败：找不到所在目录", "Save failed: parent folder not found");
-        m.put("保存失败：无法替换原文件", "Save failed: cannot replace original");
     }
 
     private static void fill2(Map<String, String> m) {
+        m.put("保存失败", "Save failed");
+        m.put("保存失败：找不到所在目录", "Save failed: parent folder not found");
+        m.put("保存失败：无法替换原文件", "Save failed: cannot replace original");
         m.put("保存并退出", "Save & Exit");
         m.put("保存并退出 = 写回原文件　·　放弃修改 = 丢失本次编辑", "Save & Exit = write to original  ·  Discard = lose this edit");
         m.put("保留两者", "Keep Both");
@@ -397,6 +400,7 @@ final class L {
         m.put("可浏览 / 上传 / 下载 / 打包 ZIP / 搜索；退出应用即停", "Browse / Upload / Download / ZIP / Search; stops when app exits");
         m.put("可用", "Available");
         m.put("右侧按钮区", "Right-side buttons");
+        m.put("右栏", "Right column");
         m.put("同一 WiFi：打开地址 → 输入 PIN ", "Same WiFi: open URL → enter PIN ");
         m.put("同一 WiFi：浏览器打开地址 → 输入 PIN ", "Same WiFi: open URL in browser → enter PIN ");
         m.put("同名压缩包已存在", "An archive with this name already exists");
@@ -415,13 +419,15 @@ final class L {
         m.put("回到下屏「局域网网页共享」面板重试；常见原因是 8080 端口被占用", "Retry from the bottom “LAN Web Share” panel; port 8080 is often in use");
         m.put("回到文件夹选择", "Back to folder picker");
         m.put("回到文本继续写", "Back to text");
+    }
+
+    private static void fill3(Map<String, String> m) {
+        m.put("固定", "Fixed");
+        m.put("固定项不可隐藏", "Fixed items cannot be hidden");
         m.put("图片", "Pictures");
         m.put("图片 / 视频 / 音频 / 文本 / 安装包 / 压缩包 / 文件夹", "Images / Videos / Audio / Text / APKs / Archives / Folders");
         m.put("图片信息", "Image Info");
         m.put("图片还在加载，请稍候", "Image still loading, please wait");
-    }
-
-    private static void fill3(Map<String, String> m) {
         m.put("在上屏展示", "View on top");
         m.put("在下屏「局域网网页共享」面板按 A 或点击「启动服务」", "In bottom “LAN Web Share” panel press A or tap “Start Service”");
         m.put("在下屏进入别的目录，或把文件复制 / 移动到这里", "Open another folder below, or copy / move files here");
@@ -500,6 +506,7 @@ final class L {
         m.put("已完成", "Done");
         m.put("已恢复到操作前状态", "Restored to pre-action state");
         m.put("已恢复默认快捷跳转", "Shortcuts reset to default");
+        m.put("已恢复默认按钮", "Buttons reset to defaults");
         m.put("已撤销 ", "Undid ");
         m.put("已收藏", "Saved");
         m.put("已收藏 ", "Saved ");
@@ -523,6 +530,8 @@ final class L {
         m.put("已退出编辑", "Exited editor");
         m.put("已重做 ", "Redid ");
         m.put("已重命名: ", "Renamed: ");
+        m.put("已隐藏", "Hidden");
+        m.put("已隐藏 ", "Hidden: ");
         m.put("帧率", "Frame Rate");
         m.put("帮助与退出", "Help & Exit");
         m.put("应用与系统", "Apps & System");
@@ -533,6 +542,9 @@ final class L {
         m.put("开始移动，源文件会被删除", "Start moving; source files will be deleted");
         m.put("当前", "Current");
         m.put("当前删除", "This delete");
+    }
+
+    private static void fill4(Map<String, String> m) {
         m.put("当前处理", "Processing");
         m.put("当前已是暂停状态，选「继续传输」接着传", "Already paused; choose “Resume” to continue");
         m.put("当前文件", "Current file");
@@ -542,9 +554,6 @@ final class L {
         m.put("当前没有已暂停的任务", "No paused tasks");
         m.put("当前没有正在上传的任务", "No uploading tasks");
         m.put("当前目录内递归查找", "Search recursively in current folder");
-    }
-
-    private static void fill4(Map<String, String> m) {
         m.put("当前目录已在快捷跳转里", "Current folder is already in Shortcuts");
         m.put("当前目录已在快捷跳转里：", "Current folder is already in Shortcuts: ");
         m.put("当前目录无效", "Current directory is invalid");
@@ -557,6 +566,7 @@ final class L {
         m.put("总容量", "Total Capacity");
         m.put("总数", "Total");
         m.put("恢复上一步（可多步）", "Undo last step (multi-step)");
+        m.put("恢复默认", "Restore defaults");
         m.put("成功", "OK");
         m.put("成功 ", "OK ");
         m.put("所在目录", "Folder");
@@ -655,6 +665,9 @@ final class L {
         m.put("新名字", "New name");
         m.put("新名字（留空恢复默认名）", "New name (empty restores default)");
         m.put("新建", "New");
+    }
+
+    private static void fill5(Map<String, String> m) {
         m.put("新建 .txt 并编辑", "New .txt & edit");
         m.put("新建同名文件夹，解压内容都在里面（推荐）", "New same-name folder, extract inside (recommended)");
         m.put("新建失败（名字为空 / 非法 / 已存在）", "Create failed (empty / invalid / exists)");
@@ -665,9 +678,6 @@ final class L {
         m.put("新建文本文件", "New Text File");
         m.put("新文件夹名", "New folder name");
         m.put("方向键选键 · ↑ 到文本框 · A 输入 · X 删一位 · Y 确定 · B 取消", "D-pad picks keys · ↑ to text box · A Enter · X Delete · Y OK · B Cancel");
-    }
-
-    private static void fill5(Map<String, String> m) {
         m.put("无损编码，保留完整细节", "Lossless, full detail");
         m.put("无损音质", "Lossless");
         m.put("无法写入目标目录", "Cannot write to target folder");
@@ -680,6 +690,7 @@ final class L {
         m.put("日常收听够用", "Good for everyday listening");
         m.put("时长", "Duration");
         m.put("时间", "Date");
+        m.put("显示中", "Shown");
         m.put("显示第 ", "Showing ");
         m.put("显示隐藏", "Show hidden");
         m.put("显示隐藏文件", "Show hidden files");
@@ -777,6 +788,9 @@ final class L {
         m.put("注意：移动完成后源文件会被删除", "Note: source files will be deleted after moving");
         m.put("浏览内部存储 / TF卡，选一个文件夹", "Browse Internal / TF card, pick a folder");
         m.put("浏览器需仍开着", "Keep browser open");
+    }
+
+    private static void fill6(Map<String, String> m) {
         m.put("浏览器页面已断开：先在电脑 / 手机重新打开网页再继续", "Browser disconnected: reopen the page on your PC / phone to continue");
         m.put("浏览器页面已断开：断点还在，重开网页可继续；也可取消并删除断点", "Browser disconnected: breakpoint kept, reopen page to resume; or cancel & delete it");
         m.put("浏览显示", "View");
@@ -788,9 +802,6 @@ final class L {
         m.put("点图全屏 ⤢", "Tap image for fullscreen ⤢");
         m.put("点文件只显示点开头", "Show only dotfiles");
         m.put("点键输入 · 光标条 / 方向键移光标(可按住) · A 换行 · X 退格 · L1/R1 撤销重做 · Y 保存 · B 退出", "Tap keys · Cursor bar / D-pad moves (hold) · A Newline · X Backspace · L1/R1 Undo/Redo · Y Save · B Exit");
-    }
-
-    private static void fill6(Map<String, String> m) {
         m.put("照片 / 视频", "Photos / Videos");
         m.put("版本", "Version");
         m.put("版本信息", "About");
@@ -869,7 +880,9 @@ final class L {
         m.put("网页共享已启动：", "Web Share started: ");
         m.put("自动建同名文件夹「", "Create same-name folder “");
         m.put("自动改名（推荐）", "Auto-rename (recommended)");
+        m.put("自定义按钮", "Custom buttons");
         m.put("自己选一个文件夹（内部存储 / TF 卡）", "Pick a folder (Internal / TF card)");
+        m.put("至少保留一个按钮", "Keep at least one button");
         m.put("范围：", "Scope: ");
         m.put("菜单 / 设置", "Menu / Settings");
         m.put("行 ", "Line ");
@@ -898,6 +911,9 @@ final class L {
         m.put("解压：目标已有同名文件", "Extract: target already has same-name file");
         m.put("计算中", "Calculating");
         m.put("计算中 ", "Calculating ");
+    }
+
+    private static void fill7(Map<String, String> m) {
         m.put("计算中…", "Calculating…");
         m.put("计算失败", "Calculation failed");
         m.put("设置", "Settings");
@@ -911,9 +927,6 @@ final class L {
         m.put("请先让本机连上 WiFi，这里会自动显示访问地址", "Connect this device to WiFi; the URL will appear here");
         m.put("请先让本机连上 WiFi；连上后地址会自动出现在这里，无需重启服务", "Connect this device to WiFi; the URL appears here automatically, no restart needed");
         m.put("请在下屏弹层里选择目标文件夹", "Pick target folder in the bottom dialog");
-    }
-
-    private static void fill7(Map<String, String> m) {
         m.put("请在下屏选择处理方式", "Choose how to handle it on the bottom screen");
         m.put("请在下屏选择处理方式（对全部同名生效）", "Choose a method below (applies to all conflicts)");
         m.put("请稍候", "Please wait");
@@ -988,6 +1001,7 @@ final class L {
         m.put("预览", "Preview");
         m.put("预计剩余", "Remaining");
         m.put("高品质", "High quality");
+        m.put("默认", "Default");
         m.put("（下屏可见）", "(see bottom)");
         m.put("（已写回原文件）", "(written to original)");
         m.put("（数据不完整）", "(incomplete data)");

@@ -807,7 +807,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         if (helpView != null && helpView.getParent() != null) container.removeView(helpView);
         if (helpFromSettings) {
             helpFromSettings = false;
-            openSettings(6);
+            openSettings(7);
         }
     }
 
@@ -1024,12 +1024,15 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         values[4] = (c != null && c.showHidden) ? L.t("开") : L.t("关");
         labels[5] = L.t("↕  排序方式");
         values[5] = (c == null ? "" : c.sortName()) + L.t("（点一下切换）");
-        labels[6] = L.t("▤  按键与操作说明");
-        values[6] = L.t("上屏显示");
-        labels[7] = L.t("×  退出软件");
-        values[7] = "";
-        labels[8] = L.t("i  版本信息");
-        values[8] = "v" + appVersion();
+        labels[6] = L.t("▦  自定义按钮");
+        int hidN = BtnPrefs.totalHidden(this);
+        values[6] = hidN > 0 ? (L.t("已隐藏 ") + hidN + L.t(" 项")) : L.t("默认");
+        labels[7] = L.t("▤  按键与操作说明");
+        values[7] = L.t("上屏显示");
+        labels[8] = L.t("×  退出软件");
+        values[8] = "";
+        labels[9] = L.t("i  版本信息");
+        values[9] = "v" + appVersion();
         b.setSettingsData(labels, values);
     }
 
@@ -1042,7 +1045,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
             }
             return pi.versionName + " (" + pi.versionCode + ")";
         } catch (Throwable t) {
-            return "1.65 (66)";
+            return "1.66 (67)";
         }
     }
 
@@ -1059,6 +1062,7 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
         else if ("fav_recent".equals(id)) { b.hideSettings(); openFavorites(3); }
         else if ("hidden".equals(id)) { toggleHidden(); refreshSettings(b); }
         else if ("sort".equals(id)) { cycleSort(); refreshSettings(b); }
+        else if ("btnedit".equals(id)) { b.hideSettings(); openBtnEdit(); }
         else if ("help".equals(id)) { b.hideSettings(); helpFromSettings = true; openHelp(); }
         else if ("about".equals(id)) { flash(L.t("双匣 v") + appVersion()); }
         else if ("quit".equals(id)) {
@@ -1070,6 +1074,26 @@ public class FileMainActivity extends Activity implements ConsoleView.Listener {
                 b.setQuitArmed(true);
             }
         }
+    }
+
+    /* ---------- v1.66：自定义按钮（右栏 12 项 + L2 操作面板 22 项可隐藏 / 调整顺序） ---------- */
+
+    private void openBtnEdit() {
+        final FileBottomActivity b = FileBottomActivity.inst;
+        if (b == null) return;
+        b.showBtnEdit(new BtnEditView.Listener() {
+            public void onChanged() {
+                ConsoleView c = console();
+                if (c != null) c.reloadButtons();
+            }
+            public void onClose() {
+                FileBottomActivity bb = FileBottomActivity.inst;
+                if (bb != null) {
+                    bb.hideBtnEdit();
+                    openSettings(6);
+                }
+            }
+        });
     }
 
     /** v1.52：下屏底栏「＋ 收藏」入口——收藏当前目录 / 浏览选文件夹（内部存储+TF卡）/ 管理快捷跳转。 */

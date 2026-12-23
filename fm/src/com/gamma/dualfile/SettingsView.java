@@ -20,21 +20,22 @@ final class SettingsView extends View {
     }
 
     static final String[] IDS = {
-            "fav_add", "fav_path", "fav_manage", "fav_recent", "hidden", "sort", "help", "quit", "about"
+            "fav_add", "fav_path", "fav_manage", "fav_recent", "hidden", "sort", "btnedit", "help", "quit", "about"
     };
     private static final String[] GROUPS = {L.t("快捷跳转"), L.t("浏览显示"), L.t("帮助与退出")};
-    private static final int[] GROUP_START = {0, 4, 6};
+    private static final int[] GROUP_START = {0, 4, 7};
     private static final int[] TILE_COLORS = {
             0xFFF08C00, 0xFF3B6FE0, 0xFF7B3FB8, 0xFF00897B, 0xFF00897B,
-            0xFF0E4DA4, 0xFF4A5568, 0xFFE5484D, 0xFF00897B
+            0xFF0E4DA4, 0xFFD98E00, 0xFF4A5568, 0xFFE5484D, 0xFF00897B
     };
-    private static final String[] ICONS = {"★", "▸", "☰", L.t("近"), "◐", "↕", "▤", "×", "i"};
+    private static final String[] ICONS = {"★", "▸", "☰", L.t("近"), "◐", "↕", "▦", "▤", "×", "i"};
 
     private Listener listener;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private String[] labels = {
             L.t("收藏当前目录"), L.t("选择文件夹收藏"), L.t("管理快捷跳转"), L.t("最近访问"),
-            L.t("显示隐藏文件"), L.t("排序方式"), L.t("按键与操作说明"), L.t("退出软件"), L.t("版本信息")
+            L.t("显示隐藏文件"), L.t("排序方式"), L.t("自定义按钮"),
+            L.t("按键与操作说明"), L.t("退出软件"), L.t("版本信息")
     };
     private String[] values = new String[IDS.length];
     private int sel = 0;

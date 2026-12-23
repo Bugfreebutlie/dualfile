@@ -38,6 +38,8 @@ public class FileBottomActivity extends Activity {
     private boolean favOpen;
     private SettingsView settingsView;
     private boolean settingsOpen;
+    private BtnEditView btnEditView;
+    private boolean btnEditOpen;
     private FolderPickerView pickerView;
     private boolean pickerOpen;
     private TransferView transferView;
@@ -285,6 +287,27 @@ public class FileBottomActivity extends Activity {
     }
 
     boolean isSettingsOpen() { return settingsOpen; }
+
+    /* ---------- v1.66：自定义按钮 ---------- */
+
+    void showBtnEdit(BtnEditView.Listener l) {
+        if (btnEditView == null) btnEditView = new BtnEditView(this);
+        btnEditView.setListener(l);
+        btnEditView.setTitle(L.t("自定义按钮"));
+        btnEditView.reset();
+        if (btnEditView.getParent() == null) {
+            container.addView(btnEditView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+        btnEditOpen = true;
+    }
+
+    void hideBtnEdit() {
+        btnEditOpen = false;
+        if (btnEditView != null && btnEditView.getParent() != null) container.removeView(btnEditView);
+    }
+
+    boolean isBtnEditOpen() { return btnEditOpen; }
 
     /* ---------- 文件夹选择器（v1.9，全屏覆盖下屏，用于「选择文件夹收藏」） ---------- */
 
@@ -540,7 +563,7 @@ public class FileBottomActivity extends Activity {
 
     /** v1.27：除网页共享外，是否还有别的全屏覆盖层开着（自动弹传输面板前要看一眼）。 */
     boolean hasBlockingOverlay() {
-        return textOpen || actionOpen || settingsOpen || favOpen || conflictOpen
+        return textOpen || actionOpen || settingsOpen || btnEditOpen || favOpen || conflictOpen
                 || pickerOpen || transferOpen || zipMenuOpen || zipOpen || editorOpen || openWithOpen
                 || choiceOpen || propOpen;
     }
@@ -623,6 +646,20 @@ public class FileBottomActivity extends Activity {
         }
         if (zipOpen && zipView != null) {
             return zipView.handleKey(code);        // 解压·压缩进度层
+        }
+        if (btnEditOpen && btnEditView != null) {
+            if (code == 19) btnEditView.moveY(-1);
+            else if (code == 20) btnEditView.moveY(1);
+            else if (code == 21) btnEditView.moveX(-1);
+            else if (code == 22) btnEditView.moveX(1);
+            else if (code == 23) btnEditView.confirm();
+            else if (code == 99) btnEditView.upAction();
+            else if (code == 100) btnEditView.downAction();
+            else if (code == 102) btnEditView.switchTab(false);
+            else if (code == 103) btnEditView.switchTab(true);
+            else if (code == 109) btnEditView.resetDefaults();
+            else if (code == 4 || code == 106 || code == 82) btnEditView.close();
+            return true;
         }
         if (settingsOpen && settingsView != null) {
             if (code == 19) settingsView.move(-1);

@@ -55,8 +55,8 @@ final class ConsoleView extends View {
         boolean has(float x, float y) { return x >= l && x <= r && y >= t && y <= b; }
     }
 
-    /** 普通模式下右侧按钮的顺序（下标与 panelIdx 一一对应）。 */
-    private static final String[] PANEL_IDS = {"copy", "move", "delete", "rename", "mkdir", "search", "sort", "hidden", "refresh", "webshare_toggle", "zip", "quit"};
+    /** v1.66：当前可见按钮顺序（按自定义偏好动态刷新；默认同 BtnPrefs.PANEL_ALL）。 */
+    private String[] panelBtns = BtnPrefs.PANEL_ALL.clone();
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -154,7 +154,18 @@ final class ConsoleView extends View {
         } catch (Throwable ignored) {
         }
         applySort();
+        reloadButtons();
         setFocusable(true);
+    }
+
+    /** v1.66：重新读取右栏按钮自定义顺序 / 隐藏项。 */
+    void reloadButtons() {
+        String[] vis = BtnPrefs.visibleAll(getContext(), BtnPrefs.SCOPE_PANEL);
+        panelBtns = (vis != null && vis.length > 0) ? vis : BtnPrefs.PANEL_ALL.clone();
+        if (panelFocus && panelBtns.length > 0) {
+            panelIdx = Math.max(0, Math.min(panelCount() - 1, panelIdx));
+        }
+        invalidate();
     }
 
     void setListener(Listener l) { listener = l; }
@@ -648,7 +659,7 @@ final class ConsoleView extends View {
     int panelCount() {
         if (mode == MODE_TARGET) return 2;
         if (mode == MODE_SEARCH) return 1;
-        return panelFullCount() + PANEL_IDS.length;
+        return panelFullCount() + panelBtns.length;
     }
 
     /** 面板第 i 个按钮对应的动作 id（随删除确认态 / 是否有整行按钮变化）。 */
@@ -658,8 +669,8 @@ final class ConsoleView extends View {
         int full = panelFullCount();
         if (i < full) return panelFullIdAt(i);
         int k = i - full;
-        if (k < 0 || k >= PANEL_IDS.length) return null;
-        String id = PANEL_IDS[k];
+        if (k < 0 || k >= panelBtns.length) return null;
+        String id = panelBtns[k];
         return "delete".equals(id) ? (deleteArmed ? "delete_confirm" : "delete") : id;
     }
 
@@ -706,7 +717,7 @@ final class ConsoleView extends View {
             }
             int k = panelIdx - full;
             int nk = k + dir * 2;
-            if (nk >= PANEL_IDS.length) { invalidate(); return; }
+            if (nk >= panelBtns.length) { invalidate(); return; }
             if (nk < 0) {
                 if (full > 0 && k < 2) panelIdx = full - 1;   // 复制 / 移动 再向上 = 整行按钮（播放 / 编辑）
                 invalidate();
@@ -1169,17 +1180,28 @@ final class ConsoleView extends View {
             drawButton(c, px, y, pw, 42 * d, L.t("退出搜索"), Ui.BTN, Ui.TXT, false, "exit_search", "B", 0);
         } else {
             float bw = (pw - gap) / 2f;
-            float bh = 42 * d, ch = 30 * d, cgap = 6 * d, lg = 10 * d;
+            float bh = 42 * d, ch = 30 * d, cgap = 6 * d;
             String openLabel = panelHasOpen() ? Ui.openActionLabel(sel) : null;
             boolean hasOpen = openLabel != null;
             boolean hasEdit = panelHasEdit();
             int full = (hasOpen ? 1 : 0) + (hasEdit ? 1 : 0);
-            // v1.12：多了整行「播放/打开」按钮时按可用高度等比压缩行高，保证整块面板不压到底栏
+            // v1.66：按自定义顺序两列网格排布（隐藏项跳过）；行高取本行较高者
+            int visN = panelBtns.length;
+            int rows = (visN + 1) / 2;
             float availH = h - botH - y - 6 * d;
-            float need = full * (bh + gap) + 2 * (bh + gap) + lg + 5 * ch + 4 * cgap;   // v1.39：压缩 / 退出独立一行
+            float need = full * (bh + gap) + (full > 0 && rows > 0 ? gap : 0);
+            for (int r = 0; r < rows; r++) {
+                float rh = 0;
+                for (int j = 0; j < 2; j++) {
+                    int k = r * 2 + j;
+                    if (k < visN) rh = Math.max(rh, isBigBtn(panelBtns[k]) ? bh : ch);
+                }
+                need += rh;
+                if (r < rows - 1) need += cgap;
+            }
             if (need > availH && need > 0) {
                 float k = Math.max(0.72f, availH / need);
-                gap *= k; bh *= k; ch *= k; cgap *= k; lg *= k;
+                gap *= k; bh *= k; ch *= k; cgap *= k;
             }
             int off = 0;
             if (hasOpen) {
@@ -1192,35 +1214,23 @@ final class ConsoleView extends View {
                 y += bh + gap;
                 off++;
             }
-            drawButton(c, px, y, bw, bh, L.t("复制"), Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, "copy", "L3", off);
-            drawButton(c, px + bw + gap, y, bw, bh, L.t("移动"), 0xFF0E4DA4, Ui.ON_ACCENT, true, "move", "R3", off + 1);
-            y += bh + gap;
-            if (deleteArmed) {
-                drawButton(c, px, y, bw, bh, L.t("确认删除"), Ui.BTN_DANGER, Ui.ON_ACCENT, true, "delete_confirm", "A", off + 2);
-            } else {
-                drawButton(c, px, y, bw, bh, L.t("删除"), Ui.SOFT_RED, Ui.BTN_DANGER, true, "delete", "", off + 2);
+            for (int r = 0; r < rows; r++) {
+                float rh = 0;
+                for (int j = 0; j < 2; j++) {
+                    int k = r * 2 + j;
+                    if (k < visN) rh = Math.max(rh, isBigBtn(panelBtns[k]) ? bh : ch);
+                }
+                for (int j = 0; j < 2; j++) {
+                    int k = r * 2 + j;
+                    if (k >= visN) break;
+                    String id = panelBtns[k];
+                    float hh = isBigBtn(id) ? bh : ch;
+                    float bx = px + j * (bw + gap);
+                    float by = y + (rh - hh) / 2f;
+                    drawPanelItem(c, bx, by, bw, hh, id, off + k);
+                }
+                y += rh + (r < rows - 1 ? cgap : 0);
             }
-            drawButton(c, px + bw + gap, y, bw, bh, L.t("重命名"), Ui.BTN, Ui.TXT, true, "rename", "", off + 3);
-            y += bh + lg;
-
-            drawButton(c, px, y, bw, ch, L.t("新建"), Ui.BTN_SOFT, Ui.TXT, false, "mkdir", "", off + 4);
-            drawButton(c, px + bw + gap, y, bw, ch, L.t("搜索"), Ui.BTN_SOFT, Ui.TXT, false, "search", "", off + 5);
-            y += ch + cgap;
-            drawButton(c, px, y, bw, ch, L.t("排序:") + sortName(), Ui.BTN_SOFT, Ui.TXT, false, "sort", "", off + 6);
-            drawButton(c, px + bw + gap, y, bw, ch, showHidden ? L.t("隐藏:开") : L.t("隐藏:关"),
-                    showHidden ? Ui.CARD_SEL : Ui.BTN_SOFT, showHidden ? Ui.ACCENT : Ui.TXT, false, "hidden", "", off + 7);
-
-            // v1.29：刷新列表 + 网页共享开关；v1.39：下面加「压缩为 ZIP」+ 退出
-            y += ch + cgap;
-            boolean webOn = WebShare.running();
-            drawButton(c, px, y, bw, ch, L.t("刷新目录"), Ui.BTN_SOFT, Ui.TXT, false, "refresh", "", off + 8);
-            drawButton(c, px + bw + gap, y, bw, ch, webShareLabel(),
-                    webOn ? Ui.CARD_SEL : Ui.BTN_SOFT, webOn ? Ui.ACCENT : Ui.TXT, false, "webshare_toggle", "", off + 9);
-            y += ch + cgap;
-            drawButton(c, px, y, bw, ch, L.t("压缩为 ZIP"), Ui.BTN_SOFT, Ui.TXT, false, "zip", "", off + 10);
-            drawButton(c, px + bw + gap, y, bw, ch, panelQuitArmed ? L.t("确认退出") : L.t("退出"),
-                    panelQuitArmed ? Ui.BTN_DANGER : Ui.BTN_SOFT,
-                    panelQuitArmed ? Ui.ON_ACCENT : Ui.TXT_SUB, false, "quit", "", off + 11);
         }
 
         // 动态重绘：退出确认到点自动复位 / 网页共享上传中把进度写进按钮
@@ -1229,6 +1239,49 @@ final class ConsoleView extends View {
         if (panelQuitArmed) postInvalidateDelayed(Math.max(80L, QUIT_ARM_MS - (nowQ - panelQuitArmedAt) + 60));
         // 服务开着就保持轮询：传输一开始按钮就能马上切到「上传 xx%」（只传完一次后空闲也继续 600ms 刷，开销很小）
         if (WebShare.running()) postInvalidateDelayed(600);
+    }
+
+    private boolean isBigBtn(String id) {
+        return "copy".equals(id) || "move".equals(id) || "delete".equals(id) || "rename".equals(id);
+    }
+
+    /** v1.66：按按钮 id 绘制右栏单项（颜色 / 文案 / 快捷键 / 动作 id 与原固定布局一致）。 */
+    private void drawPanelItem(Canvas c, float x, float y, float bw, float bh, String id, int idx) {
+        if ("copy".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("复制"), Ui.BTN_PRIMARY, Ui.ON_ACCENT, true, "copy", "L3", idx);
+        } else if ("move".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("移动"), 0xFF0E4DA4, Ui.ON_ACCENT, true, "move", "R3", idx);
+        } else if ("delete".equals(id)) {
+            if (deleteArmed) {
+                drawButton(c, x, y, bw, bh, L.t("确认删除"), Ui.BTN_DANGER, Ui.ON_ACCENT, true, "delete_confirm", "A", idx);
+            } else {
+                drawButton(c, x, y, bw, bh, L.t("删除"), Ui.SOFT_RED, Ui.BTN_DANGER, true, "delete", "", idx);
+            }
+        } else if ("rename".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("重命名"), Ui.BTN, Ui.TXT, true, "rename", "", idx);
+        } else if ("mkdir".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("新建"), Ui.BTN_SOFT, Ui.TXT, false, "mkdir", "", idx);
+        } else if ("search".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("搜索"), Ui.BTN_SOFT, Ui.TXT, false, "search", "", idx);
+        } else if ("sort".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("排序:") + sortName(), Ui.BTN_SOFT, Ui.TXT, false, "sort", "", idx);
+        } else if ("hidden".equals(id)) {
+            drawButton(c, x, y, bw, bh, showHidden ? L.t("隐藏:开") : L.t("隐藏:关"),
+                    showHidden ? Ui.CARD_SEL : Ui.BTN_SOFT,
+                    showHidden ? Ui.ACCENT : Ui.TXT, false, "hidden", "", idx);
+        } else if ("refresh".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("刷新目录"), Ui.BTN_SOFT, Ui.TXT, false, "refresh", "", idx);
+        } else if ("webshare_toggle".equals(id)) {
+            boolean webOn = WebShare.running();
+            drawButton(c, x, y, bw, bh, webShareLabel(),
+                    webOn ? Ui.CARD_SEL : Ui.BTN_SOFT, webOn ? Ui.ACCENT : Ui.TXT, false, "webshare_toggle", "", idx);
+        } else if ("zip".equals(id)) {
+            drawButton(c, x, y, bw, bh, L.t("压缩为 ZIP"), Ui.BTN_SOFT, Ui.TXT, false, "zip", "", idx);
+        } else if ("quit".equals(id)) {
+            drawButton(c, x, y, bw, bh, panelQuitArmed ? L.t("确认退出") : L.t("退出"),
+                    panelQuitArmed ? Ui.BTN_DANGER : Ui.BTN_SOFT,
+                    panelQuitArmed ? Ui.ON_ACCENT : Ui.TXT_SUB, false, "quit", "", idx);
+        }
     }
 
     private void drawButton(Canvas c, float x, float y, float bw, float bh, String label,

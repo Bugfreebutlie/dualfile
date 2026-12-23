@@ -3,7 +3,7 @@
 专为 **双屏安卓掌机** 做的文件管理器：**上屏展示、下屏操作**，选中即预览。带双栏、网页共享、ZIP、批量重命名、20 步撤销重做等能力。
 
 - 包名：`com.gamma.dualfile`
-- 当前版本：**v1.65（versionCode 66）**
+- 当前版本：**v1.66（versionCode 67）**
 - 实测设备：Retroid Pocket Duo Lite / GammaOS（小雕：上屏 1920×1080 + 下屏 1280×960；中雕：副屏 `displayId=2`）
 
 ## 功能
@@ -24,6 +24,11 @@
   焦点在上屏时下屏信息卡显示「上屏 · 类型 / 大小 · 时间」，底栏提示切换为侧栏键位；触摸侧栏即聚焦、触摸下屏即收回。
 - **右侧预览跟随焦点窗格（v1.63）**：焦点在上屏对侧匣时，右侧预览实时显示侧栏选中项（文件夹 → 目录预览，文件 → 文件预览），上下移动 / 触摸选行 / 进出目录都会刷新；
   焦点回下屏后预览恢复显示下屏选中项；焦点在上屏期间下屏列表的自动选中通知不会把预览顶回下屏项。
+
+**自定义按钮（v1.66 重点更新）**
+- 设置 → **自定义按钮**：右栏 12 项与 L2 操作面板 22 项都可以**隐藏 / 调整顺序**，隐藏后其余按钮自动重排。
+- 自定义页两个标签「右栏 12」/「L2 面板 22」：`A` 或点卡片 = 切换显示 / 隐藏；`X` / 点 ▲ = 上移；`Y` / 点 ▼ = 下移；`L1 / R1` 或点标签切页；`SELECT` 或点底栏「恢复默认」= 当前页恢复默认；`B` = 返回设置。
+- 固定项：「设置」「关闭面板」不可隐藏（仍可调顺序）；右栏至少保留 1 个可见按钮；隐藏与顺序持久化，设置卡片显示「已隐藏 N 项 / 默认」。
 
 **浏览**
 - 排序（名称 / 大小 / 时间）、升序降序、隐藏文件开关、自动刷新（每 1.4 秒）、手动刷新目录、搜索实时过滤（如 `png`）。
@@ -131,11 +136,12 @@ fm/
     EditorView.java / EditTopView.java / TextInputView.java / TextEditor.java  编辑器 / 键盘 / 编码
     ZipOps.java / ZipView.java / ZipMenuView.java   ZIP 解压 / 压缩 / 二级菜单 / 预览
     WebServer.java / WebShare.java / WebShareView.java / WebRoot.java / WebRoots.java / WebPage.java / WebQr.java / WebNet.java / WebAwake.java  网页共享
-    PropView.java / HelpView.java / SettingsView.java / OpenWithView.java / QuitConfirm.java / ApkProvider.java
+    PropView.java / HelpView.java / SettingsView.java / BtnEditView.java / BtnPrefs.java / OpenWithView.java / QuitConfirm.java / ApkProvider.java
     FileOps.java / Enc.java / Batt.java / Pix.java / Nano.java / Ui.java
     L.java                界面语言（中 / 英自动识别 + 词表）
 build_fm.sh              构建脚本
 release/
+  双匣-v1.66.apk / 双匣-v1.66-测试记录.txt
   双匣-v1.65.apk / 双匣-v1.65-测试记录.txt
   双匣-v1.64.apk / 双匣-v1.64-测试记录.txt
   双匣-v1.63.apk / 双匣-v1.63-测试记录.txt
@@ -161,9 +167,10 @@ release/
 - **v1.63（vc64）**：修复「上屏对侧匣移动时右侧预览不跟随」——`refreshSideInfo()` 在焦点位于侧栏时同步 `show.showPreview(sidePane.selectedFile())`（空目录保留原预览）；`onSelect()` 增加 `if (sideFocus) return` 防止下屏列表通知把预览顶回下屏选中项；`exitSideFocus()` 恢复 `show.showPreview(currentSel())`。小雕 + 中雕实测（小雕：APK 文件 / 文件夹 / 返回下屏 / 触摸侧栏 / 触摸下屏收回；中雕：上屏方向键切换 Azahar→RP 工具箱、System Volume Information→Roms 均即时刷新），见 `release/双匣-v1.63-测试记录.txt`。
 - **v1.64（vc65）**：跨屏边缘跳转限定在卷根目录——`SidePaneView.atRoot()` + `handleSideKey` 的 `↓` 仅在卷根末行才 `exitSideFocus(true)`，子目录内末行只停住（含空目录）；`handleKey` 下屏第一行 `↑` 进对侧匣增加 `isVolRoot(c.dir)` 条件，子目录内第一行 `↑` 走列表内回绕不跳上屏；`B` 逐级返回、到根回下屏不变。小雕 + 中雕实测（子目录连续 `↓` 不弹回、空子目录安全、根目录跨屏双向保留、下屏子目录 `↑` 回绕），见 `release/双匣-v1.64-测试记录.txt`。
 - **v1.65（vc66）**：上屏对侧匣 `↑↓` 支持长按加速（此前 `handleSideKey` 只在 `repeat==0` 移动一次，长按重复事件被忽略）——`SidePaneView.moveSel` 支持大步长并夹到两端；`handleSideKey` 步长与下屏一致（`repeat>=5` 每次 5 行、`repeat>=14` 每次 15 行）；长按到边界只夹住，`repeat==0` 短按卷根末行 `↓` 才回下屏。小雕 + 中雕实测（手柄 DPAD 按住 1.2s 快速上下扫到两端、末行不跨屏、短按 ↓ 退出正常），见 `release/双匣-v1.65-测试记录.txt`。
-- 历史版本（v1.0 → v1.65）测试记录与 APK 在工作区 `release/`。
+- **v1.66（vc67）**：自定义按钮——新增 `BtnPrefs`（持久化顺序 / 隐藏集合、固定项与至少保留一项校验、恢复默认）与 `BtnEditView`（下屏自定义页，双标签、单行卡片、A 显隐 / X 上移 / Y 下移 / L1·R1 切页 / SELECT 恢复默认 / 触摸 ▲▼ 与「恢复默认」）；`ConsoleView` 右栏与 `ActionView` L2 面板改按可见顺序动态两列排布（隐藏项跳过、自动重排、行高随可见项压缩）；设置页新增「自定义按钮」入口与隐藏计数；英文词表 941 条（新增 14 条）。小雕 + 中雕实测（键盘 / 触摸隐藏·重排·固定项提示·恢复默认·持久化 / 英文界面），见 `release/双匣-v1.66-测试记录.txt`。
+- 历史版本（v1.0 → v1.66）测试记录与 APK 在工作区 `release/`。
 
-APK（v1.65）MD5：`9ad184af954c088cbcd0c1e3859d18dd`
+APK（v1.66）MD5：`84e8ea0ed2d1228db751c850fb8bffe1`
 
 > 个人自用项目，仅在两台双屏掌机上实测；不同机型副屏分辨率 / 存储挂载路径差异请自行适配。APK 为 debug 签名。
 

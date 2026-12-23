@@ -1,0 +1,59 @@
+双匣文件管理器 v1.66（versionCode 67）测试记录
+日期：2026-12-23
+APK：release/双匣-v1.66.apk（md5 84e8ea0ed2d1228db751c850fb8bffe1，1831911 字节）
+
+【需求】
+自定义按钮：右栏 12 项与 L2 操作面板 22 项可在设置里隐藏 / 调整顺序，隐藏后自动重排；
+保留「设置」「关闭面板」固定项，支持恢复默认；隐藏与顺序持久化；键盘 / 触摸均可操作。
+
+【改动】
+1. 新增 BtnPrefs.java：preferences（dualfile）存 btn_order_panel / btn_hide_panel / btn_order_act / btn_hide_act；
+   读取时自动补齐新项、忽略失效项；toggle 返回 0=成功 / 1=固定项 / 2=至少保留一个按钮；
+   move 与相邻可见项交换（隐藏项位置不动）；reset 清除当前页偏好；totalHidden / isCustomized 供设置摘要。
+2. 新增 BtnEditView.java：自定义按钮面板覆盖层（下屏）。顶部两个标签「右栏 12」/「L2 面板 22」；
+   2 列卡片单行排版：彩色图标 + 标题 + 状态（显示中 / 已隐藏 / 固定）+ ▲▼；
+   A / 点卡片 = 切换显隐；X / ▲ = 上移；Y / ▼ = 下移；L1 / R1 或点标签切页；
+   SELECT / 点底栏「恢复默认」= 当前页恢复默认；B = 返回设置；固定项尝试隐藏提示「固定项不可隐藏」，
+   右栏最后一个可见项尝试隐藏提示「至少保留一个按钮」。
+3. ConsoleView.java：右栏 PANEL_IDS 改为动态 panelBtns（BtnPrefs.visibleAll），
+   绘制按可见顺序两列网格流式排布（隐藏项跳过，行高取本行较高者，availableHeight 不足时与原逻辑同比例压缩），
+   panelCount / panelIdAt / panelVertical 全部跟可见列表；reloadButtons() 供外部刷新。
+4. ActionView.java：可见顺序改为 shown（BtnPrefs.visibleAll(act)），行数随可见数量变化；
+   元数据/values 仍按原 22 项索引取；提供 titleOf / iconOf / colorOf / hintOf 给自定义页复用。
+5. SettingsView.java：IDS 插入 btnedit（第 7 项，浏览显示组），卡片 10 项；图标 ▦、配色橙。
+6. FileMainActivity.java：设置页新增「▦  自定义按钮」，右值显示「默认」或「已隐藏 N 项」；
+   点击进入自定义按钮面板，onChanged 实时调用 console.reloadButtons()，B 返回设置并停在第 7 项；
+   help 索引 6→7；版本号 1.66 (67)。
+7. FileBottomActivity.java：挂载 BtnEditView 覆盖层、按键分发（19/20/21/22/23/99/100/102/103/109/4/106/82）、
+   hasBlockingOverlay 纳入 btnEditOpen。
+8. i18n：i18n/fm_en_extra.json 新增 14 条英译，重新 gen L.java（941 条），verify missing=0。
+
+【实测：小雕 eca40338（1280x960 下屏）】
+- 安装 v1.66 启动正常，中文界面；R2 → 设置第 7 项「自定义按钮」右值「默认」。
+- 进入自定义按钮面板：右栏 12 项两列卡片完整显示，状态全部「显示中」；R1 切到 L2 面板 22 项排版正常（单行卡片不重叠）。
+- 键盘：A 隐藏「复制」→ 卡片变灰 + 状态「已隐藏」；Y 下移与「移动」交换；设置页摘要变「已隐藏 1 项」。
+- 右栏验证：返回主界面右栏「复制」消失，剩余 11 项自动重排（移动|删除 / 重命名|新建 / 搜索|排序 / 隐藏|刷新 / 网页共享|压缩 / 退出）；
+  → 焦点进入面板落在「移动」，底部提示「▶ 移动」。
+- L2 面板验证：自定义页隐藏「编辑文本」后按 B 返回设置再回主界面，L2 打开面板显示 21 项（编辑文本消失），
+  其余项自动重排，「共 21 项 · 双列」；关闭面板正常。
+- 固定项：L2 面板页选中「设置」按 A → 底部提示「固定项不可隐藏」，状态保持「固定」；「关闭面板」同样固定。
+- 恢复默认：面板页 SELECT → 右栏恢复 12 项默认顺序；L2 页 SELECT → 22 项恢复默认，提示「已恢复默认按钮」；
+  返回设置摘要恢复「默认」，主界面右栏恢复 12 项。
+- 触摸（设备端 tap.sh）：点「复制」卡片切换隐藏；点卡片 ▼ 下移生效；点底栏「恢复默认」恢复默认并提示「已恢复默认按钮」。
+- 卸载重装后偏好保留（隐藏「复制」+ 顺序改动持久化），重进设置摘要仍为「已隐藏 1 项」。
+- logcat 无 FATAL EXCEPTION / AndroidRuntime。
+
+【实测：中雕 b339d9dd】
+- 安装 v1.66 启动正常；R2 → 6 次 ↓ → A 进入自定义按钮面板，右栏 12 项正常。
+- 隐藏「复制」；R1 切到 L2 面板，隐藏「编辑文本」并 Y 下移，卡片顺序立即变化（新建文本在前、编辑文本已隐藏在后）。
+- SELECT 恢复当前页默认、L1 切回右栏再 SELECT 恢复默认；B 回设置摘要「默认」；B 回主界面右栏恢复 12 项默认。
+- 切换应用语言 en-US 验证英文界面：标题 Custom buttons / 标签 Right column 12 与 L2 Panel 22 /
+  状态 Shown、Hidden、Fixed / 底栏「A Show/Hide · X Up · Y Down · L1/R1 Tab · B Back」/ Restore defaults 均正常显示无截断。
+  测完已清空应用语言恢复中文并重启。
+- logcat 无 FATAL EXCEPTION / AndroidRuntime。
+
+【已知 / 说明】
+- 固定项（设置、关闭面板）不可隐藏，但仍可上下调整顺序。
+- 右栏至少保留 1 个可见按钮；L2 面板因有 2 个固定项，最少保留 2 项。
+- 自定义页卡片状态行因 22 项 + 标签栏高度紧，采用单行布局（标题 + 右侧状态 + ▲▼）。
+- 改动期间曾出现 drawCard 局部变量重复声明导致编译失败，已修正后重新编译并重新装机验证。

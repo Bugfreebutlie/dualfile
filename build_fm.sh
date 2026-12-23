@@ -31,8 +31,8 @@ echo "== aapt2 link"
   -A fm/assets \
   -R "$BUILD/res.zip" \
   --target-sdk-version 34 \
-  --version-code 66 \
-  --version-name "1.65" \
+  --version-code 67 \
+  --version-name "1.66" \
   --java "$BUILD/gen" \
   -o "$BUILD/base.apk"
 

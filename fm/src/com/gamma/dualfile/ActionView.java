@@ -88,7 +88,7 @@ final class ActionView extends View {
             L.t("收藏 / 隐藏 / 排序 / 退出"), L.t("返回文件列表")
     };
 
-    private static final int ROWS = (IDS.length + 1) / 2;
+    private String[] shown = IDS.clone();
 
     private Listener listener;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -106,6 +106,7 @@ final class ActionView extends View {
     private void init() {
         d = Ui.dens(getContext());
         for (int i = 0; i < values.length; i++) values[i] = "";
+        reloadShown();
         setFocusable(true);
     }
 
@@ -114,9 +115,40 @@ final class ActionView extends View {
         return -1;
     }
 
+    /** v1.66：按按钮偏好刷新可见顺序（隐藏项不显示，固定项始终保留）。 */
+    void reloadShown() {
+        String[] vis = BtnPrefs.visibleAll(getContext(), BtnPrefs.SCOPE_ACT);
+        shown = (vis != null && vis.length > 0) ? vis : IDS.clone();
+        if (sel < 0 || sel >= shown.length) sel = 0;
+    }
+
+    static String titleOf(String id) {
+        int i = indexOf(id);
+        return i >= 0 ? TITLES[i] : id;
+    }
+
+    static String iconOf(String id) {
+        int i = indexOf(id);
+        return i >= 0 ? ICONS[i] : "▸";
+    }
+
+    static int colorOf(String id) {
+        int i = indexOf(id);
+        return i >= 0 ? TILE_COLORS[i] : 0xFF3B6FE0;
+    }
+
+    static String hintOf(String id) {
+        int i = indexOf(id);
+        return i >= 0 ? HINTS[i] : "";
+    }
+
+    private int rows() {
+        return Math.max(1, (shown.length + 1) / 2);
+    }
+
     void setListener(Listener l) { listener = l; }
     void setTitle(String t) { title = t == null ? L.t("操作面板") : t; }
-    void reset() { sel = 0; invalidate(); }
+    void reset() { reloadShown(); sel = 0; invalidate(); }
 
     void setData(String[] v) {
         for (int i = 0; i < values.length; i++) {
@@ -133,32 +165,37 @@ final class ActionView extends View {
     }
 
     void moveY(int dir) {
+        int n = shown.length;
+        if (n <= 0) return;
+        int rows = rows();
         int row = sel / 2;
         int col = sel % 2;
-        row = ((row + dir) % ROWS + ROWS) % ROWS;
+        row = ((row + dir) % rows + rows) % rows;
         int ni = row * 2 + col;
-        if (ni >= IDS.length) ni = row * 2 + (IDS.length - 1) % 2;
-        if (ni >= 0 && ni < IDS.length) sel = ni;
+        if (ni >= n) ni = row * 2 + (n - 1) % 2;
+        if (ni >= 0 && ni < n) sel = ni;
         invalidate();
     }
 
     void moveX(int dir) {
+        int n = shown.length;
         int row = sel / 2;
         int col = (sel % 2 + dir + 2) % 2;
         int ni = row * 2 + col;
-        if (ni >= IDS.length) ni = sel;
-        if (ni >= 0 && ni < IDS.length) sel = ni;
+        if (ni >= n) ni = sel;
+        if (ni >= 0 && ni < n) sel = ni;
         invalidate();
     }
 
     void confirm() {
-        if (listener == null) return;
-        if ("close".equals(IDS[sel])) { listener.onClose(); return; }
-        listener.onItem(IDS[sel]);
+        if (listener == null || sel < 0 || sel >= shown.length) return;
+        if ("close".equals(shown[sel])) { listener.onClose(); return; }
+        listener.onItem(shown[sel]);
     }
 
     private void layoutBox(int w, int h) {
         d = Ui.densPx(w, h);   // 按 View 真实像素自适应
+        int ROWS = rows();
         gTopH = 40 * d;
         gFootH = 26 * d;
         gPadX = 12 * d;
@@ -270,8 +307,8 @@ final class ActionView extends View {
         p.setColor(Ui.INK);
         c.drawRect(x0 + 4, y0 + gTopH - 2 * d, x0 + bw - 4, y0 + gTopH, p);
 
-        // 双列卡片
-        for (int i = 0; i < IDS.length; i++) {
+        // 双列卡片（按可见顺序）
+        for (int i = 0; i < shown.length; i++) {
             drawCard(c, i, cardLeft(i), cardLeft(i) + gColW, cardTop(i), gCardH);
         }
 
@@ -282,13 +319,20 @@ final class ActionView extends View {
         c.drawRect(x0 + 4, fy, x0 + bw - 4, fy + 3.5f, p);
         text(c, L.t("↑↓←→ 选择    A / 点击：执行    B：返回"), x0 + 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_SUB, Paint.Align.LEFT);
-        text(c, L.t("共 ") + IDS.length + L.t(" 项 · 双列"), x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
+        text(c, L.t("共 ") + shown.length + L.t(" 项 · 双列"), x0 + bw - 16 * d, fy + (gFootH + 2 * d) * 0.5f,
                 11.5f * d, Ui.TXT_FAINT, Paint.Align.RIGHT);
     }
 
     private void drawCard(Canvas c, int i, float l, float r, float t, float h) {
+        String id = shown[i];
+        int oi = indexOf(id);
+        if (oi < 0) return;
+        String title = TITLES[oi];
+        String icon = ICONS[oi];
+        int tileColor = TILE_COLORS[oi];
+        String hint = HINTS[oi];
         boolean selected = i == sel;
-        boolean danger = "delete".equals(IDS[i]);
+        boolean danger = "delete".equals(id);
         float cy = t + h * 0.5f;
 
         // 硬投影（浅棕）+ 白底墨框
@@ -300,25 +344,25 @@ final class ActionView extends View {
 
         // 图标块
         float ts = Math.min(23 * d, h - 12 * d);
-        tile(c, l + 9 * d, cy - ts / 2f, ts, TILE_COLORS[i], 0xFFFFFFFF, ICONS[i]);
+        tile(c, l + 9 * d, cy - ts / 2f, ts, tileColor, 0xFFFFFFFF, icon);
 
         float tx = l + 9 * d + ts + 9 * d;
         float rx = r - 10 * d;
-        boolean isToggle = "hidden".equals(IDS[i]);
-        String val = values[i] == null ? "" : values[i];
-        String sub = HINTS[i];
-        if ("sort".equals(IDS[i])) {
+        boolean isToggle = "hidden".equals(id);
+        String val = values[oi] == null ? "" : values[oi];
+        String sub = hint;
+        if ("sort".equals(id)) {
             sub = val.isEmpty() ? L.t("当前：名称 ↑") : L.t("当前：") + val;
-        } else if ("sortdir".equals(IDS[i])) {
+        } else if ("sortdir".equals(id)) {
             sub = val.isEmpty() ? L.t("当前：升序 ↑") : L.t("当前：") + val;
-        } else if ("hidden".equals(IDS[i])) {
+        } else if ("hidden".equals(id)) {
             sub = L.t("当前：") + (hidOn ? L.t("开") : L.t("关"));
-        } else if ("undo".equals(IDS[i])) {
-            sub = val.isEmpty() ? HINTS[i] : val;
-        } else if ("redo".equals(IDS[i])) {
-            sub = val.isEmpty() ? HINTS[i] : val;
-        } else if ("fav_add".equals(IDS[i])) {
-            sub = val.isEmpty() ? HINTS[i] : val;
+        } else if ("undo".equals(id)) {
+            sub = val.isEmpty() ? hint : val;
+        } else if ("redo".equals(id)) {
+            sub = val.isEmpty() ? hint : val;
+        } else if ("fav_add".equals(id)) {
+            sub = val.isEmpty() ? hint : val;
         } else if (!val.isEmpty()) {
             sub = val;
         }
@@ -330,7 +374,7 @@ final class ActionView extends View {
         p.setTypeface(Ui.FB);
         p.setTextSize(titleSize);
         float titleMax = Math.max(30 * d, rx - resW - tx);
-        text(c, Ui.fit(p, TITLES[i], titleMax), tx, t + h * 0.34f, titleSize, titleColor, Paint.Align.LEFT);
+        text(c, Ui.fit(p, title, titleMax), tx, t + h * 0.34f, titleSize, titleColor, Paint.Align.LEFT);
 
         // 副标题 / 当前状态（第二行）
         float subSize = 10.5f * d;
@@ -338,7 +382,7 @@ final class ActionView extends View {
         p.setTextSize(subSize);
         float subMax = Math.max(30 * d, rx - (isToggle ? 36 * d : 0) - tx);
         int subColor = selected ? Ui.ACCENT : Ui.TXT_FAINT;
-        if (("undo".equals(IDS[i]) || "redo".equals(IDS[i])) && val.isEmpty()) subColor = Ui.TXT_FAINT;
+        if (("undo".equals(id) || "redo".equals(id)) && val.isEmpty()) subColor = Ui.TXT_FAINT;
         text(c, Ui.fit(p, sub, subMax), tx, t + h * 0.70f, subSize, subColor, Paint.Align.LEFT);
 
         // 右侧：开关
@@ -358,7 +402,7 @@ final class ActionView extends View {
                 if (listener != null) listener.onClose();
                 return true;
             }
-            for (int i = 0; i < IDS.length; i++) {
+            for (int i = 0; i < shown.length; i++) {
                 float cl = cardLeft(i), ct = cardTop(i);
                 if (x >= cl && x <= cl + gColW && y >= ct && y <= ct + gCardH) {
                     sel = i;
