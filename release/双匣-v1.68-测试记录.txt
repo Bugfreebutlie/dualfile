@@ -1,0 +1,31 @@
+双匣文件管理器 com.gamma.dualfile · v1.68（versionCode 69）
+构建日期：2026-12-29　设备：中雕 b339d9dd
+归档：release/双匣-v1.68.apk
+
+需求：恢复 v1.66 时代「在顶部按 ↑ 直接掉到底部」的回绕功能，同时保留 v1.67 的「长按到边界切上屏」。
+
+共存方案（按「短按抬起」vs「持续连发」区分意图，不冲突）：
+1. 在边界按 ↑/↓ 的第一次 KeyEvent（repeat==0）不立刻移动，只武装 wrapArmed（wrapKey=19/20）。
+2. 若同键产生连发（repeat>0）：立即取消 wrapArmed，走快滚 1→2→5→12→24；
+   已在边界就停住，持续按住到 repeat>=20 才跨屏切换焦点。
+3. 若始终没有连发、直接收到该键 ACTION_UP：执行 jumpBottom() / jumpTop() 回绕。
+4. 按了其它键、触摸、进入/退出 sideFocus 时清掉 wrapArmed，避免残留误触发。
+5. 下屏 ConsoleView 与上屏 SidePaneView 对称支持：
+   - 下屏：顶部短按 ↑ → 最后一项；底部短按 ↓ → 第一项；卷根边界长按约 0.7s → 跨屏。
+   - 上屏侧栏：顶部短按 ↑ → 末行；底部短按 ↓ → 首行；卷根末行长按 ↓ → 回下屏。
+6. 底栏提示同步改为「↑↓ 选择/长按快滚 · 到顶/到底短按回绕 · 边界按住切屏」。
+
+关键改动文件：
+- FileMainActivity.java：wrapArmed / wrapKey、onKeyUp(code)、handleKey 的 UP/DOWN、handleSideKey 的 UP/DOWN、dispatchKeyEvent 转发 ACTION_UP、enterSideFocus/exitSideFocus 清理。
+- FileBottomActivity.java：dispatchKeyEvent 转发 ACTION_UP 到 FileMainActivity.onKeyUp。
+- SidePaneView.java：新增 entryCount()。
+- ConsoleView.java / L.java：底栏中英文提示文案。
+- build_fm.sh / fm/AndroidManifest.xml：versionCode 69 / versionName 1.68。
+
+真机验收：
+- 下屏 1/31 短按 ↑ → 31/31（回绕到底部）。
+- 下屏 31/31 短按 ↓ → 1/31（回绕到顶部）。
+- 下屏 1/31 用 sendevent /dev/input/event8 BTN_DPAD_UP(544) 连发 28 次模拟长按：
+  没有回绕、没有先跳到底部；焦点跨到上屏对侧匣，黄框落在末行 System Volume Information；
+  下屏仍停在 1/31；下屏信息卡显示「上屏 · 文件夹」。
+- 上屏侧栏到顶后短按 ↑ → 黄框回到末行（回绕生效）。

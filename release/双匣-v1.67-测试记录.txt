@@ -1,0 +1,91 @@
+双匣文件管理器 com.gamma.dualfile · v1.67（versionCode 68）
+构建日期：2026-12-29　设备：中雕 b339d9dd（上屏 1920x1080 / 下屏 1280x960）
+归档：release/双匣-v1.67.apk（1831911 B）
+v1.66 关键源码备份：tmp_balatro/fm_backup_v166/
+
+用户反馈的五点，逐条定位与处理：
+
+一、移动到上屏操作删除等不生效 —— 真 bug，已修复
+根因有两层：
+1. ConsoleView.onTouchEvent 在 ACTION_UP 命中任何按钮之前无条件执行 touchHook.run()，
+   主界面据此立即 exitSideFocus(false)；所以手指一点下屏「删除」，操作目标已经从上屏
+   选中项变回下屏选中项。实测弹窗显示「删除？aethersx2DATA（下屏项）」而不是上屏项。
+2. SidePaneView.onTouchEvent 轻点目录行直接 enter(f)，无法只选中目录再做删除/重命名。
+修复：
+- ConsoleView 新增 interface TouchHook { void onTouch(boolean panelButton); }，
+  在命中测试之后调用；点右侧操作按钮（ht.pidx >= 0）时保留 sideFocus，
+  点列表/顶栏/空白才收回焦点。
+- FileMainActivity.onAction 中 sideFocus 时把 delete/rename/open/edit/copy/move
+  全部绑定到 sidePane.selectedFile()；open/edit 与重命名成功后退出 sideFocus；
+  delete 走 requestDeleteFor(sideFile) 并在 onDeleteDone 刷新侧栏后退出。
+- SidePaneView 一触只选中并聚焦侧栏；再次轻触同一行才进入目录/打开文件
+  （用 lastTapRow 判定，load/focusFirst/focusLast/moveSel 时清零，避免默认首行被误判为已点过）。
+- 同步把 A 键逻辑抽成 activateSideFile(File)，触摸二次点击与按键共用。
+真机验收：
+- 上屏对侧匣选中 TF 卡 /storage/7B9F-F5FF/zz上屏删除测试.tmp，
+  下屏点「删除」→ 弹窗标题「删除？zz上屏删除测试.tmp」、副标题「当前操作对象：上屏选中项」；
+  点「确认删除」→ 显示「已删除 1 项」，zz上屏删除测试.tmp 消失，
+  下屏 aethersx2DATA 与同目录 tmp_fm_test 均未被误删。
+- 上屏轻点 Alarms 只出现黄框选中，不再直接进目录。
+
+二、只有预览，不能打开 txt 等文档 —— 已支持
+- Ui.isTextFile(File)：扩展名命中文本类型，或 ≤256KB 且 sniffText 通过内容探测。
+- 下屏 A 键优先 startEditFor(f)；上屏 A 键与「打开」按钮走统一 openFileFor(f)，
+  文本进内置编辑器（查看/编辑/保存，GBK/UTF-8 兼容），图片/压缩包/外部类型按原规则。
+- 右侧按钮文案对文本显示「✎ 打开文本（查看/编辑）」/「编辑文本」。
+- 真机：/sdcard/zz测试.txt 按 A 成功打开，上屏显示文本内容，下屏显示内置键盘和「保存 Y / 退出 B」。
+
+三、上下屏联动与快速滚动逻辑优化 —— 已改并实测
+- ConsoleView.move(delta) 去掉到边界自动回绕，改为到顶/到底夹住停住。
+- FileMainActivity.scrollStep(repeat)：1→2→5→12→24 行平滑加速。
+- 下屏 UP/DOWN：只有 repeat >= 20（长按约 0.7s）且已在卷根边界时才跨屏
+  enterSideFocus(true/false)，普通连续按上不会再误跳上屏。
+- handleSideKey：上屏 ↑↓ 使用同一 scrollStep 加速、到顶/到底停住；
+  卷根末行需 repeat >= 20 且继续按住 ↓ 才把焦点交回下屏第一行；
+  A 打开、X 删除、Y 重命名、L2 面板、L3 复制、R3 移动、B 返回。
+- 新增 sideFocusGrace：从下屏第一行长按 ↑ 跨屏时，忽略残留连发，
+  落点固定在上屏侧栏最后一行，不会被后续 repeat 立刻拽到第一行。
+- 真机：
+  * 下屏第一次按上到顶不跨屏；连续按下到底停住、不回绕。
+  * sendevent /dev/input/event8 模拟 BTN_DPAD_UP(544) 28 次 repeat：
+    下屏到顶后跨到上屏，黄框落在上屏最后一行 tmp_fm_test，稳定不回弹。
+
+四、DPI / 字体字号加大选项评估（按用户要求先评估，未改动代码）
+结论：不建议做「DPI 缩放」开关；如确需照顾少数用户，建议只做有限「列表字号档位」1.0 / 1.15，
+默认 1.0，不动行高与触摸热区。
+依据：
+1. 本 UI 不使用系统 density，而是 Ui.densPx(w,h) 按 View 实际像素自适应
+   （16:9 用 1920 基准，其余用 1280 基准；物理 density 369、物理分辨率 1080x1920）。
+   改系统 DPI 对本软件界面几乎无效果，「DPI 选项」在架构上不成立。
+2. 字体是 assets/pix.ttf（Fusion Pixel 12px 点阵字体），DL = Ui.densPx(1280,960) = 1.78；
+   非整数倍放大易出现笔画粗细不均与横线瑕疵（GammaOS 汉化阶段已实测踩过），
+   整数倍 2x 又等于 +100%，跨度过大。
+3. 空间余量：上屏对侧匣占约 44% 宽（约 845px），行高 42*1.78≈75px，
+   1080 高仅可见约 13 行；放大 20% 后约 11 行。下屏按钮双列宽度约 250px，
+   「✎ 打开文本（查看/编辑）」等长文案已接近满宽，放大后必然截断。
+4. 使用场景是掌机双屏、视距 20–30cm，当前等效约 20px 字号足够；
+   「字小」反馈多来自 PC/手机远看截图或老花用户，属少数需求。
+5. 全局缩放需联动 Ui.densPx、所有 Paint.setTextSize、行高、hits 热区与分屏比例，
+   回归覆盖首页/列表/预览/编辑/传输/收藏/设置/儿童模式，风险高收益窄。
+折中做法：仅在 Ui 加一个 fontK（1.0/1.15）作用于列表与按钮文字，保持行高/热区不变。
+
+五、「FTP 传输」电脑端成功却提示失败 —— 定位为网页共享（HTTP）回执误判，已修
+说明：本软件无 FTP 服务，用户所说的是 v1.24 起的局域网网页共享 HTTP 服务（端口 8080）。
+根因：最后一分片写完服务端 rename 掉 .part 后，浏览器 XHR 可能收不到回执
+（onerror「网络中断」或收到 409/500），前端直接按失败处理，但文件已完整落盘。
+修复：
+- WebServer.upart：以目标文件为准，若 dest 已存在且大小等于请求 size，回报 done:true；
+  不再只看 .part。
+- page-zh.html / page-en.html：
+  * sendChunk 的 xhr.onerror 增加 needVerify 标记（仅 /upchunk）；
+  * upFile 在 !r.ok || r.needVerify 时先查 /upart?...&size=...，
+    若 done 或 have >= size 则判成功，否则再按原逻辑重试/报错。
+真机模拟（192.168.1.117:8080，PIN 鉴权通过）：
+- 5MB 文件分两片上传，第二片用裸 socket 发完后立即断开、不读响应；
+  /upchunk 请求中断后 /upart 回报 {"ok":true,"have":5242880,"exists":true,"done":true}，
+  前端兜底路径可据此判成功。
+
+其它：
+- 版本号同时更新 build_fm.sh 与 fm/AndroidManifest.xml（versionCode 68 / versionName 1.67）。
+- 测试文件已全部清理（/sdcard/zz*、TF 卡 zz*、tmp_fm_test）。
+- 装机命令：adb -s b339d9dd install -r --no-incremental DualFile.apk；已验证 versionName=1.67。
